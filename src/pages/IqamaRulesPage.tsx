@@ -155,7 +155,7 @@ export function IqamaRulesPage() {
     rebase(rules);
     setNotices({ overlaps, dateMoved });
     setReloading(false);
-  }, [reloading, loading, error, config, draft, rebase, setEffectiveFrom]);
+  }, [reloading, loading, error, config, draft, rebase, setEffectiveFrom, t]);
 
   const handleConfirm = async (extra: {
     reason: string;
