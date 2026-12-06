@@ -681,6 +681,7 @@ const ar: I18nKeys = {
     submitting: 'جارٍ إنشاء مساحة العمل…',
     submit: 'إنشاء مساحة المسجد',
     submitFailed: 'تعذّر إنشاء مساحة المسجد.',
+        signOut: 'تسجيل الخروج',
   },
   auth: {
     googleSignupDisabled: 'تسجيل الحسابات الجديدة عبر Google غير مفعّل. اطلب صلاحية الدخول من مسؤول المنصة.',
