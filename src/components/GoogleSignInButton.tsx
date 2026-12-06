@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface GoogleCredentialResponse {
   credential?: string;
@@ -32,6 +33,7 @@ interface GoogleSignInButtonProps {
 const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
 export function GoogleSignInButton({ onCredential, disabled = false }: GoogleSignInButtonProps) {
+  const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
   const callbackRef = useRef(onCredential);
   const [ready, setReady] = useState(false);
@@ -50,7 +52,7 @@ export function GoogleSignInButton({ onCredential, disabled = false }: GoogleSig
         client_id: CLIENT_ID,
         callback: (response) => {
           if (response.credential) callbackRef.current(response.credential);
-          else setError('Google did not return a sign-in credential.');
+          else setError(t('auth.googleCredentialMissing'));
         },
       });
       containerRef.current.replaceChildren();
@@ -78,7 +80,7 @@ export function GoogleSignInButton({ onCredential, disabled = false }: GoogleSig
       document.head.appendChild(script);
     }
     const onLoad = () => render();
-    const onError = () => setError('Google sign-in could not load. Use your username and password instead.');
+    const onError = () => setError(t('auth.googleFallback'));
     script.addEventListener('load', onLoad);
     script.addEventListener('error', onError);
     if (window.google?.accounts.id) render();
@@ -93,7 +95,7 @@ export function GoogleSignInButton({ onCredential, disabled = false }: GoogleSig
   return (
     <div className="mt-5 space-y-2">
       <div ref={containerRef} className={disabled ? 'pointer-events-none opacity-50' : 'flex min-h-[44px] justify-center'} />
-      {!ready && !error && <p className="text-center text-xs text-gray-500">Loading Google sign-in…</p>}
+      {!ready && !error && <p className="text-center text-xs text-gray-500">{t('auth.googleLoading')}</p>}
       {error && <p role="status" className="text-xs text-amber-700">{error}</p>}
     </div>
   );
