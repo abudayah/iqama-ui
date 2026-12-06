@@ -583,7 +583,7 @@ export function PlatformPage() {
                                 : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100',
                             ].join(' ')}
                           >
-                            {(m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE' ? 'Suspend' : 'Activate'}
+                            {(m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE' ? t('masjidStatus.suspend') : m.status === 'PENDING_APPROVAL' ? t('masjidStatus.approve') : t('masjidStatus.activate')}
                           </button>
                         </div>
                       </td>
