@@ -21,7 +21,17 @@ function buildCsp(apiBaseUrl: string, googleEnabled = false, logoCdnOrigin = '')
 
   const googleOrigin = googleEnabled ? ' https://accounts.google.com' : '';
   const googleConnect = googleEnabled ? ' https://accounts.google.com/gsi/' : '';
-  const logoOrigin = logoCdnOrigin ? ' ' + new URL(logoCdnOrigin).origin : '';
+  let logoOrigin = '';
+  if (logoCdnOrigin) {
+    try {
+      const parsedLogoOrigin = new URL(logoCdnOrigin);
+      if (parsedLogoOrigin.protocol === 'https:' || parsedLogoOrigin.protocol === 'http:') {
+        logoOrigin = ' ' + parsedLogoOrigin.origin;
+      }
+    } catch {
+      // Ignore an invalid optional CDN origin; same-origin and engine logos still work.
+    }
+  }
   return [
     "default-src 'self'",
     `connect-src 'self' ${apiOrigin} https://photon.komoot.io https://nominatim.openstreetmap.org${googleConnect}`,
