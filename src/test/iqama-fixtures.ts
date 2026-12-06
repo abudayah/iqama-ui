@@ -19,7 +19,7 @@ import { ENGINE_CATALOG } from './engine-catalog.fixture';
 import { ENGINE_SEED_RULES } from './engine-seed-rules.fixture';
 
 export const BASE = 'https://api.example.com';
-export const R = `${BASE}/api/v1/admin/iqama-rules`;
+export const R = `${BASE}/api/v1/partner/admin/iqama-rules`;
 export const CATALOG = ENGINE_CATALOG as unknown as IqamaCatalog;
 export const SEED_RULES = ENGINE_SEED_RULES as unknown as RuleSet;
 export const PRAYERS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const;

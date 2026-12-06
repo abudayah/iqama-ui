@@ -86,7 +86,7 @@ describe('useQiyamConfig — save', () => {
     });
 
     expect(mockSave).toHaveBeenCalledTimes(1);
-    expect(mockSave).toHaveBeenCalledWith('02:30');
+    expect(mockSave).toHaveBeenCalledWith('02:30', undefined);
   });
 
   it('sets saveSuccess to true on successful save', async () => {

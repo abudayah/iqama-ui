@@ -2,16 +2,35 @@
  * Unit tests for AdminNav component.
  * Validates: Requirements 10.1, 10.2
  */
-import { describe, it, expect } from 'vitest';
+import { afterEach, beforeEach, describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { AdminAuthGate } from './AdminAuthGate';
 import { AdminNav } from './AdminNav';
+import { setSessionState } from '../store/session-store';
 
 describe('AdminNav', () => {
+  beforeEach(() => {
+    setSessionState({
+      actorId: 1,
+      username: 'masjid-admin',
+      role: 'MASJID_ADMIN',
+      masjidId: 1,
+      authType: 'session',
+      scopes: ['admin:read', 'admin:write'],
+    });
+  });
+
+  afterEach(() => {
+    setSessionState(null);
+  });
+
   it('renders "Ramadan & Eid" as the third tab label', () => {
     render(
       <MemoryRouter>
-        <AdminNav />
+        <AdminAuthGate>
+          <AdminNav />
+        </AdminAuthGate>
       </MemoryRouter>,
     );
 
@@ -21,7 +40,9 @@ describe('AdminNav', () => {
   it('applies active styling to "Ramadan & Eid" link when route is /admin/eid', () => {
     render(
       <MemoryRouter initialEntries={['/admin/eid']}>
-        <AdminNav />
+        <AdminAuthGate>
+          <AdminNav />
+        </AdminAuthGate>
       </MemoryRouter>,
     );
 

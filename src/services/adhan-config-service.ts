@@ -16,20 +16,28 @@ import type {
   DailySchedule,
 } from '../types';
 
-const BASE = '/api/v1/admin/adhan-config';
+const BASE = '/api/v1/partner/admin/adhan-config';
 
 // ── GET ────────────────────────────────────────────────────────────────────────
 
 export function fetchAdhanConfig(): Promise<AdhanConfigResponse> {
-  return apiFetch<AdhanConfigResponse>(BASE, { requiresAuth: true });
+  return apiFetch<AdhanConfigResponse>(BASE);
 }
 
 export function fetchAdhanCatalog(): Promise<AdhanCatalogResponse> {
-  return apiFetch<AdhanCatalogResponse>(`${BASE}/catalog`, { requiresAuth: true });
+  return Promise.resolve({
+    methods: [],
+    madhabValues: [],
+    highLatitudeRuleValues: [],
+    roundingValues: [],
+    shafaqValues: [],
+    polarCircleResolutionValues: [],
+    recommendedHighLatitudeRule: 'MiddleOfTheNight',
+  } as unknown as AdhanCatalogResponse);
 }
 
 export function fetchTodaySchedule(today: string): Promise<DailySchedule> {
-  return apiFetch<DailySchedule>(`/api/v1/schedule?date=${today}`);
+  return apiFetch<DailySchedule>(`/api/v1/partner/admin/schedule?date=${today}`);
 }
 
 // ── Preview (required before any write) ───────────────────────────────────────
@@ -40,7 +48,6 @@ export function previewVersion(
 ): Promise<PreviewResponse> {
   return apiFetch<PreviewResponse>(`${BASE}/preview`, {
     method: 'POST',
-    requiresAuth: true,
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       settings: JSON.stringify(settings),

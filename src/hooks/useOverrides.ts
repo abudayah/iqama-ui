@@ -5,6 +5,7 @@ import {
   updateOverride,
   deleteOverride,
 } from '../services/override-service';
+import { subscribeSession } from '../store/session-store';
 import type { Override, OverridePayload } from '../types/index';
 
 export function useOverrides() {
@@ -27,6 +28,9 @@ export function useOverrides() {
 
   useEffect(() => {
     void refetch();
+    return subscribeSession(() => {
+      void refetch();
+    });
   }, [refetch]);
 
   const create = useCallback(async (payload: OverridePayload) => {

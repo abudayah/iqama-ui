@@ -36,6 +36,7 @@ import { PrayerOffsetDrawer } from '../components/adhan-config/PrayerOffsetDrawe
 import { ReviewDialog } from '../components/adhan-config/ReviewDialog';
 import { PeriodsSection } from '../components/adhan-config/PeriodsSection';
 import { joinList } from '../i18n/list';
+import { useAdminAuth } from '../components/AdminAuthGate';
 
 const ALL_PRAYERS: PrayerKey[] = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
 
@@ -81,6 +82,8 @@ type ActiveTab = 'overview' | 'periods';
 
 export function AdhanConfigPage() {
   const { t, i18n } = useTranslation();
+  const { principal } = useAdminAuth();
+  const readOnly = principal.role === 'MASJID_ADMIN' || principal.role === 'PLATFORM_ADMIN';
   const { config, catalog, loading, error, refresh } = useAdhanConfig();
   const draft = useAdhanDraft(config?.today);
 
@@ -258,6 +261,15 @@ export function AdhanConfigPage() {
       )}
 
       <div className="p-4 space-y-6">
+        {readOnly && (
+          <div
+            role="note"
+            className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800"
+          >
+            Adhan calculation settings are centrally governed. To update your masjid&apos;s
+            coordinates or timezone, go to Masjid Settings.
+          </div>
+        )}
         {/* ── Overview tab ─────────────────────────────────────────────── */}
         {activeTab === 'overview' && (
           <>
@@ -342,12 +354,14 @@ export function AdhanConfigPage() {
                 <h3 className="text-sm font-medium text-gray-800">
                   {t('adhanConfig.generalSettings')}
                 </h3>
-                <button
-                  onClick={() => setGeneralDrawerOpen(true)}
-                  className="text-sm text-blue-600 hover:text-blue-700 px-2 py-1.5 min-h-[44px]"
-                >
-                  {t('adhanConfig.edit')}
-                </button>
+                {!readOnly && (
+                  <button
+                    onClick={() => setGeneralDrawerOpen(true)}
+                    className="text-sm text-blue-600 hover:text-blue-700 px-2 py-1.5 min-h-[44px]"
+                  >
+                    {t('adhanConfig.edit')}
+                  </button>
+                )}
               </div>
               <dl className="text-sm text-gray-600 space-y-1">
                 <div className="flex gap-2">
@@ -393,50 +407,56 @@ export function AdhanConfigPage() {
         )}
 
         {/* ── Periods tab ──────────────────────────────────────────────── */}
-        {activeTab === 'periods' && <PeriodsSection periods={config.periods} onRefresh={refresh} />}
+        {activeTab === 'periods' && (
+          <PeriodsSection periods={config.periods} onRefresh={refresh} readOnly={readOnly} />
+        )}
       </div>
 
       {/* Drawers */}
-      <GeneralSettingsDrawer
-        isOpen={generalDrawerOpen}
-        onClose={() => setGeneralDrawerOpen(false)}
-        current={currentGeneral as GeneralSettings}
-        currentAngles={{
-          fajrAngle:
-            draft.draft.prayers['fajr']?.fajrAngle ?? baseSettings?.prayers['fajr']?.fajrAngle,
-          ishaAngle:
-            draft.draft.prayers['isha']?.ishaAngle ?? baseSettings?.prayers['isha']?.ishaAngle,
-        }}
-        catalog={catalog}
-        onApply={(patch, customAngles) => {
-          draft.setGeneral(patch);
-          if (customAngles) {
-            draft.setPrayer('fajr', {
-              ...draft.draft.prayers['fajr'],
-              fajrAngle: customAngles.fajrAngle,
-            });
-            draft.setPrayer('isha', {
-              ...draft.draft.prayers['isha'],
-              ishaAngle: customAngles.ishaAngle,
-            });
-          }
-          setGeneralDrawerOpen(false);
-        }}
-      />
+      {!readOnly && (
+        <GeneralSettingsDrawer
+          isOpen={generalDrawerOpen}
+          onClose={() => setGeneralDrawerOpen(false)}
+          current={currentGeneral as GeneralSettings}
+          currentAngles={{
+            fajrAngle:
+              draft.draft.prayers['fajr']?.fajrAngle ?? baseSettings?.prayers['fajr']?.fajrAngle,
+            ishaAngle:
+              draft.draft.prayers['isha']?.ishaAngle ?? baseSettings?.prayers['isha']?.ishaAngle,
+          }}
+          catalog={catalog}
+          onApply={(patch, customAngles) => {
+            draft.setGeneral(patch);
+            if (customAngles) {
+              draft.setPrayer('fajr', {
+                ...draft.draft.prayers['fajr'],
+                fajrAngle: customAngles.fajrAngle,
+              });
+              draft.setPrayer('isha', {
+                ...draft.draft.prayers['isha'],
+                ishaAngle: customAngles.ishaAngle,
+              });
+            }
+            setGeneralDrawerOpen(false);
+          }}
+        />
+      )}
 
-      <PrayerOffsetDrawer
-        isOpen={prayerDrawerPrayer !== null}
-        onClose={() => setPrayerDrawerPrayer(null)}
-        prayer={prayerDrawerPrayer}
-        currentOffset={prayerDrawerCurrentOffset}
-        onApply={(prayer, patch) => {
-          draft.setPrayer(prayer, patch);
-          setPrayerDrawerPrayer(null);
-        }}
-      />
+      {!readOnly && (
+        <PrayerOffsetDrawer
+          isOpen={prayerDrawerPrayer !== null}
+          onClose={() => setPrayerDrawerPrayer(null)}
+          prayer={prayerDrawerPrayer}
+          currentOffset={prayerDrawerCurrentOffset}
+          onApply={(prayer, patch) => {
+            draft.setPrayer(prayer, patch);
+            setPrayerDrawerPrayer(null);
+          }}
+        />
+      )}
 
       {/* Review dialog */}
-      {proposedSettings && (
+      {!readOnly && proposedSettings && (
         <ReviewDialog
           isOpen={reviewOpen}
           onClose={() => {

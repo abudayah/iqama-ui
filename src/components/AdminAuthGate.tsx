@@ -1,11 +1,32 @@
-import { createContext, useContext } from 'react';
-import { useConfig } from '../hooks/useConfig';
+import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { AuthError } from '../api/errors';
+import { fetchMe, logout } from '../services/auth-service';
 import { ApiKeyEntryScreen } from './ApiKeyEntryScreen';
+import {
+  getSessionState,
+  setSessionState,
+  subscribeSession,
+  type AuthPrincipal,
+} from '../store/session-store';
 
+interface AdminAuthContextValue {
+  principal: AuthPrincipal;
+  activeMasjidId: number | null;
+  setActiveMasjidId: (id: number | null) => void;
+  signOut: () => Promise<void>;
+}
+const AdminAuthContext = createContext<AdminAuthContextValue | null>(null);
+
+// Compatibility hook for components that need to force the admin gate back to login.
 export const AuthErrorContext = createContext<() => void>(() => {});
-
 export function useAuthError() {
   return useContext(AuthErrorContext);
+}
+
+export function useAdminAuth(): AdminAuthContextValue {
+  const value = useContext(AdminAuthContext);
+  if (!value) throw new Error('useAdminAuth must be used inside AdminAuthGate');
+  return value;
 }
 
 interface AdminAuthGateProps {
@@ -13,11 +34,64 @@ interface AdminAuthGateProps {
 }
 
 export function AdminAuthGate({ children }: AdminAuthGateProps) {
-  const { config, clearApiKey } = useConfig();
+  const [principal, setPrincipal] = useState<AuthPrincipal | null>(getSessionState().principal);
+  const [activeMasjidId, setActiveMasjidIdState] = useState<number | null>(
+    getSessionState().activeMasjidId,
+  );
+  const [checking, setChecking] = useState(!principal);
 
-  if (!config.apiKey) {
-    return <ApiKeyEntryScreen />;
-  }
+  useEffect(() => {
+    const unsubscribe = subscribeSession(() => {
+      setPrincipal(getSessionState().principal);
+      setActiveMasjidIdState(getSessionState().activeMasjidId);
+    });
+    if (!getSessionState().principal) {
+      fetchMe()
+        .then((session) => setSessionState(session, session.masjidId))
+        .catch((error: unknown) => {
+          if (error instanceof AuthError && error.status === 401) setSessionState(null);
+          else setSessionState(null);
+        })
+        .finally(() => setChecking(false));
+    }
+    return unsubscribe;
+  }, []);
 
-  return <AuthErrorContext.Provider value={clearApiKey}>{children}</AuthErrorContext.Provider>;
+  const context = useMemo<AdminAuthContextValue | null>(() => {
+    if (!principal) return null;
+    return {
+      principal,
+      activeMasjidId,
+      setActiveMasjidId: (id) => {
+        setSessionState(principal, id);
+      },
+      signOut: async () => {
+        try {
+          await logout();
+        } finally {
+          setSessionState(null);
+        }
+      },
+    };
+  }, [principal, activeMasjidId]);
+
+  if (checking)
+    return (
+      <div className="min-h-screen flex items-center justify-center text-gray-500" role="status">
+        Checking administrator session…
+      </div>
+    );
+  if (!principal)
+    return (
+      <ApiKeyEntryScreen
+        onAuthenticated={(session) => setSessionState(session, session.masjidId)}
+      />
+    );
+  return (
+    <AdminAuthContext.Provider value={context!}>
+      <AuthErrorContext.Provider value={() => setSessionState(null)}>
+        {children}
+      </AuthErrorContext.Provider>
+    </AdminAuthContext.Provider>
+  );
 }
