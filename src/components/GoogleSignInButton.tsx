@@ -89,7 +89,7 @@ export function GoogleSignInButton({ onCredential, disabled = false }: GoogleSig
       script?.removeEventListener('load', onLoad);
       script?.removeEventListener('error', onError);
     };
-  }, []);
+  }, [t]);
 
   if (!CLIENT_ID) return null;
   return (
