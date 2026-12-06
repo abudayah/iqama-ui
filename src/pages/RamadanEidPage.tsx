@@ -285,7 +285,12 @@ export function RamadanEidPage() {
               </div>
 
               {/* 3-tile selector */}
-              {moonSightingReadOnly && <p className="rounded-lg bg-blue-50 p-3 text-sm text-blue-800">Managed centrally by platform. Moon-sighting month lengths are read-only for masjid administrators.</p>}
+              {moonSightingReadOnly && (
+                <p className="rounded-lg bg-blue-50 p-3 text-sm text-blue-800">
+                  Managed centrally by platform. Moon-sighting month lengths are read-only for
+                  masjid administrators.
+                </p>
+              )}
               {!moonSightingReadOnly && !confirmationOpen && (
                 <div>
                   <p className="text-xs text-gray-500 mb-2 font-medium">
@@ -345,33 +350,36 @@ export function RamadanEidPage() {
               )}
 
               {/* ConfirmationSheet */}
-              {!moonSightingReadOnly && confirmationOpen && pendingChoice !== null && pendingChoice !== 'astronomical' && (
-                <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 space-y-3">
-                  <p className="text-sm text-amber-800 font-medium">
-                    {computeConsequenceText(
-                      status.hijriMonth,
-                      pendingChoice,
-                      new Date(status.gregorianDate + 'T12:00:00'),
-                    )}
-                  </p>
-                  <div className="flex gap-2">
-                    <button
-                      onClick={handleCancelConfirmation}
-                      disabled={sightingSaving}
-                      className="flex-1 text-sm text-gray-600 border border-gray-300 rounded-lg px-3 py-2 hover:bg-white disabled:opacity-50 min-h-[44px]"
-                    >
-                      {t('common.cancel')}
-                    </button>
-                    <button
-                      onClick={() => void handleConfirm()}
-                      disabled={sightingSaving}
-                      className="flex-1 text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg px-3 py-2 disabled:opacity-50 min-h-[44px]"
-                    >
-                      {sightingSaving ? t('common.saving') : t('common.confirm')}
-                    </button>
+              {!moonSightingReadOnly &&
+                confirmationOpen &&
+                pendingChoice !== null &&
+                pendingChoice !== 'astronomical' && (
+                  <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 space-y-3">
+                    <p className="text-sm text-amber-800 font-medium">
+                      {computeConsequenceText(
+                        status.hijriMonth,
+                        pendingChoice,
+                        new Date(status.gregorianDate + 'T12:00:00'),
+                      )}
+                    </p>
+                    <div className="flex gap-2">
+                      <button
+                        onClick={handleCancelConfirmation}
+                        disabled={sightingSaving}
+                        className="flex-1 text-sm text-gray-600 border border-gray-300 rounded-lg px-3 py-2 hover:bg-white disabled:opacity-50 min-h-[44px]"
+                      >
+                        {t('common.cancel')}
+                      </button>
+                      <button
+                        onClick={() => void handleConfirm()}
+                        disabled={sightingSaving}
+                        className="flex-1 text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg px-3 py-2 disabled:opacity-50 min-h-[44px]"
+                      >
+                        {sightingSaving ? t('common.saving') : t('common.confirm')}
+                      </button>
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
 
               {/* Astronomical revert confirmation */}
               {!moonSightingReadOnly && confirmationOpen && pendingChoice === 'astronomical' && (

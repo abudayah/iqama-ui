@@ -136,7 +136,7 @@ describe('deleteOverride', () => {
 
   it('throws AuthError on 401 response', async () => {
     server.use(
-      http.delete(`${BASE_URL}/api/v1/partner/admin/overrides/${fixtureOverride.id}`, () => {
+      http.post(`${BASE_URL}/api/v1/partner/admin/overrides/${fixtureOverride.id}/delete`, () => {
         return HttpResponse.json({ message: 'Unauthorized' }, { status: 401 });
       }),
     );

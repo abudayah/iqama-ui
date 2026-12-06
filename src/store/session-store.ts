@@ -28,11 +28,13 @@ export function getSessionState(): SessionState {
   return state;
 }
 
-export function setSessionState(principal: AuthPrincipal | null, activeMasjidId?: number | null): void {
+export function setSessionState(
+  principal: AuthPrincipal | null,
+  activeMasjidId?: number | null,
+): void {
   state = {
     principal,
-    activeMasjidId:
-      activeMasjidId === undefined ? (principal?.masjidId ?? null) : activeMasjidId,
+    activeMasjidId: activeMasjidId === undefined ? (principal?.masjidId ?? null) : activeMasjidId,
   };
   listeners.forEach((listener) => listener());
 }

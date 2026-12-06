@@ -25,7 +25,15 @@ export function fetchAdhanConfig(): Promise<AdhanConfigResponse> {
 }
 
 export function fetchAdhanCatalog(): Promise<AdhanCatalogResponse> {
-  return Promise.resolve({ methods: [], madhabValues: [], highLatitudeRuleValues: [], roundingValues: [], shafaqValues: [], polarCircleResolutionValues: [], recommendedHighLatitudeRule: 'MiddleOfTheNight' } as unknown as AdhanCatalogResponse);
+  return Promise.resolve({
+    methods: [],
+    madhabValues: [],
+    highLatitudeRuleValues: [],
+    roundingValues: [],
+    shafaqValues: [],
+    polarCircleResolutionValues: [],
+    recommendedHighLatitudeRule: 'MiddleOfTheNight',
+  } as unknown as AdhanCatalogResponse);
 }
 
 export function fetchTodaySchedule(today: string): Promise<DailySchedule> {

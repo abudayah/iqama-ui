@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { AuthError } from '../api/errors';
-import { fetchMe } from '../services/auth-service';
+import { fetchMe, logout } from '../services/auth-service';
 import { ApiKeyEntryScreen } from './ApiKeyEntryScreen';
 import {
   getSessionState,
@@ -19,7 +19,9 @@ const AdminAuthContext = createContext<AdminAuthContextValue | null>(null);
 
 // Compatibility hook for components that need to force the admin gate back to login.
 export const AuthErrorContext = createContext<() => void>(() => {});
-export function useAuthError() { return useContext(AuthErrorContext); }
+export function useAuthError() {
+  return useContext(AuthErrorContext);
+}
 
 export function useAdminAuth(): AdminAuthContextValue {
   const value = useContext(AdminAuthContext);
@@ -27,11 +29,15 @@ export function useAdminAuth(): AdminAuthContextValue {
   return value;
 }
 
-interface AdminAuthGateProps { children: React.ReactNode; }
+interface AdminAuthGateProps {
+  children: React.ReactNode;
+}
 
 export function AdminAuthGate({ children }: AdminAuthGateProps) {
   const [principal, setPrincipal] = useState<AuthPrincipal | null>(getSessionState().principal);
-  const [activeMasjidId, setActiveMasjidIdState] = useState<number | null>(getSessionState().activeMasjidId);
+  const [activeMasjidId, setActiveMasjidIdState] = useState<number | null>(
+    getSessionState().activeMasjidId,
+  );
   const [checking, setChecking] = useState(!principal);
 
   useEffect(() => {
@@ -60,13 +66,32 @@ export function AdminAuthGate({ children }: AdminAuthGateProps) {
         setSessionState(principal, id);
       },
       signOut: async () => {
-        const { logout } = await import('../services/auth-service');
-        try { await logout(); } finally { setSessionState(null); }
+        try {
+          await logout();
+        } finally {
+          setSessionState(null);
+        }
       },
     };
   }, [principal, activeMasjidId]);
 
-  if (checking) return <div className="min-h-screen flex items-center justify-center text-gray-500" role="status">Checking administrator session…</div>;
-  if (!principal) return <ApiKeyEntryScreen onAuthenticated={(session) => setSessionState(session, session.masjidId)} />;
-  return <AdminAuthContext.Provider value={context!}><AuthErrorContext.Provider value={() => setSessionState(null)}>{children}</AuthErrorContext.Provider></AdminAuthContext.Provider>;
+  if (checking)
+    return (
+      <div className="min-h-screen flex items-center justify-center text-gray-500" role="status">
+        Checking administrator session…
+      </div>
+    );
+  if (!principal)
+    return (
+      <ApiKeyEntryScreen
+        onAuthenticated={(session) => setSessionState(session, session.masjidId)}
+      />
+    );
+  return (
+    <AdminAuthContext.Provider value={context!}>
+      <AuthErrorContext.Provider value={() => setSessionState(null)}>
+        {children}
+      </AuthErrorContext.Provider>
+    </AdminAuthContext.Provider>
+  );
 }

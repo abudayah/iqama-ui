@@ -22,6 +22,24 @@ vi.mock('../hooks/useQiyamConfig', () => ({
 
 vi.mock('../services/hijri-calendar-service', () => ({
   submitOverride: vi.fn(),
+  deleteOverride: vi.fn(),
+  saveEidPrayers: vi.fn(),
+}));
+
+vi.mock('../components/AdminAuthGate', () => ({
+  useAdminAuth: () => ({
+    principal: {
+      actorId: 1,
+      username: 'platform',
+      role: 'PLATFORM_ADMIN',
+      masjidId: null,
+      authType: 'session',
+      scopes: ['admin:read', 'admin:write'],
+    },
+    activeMasjidId: 1,
+    setActiveMasjidId: vi.fn(),
+    signOut: vi.fn(),
+  }),
 }));
 
 // ── Import mocked modules ──────────────────────────────────────────────────

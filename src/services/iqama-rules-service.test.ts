@@ -26,9 +26,10 @@ describe('iqama-rules-service (contract with the engine)', () => {
     ]);
   });
 
-  it('sends the admin key header and the RuleSet as a JSON string', async () => {
+  it('sends the CSRF header and the RuleSet as a JSON string', async () => {
     let headers: Headers | undefined;
     let body: Record<string, unknown> = {};
+    document.cookie = 'iqama_csrf=csrf-test-token';
     server.use(
       http.post(`${R}/preview`, async ({ request }) => {
         headers = request.headers;
@@ -37,7 +38,7 @@ describe('iqama-rules-service (contract with the engine)', () => {
       }),
     );
     await previewIqamaRules(SEED_RULES, '2026-11-13');
-    expect(headers?.get('x-api-key')).toBe('k');
+    expect(headers?.get('x-csrf-token')).toBe('csrf-test-token');
     expect(typeof body['settings']).toBe('string');
     expect(JSON.parse(body['settings'] as string)).toEqual(SEED_RULES);
     expect(body['effectiveFrom']).toBe('2026-11-13');

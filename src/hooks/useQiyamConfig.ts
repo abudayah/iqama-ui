@@ -48,9 +48,15 @@ export function useQiyamConfig(): UseQiyamConfigResult {
     };
   }, []);
 
-  useEffect(() => subscribeSession(() => {
-    fetchQiyamConfig(true).then(setConfig).catch((err: unknown) => setError(err instanceof Error ? err : new Error(String(err))));
-  }), []);
+  useEffect(
+    () =>
+      subscribeSession(() => {
+        fetchQiyamConfig(true)
+          .then(setConfig)
+          .catch((err: unknown) => setError(err instanceof Error ? err : new Error(String(err))));
+      }),
+    [],
+  );
 
   async function save(startTime: string): Promise<void> {
     setSaving(true);

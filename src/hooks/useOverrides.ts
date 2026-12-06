@@ -28,7 +28,9 @@ export function useOverrides() {
 
   useEffect(() => {
     void refetch();
-    return subscribeSession(() => { void refetch(); });
+    return subscribeSession(() => {
+      void refetch();
+    });
   }, [refetch]);
 
   const create = useCallback(async (payload: OverridePayload) => {

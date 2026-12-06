@@ -23,7 +23,9 @@ export function useScheduleRange(start: string, end: string) {
 
   useEffect(() => {
     void fetch();
-    return subscribeSession(() => { void fetch(); });
+    return subscribeSession(() => {
+      void fetch();
+    });
   }, [fetch]);
 
   return { data, loading, error, refetch: fetch };

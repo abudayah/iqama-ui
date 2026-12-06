@@ -1,32 +1,51 @@
-import { describe, it, expect } from 'vitest';
+import { afterEach, beforeEach, describe, it, expect } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route, Outlet } from 'react-router-dom';
+import { AdminAuthGate } from '../components/AdminAuthGate';
 import { AdminNav } from '../components/AdminNav';
 import { IqamaTabLayout } from './IqamaTabLayout';
 import { IqamaRulesPage } from './IqamaRulesPage';
 import { setupIqamaServer } from '../test/iqama-fixtures';
+import { setSessionState } from '../store/session-store';
 
 setupIqamaServer();
+
+beforeEach(() => {
+  setSessionState({
+    actorId: 1,
+    username: 'masjid-admin',
+    role: 'MASJID_ADMIN',
+    masjidId: 1,
+    authType: 'session',
+    scopes: ['admin:read', 'admin:write'],
+  });
+});
+
+afterEach(() => {
+  setSessionState(null);
+});
 
 function renderAt(path: string) {
   return render(
     <MemoryRouter initialEntries={[path]}>
-      <AdminNav />
-      <Routes>
-        <Route path="/admin" element={<Outlet />}>
-          <Route element={<IqamaTabLayout />}>
-            <Route index element={<p>overrides-view</p>} />
-            <Route path="iqama" element={<IqamaRulesPage />} />
+      <AdminAuthGate>
+        <AdminNav />
+        <Routes>
+          <Route path="/admin" element={<Outlet />}>
+            <Route element={<IqamaTabLayout />}>
+              <Route index element={<p>overrides-view</p>} />
+              <Route path="iqama" element={<IqamaRulesPage />} />
+            </Route>
           </Route>
-        </Route>
-      </Routes>
+        </Routes>
+      </AdminAuthGate>
     </MemoryRouter>,
   );
 }
 
 describe('Nav', () => {
-  it('has 4 tabs and no separate "Iqama Rules" item', () => {
+  it('has 5 tabs for masjid admins and no separate "Iqama Rules" item', () => {
     renderAt('/admin');
     const links = screen.getAllByRole('link');
     expect(links.map((l) => l.textContent)).toEqual([
@@ -34,6 +53,7 @@ describe('Nav', () => {
       'Weekly View',
       'Ramadan & Eid',
       'Adhan',
+      'Masjid',
     ]);
   });
 
@@ -45,7 +65,9 @@ describe('Nav', () => {
   it('marks only Weekly View as the current page on /admin/schedule', () => {
     render(
       <MemoryRouter initialEntries={['/admin/schedule']}>
-        <AdminNav />
+        <AdminAuthGate>
+          <AdminNav />
+        </AdminAuthGate>
       </MemoryRouter>,
     );
     expect(screen.getByText('Weekly View', { selector: 'a' })).toHaveAttribute(

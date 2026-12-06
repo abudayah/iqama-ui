@@ -10,16 +10,47 @@ import { CONFIG_KEYS } from '../types/index';
 import { setSessionState } from '../store/session-store';
 
 const BASE_URL = 'https://api.example.com';
-const principal = { actorId: 1, username: 'admin', role: 'MASJID_ADMIN' as const, masjidId: 3, authType: 'session' as const, scopes: [] };
+const principal = {
+  actorId: 1,
+  username: 'admin',
+  role: 'MASJID_ADMIN' as const,
+  masjidId: 3,
+  authType: 'session' as const,
+  scopes: [],
+};
 function Child() {
-  return <div><p>Admin content</p><button onClick={() => void apiFetch('/api/v1/partner/admin/overrides').catch(() => undefined)}>Fetch</button></div>;
+  return (
+    <div>
+      <p>Admin content</p>
+      <button
+        onClick={() => void apiFetch('/api/v1/partner/admin/overrides').catch(() => undefined)}
+      >
+        Fetch
+      </button>
+    </div>
+  );
 }
 const server = setupServer();
 beforeAll(() => server.listen());
-afterEach(() => { server.resetHandlers(); localStorage.clear(); setSessionState(null); });
+afterEach(() => {
+  server.resetHandlers();
+  localStorage.clear();
+  setSessionState(null);
+});
 afterAll(() => server.close());
-beforeEach(() => { localStorage.setItem(CONFIG_KEYS.BASE_URL, BASE_URL); setSessionState(null); });
-function renderGate() { return render(<MemoryRouter><AdminAuthGate><Child /></AdminAuthGate></MemoryRouter>); }
+beforeEach(() => {
+  localStorage.setItem(CONFIG_KEYS.BASE_URL, BASE_URL);
+  setSessionState(null);
+});
+function renderGate() {
+  return render(
+    <MemoryRouter>
+      <AdminAuthGate>
+        <Child />
+      </AdminAuthGate>
+    </MemoryRouter>,
+  );
+}
 
 describe('AdminAuthGate session authentication', () => {
   it('restores an authenticated session on mount', async () => {
@@ -28,7 +59,11 @@ describe('AdminAuthGate session authentication', () => {
     expect(await screen.findByText('Admin content')).toBeInTheDocument();
   });
   it('shows the username/password login screen when no session exists', async () => {
-    server.use(http.get(`${BASE_URL}/api/v1/auth/me`, () => HttpResponse.json({ message: 'Unauthorized' }, { status: 401 })));
+    server.use(
+      http.get(`${BASE_URL}/api/v1/auth/me`, () =>
+        HttpResponse.json({ message: 'Unauthorized' }, { status: 401 }),
+      ),
+    );
     renderGate();
     expect(await screen.findByLabelText('Username')).toBeInTheDocument();
     expect(screen.getByLabelText('Password')).toBeInTheDocument();
@@ -37,7 +72,9 @@ describe('AdminAuthGate session authentication', () => {
     const user = userEvent.setup();
     server.use(
       http.get(`${BASE_URL}/api/v1/auth/me`, () => HttpResponse.json(principal)),
-      http.get(`${BASE_URL}/api/v1/partner/admin/overrides`, () => HttpResponse.json({ message: 'Unauthorized' }, { status: 401 })),
+      http.get(`${BASE_URL}/api/v1/partner/admin/overrides`, () =>
+        HttpResponse.json({ message: 'Unauthorized' }, { status: 401 }),
+      ),
     );
     renderGate();
     await screen.findByText('Admin content');
