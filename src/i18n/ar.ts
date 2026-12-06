@@ -687,6 +687,7 @@ const ar: I18nKeys = {
     googleFallback: 'تعذّر تحميل تسجيل الدخول عبر Google. استخدم اسم المستخدم وكلمة المرور.',
     googleCredentialMissing: 'لم تُرجع Google بيانات اعتماد لتسجيل الدخول.',
     googleLoading: 'جارٍ تحميل تسجيل الدخول عبر Google…',
+    permissionDenied: 'ليست لديك صلاحية لعرض هذا القسم.',
     signInWithAccount: 'أو سجّل الدخول بحسابك',
   },
   masjidStatus: {
