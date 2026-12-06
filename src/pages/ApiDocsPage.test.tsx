@@ -76,4 +76,29 @@ describe('ApiDocsPage', () => {
     );
     await waitFor(() => expect(copyBtn).toHaveTextContent('Copied'));
   });
+
+  it('switches between agent skill and steering formats, previews, and downloads Markdown', async () => {
+    const user = userEvent.setup();
+    const createObjectURL = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:mock-doc');
+    const revokeObjectURL = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+
+    render(<ApiDocsPage />);
+
+    expect(screen.getByRole('button', { name: 'Download SKILL.md' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Download SKILL.md' }));
+    expect(createObjectURL).toHaveBeenCalledTimes(1);
+    expect(clickSpy).toHaveBeenCalledTimes(1);
+    expect(revokeObjectURL).toHaveBeenCalledWith('blob:mock-doc');
+
+    await user.click(screen.getByRole('tab', { name: 'Steering file (.md)' }));
+    expect(
+      screen.getByRole('button', { name: 'Download iqama-api-steering.md' }),
+    ).toBeInTheDocument();
+
+    const previewToggle = screen.getByRole('button', { name: 'Preview Markdown' });
+    await user.click(previewToggle);
+    expect(previewToggle).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText(/# Iqama Engine API Guide/)).toBeInTheDocument();
+  });
 });

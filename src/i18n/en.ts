@@ -771,6 +771,17 @@ export interface I18nKeys {
     errors: string;
     noteTitle: string;
     note: string;
+    agentDocTitle: string;
+    agentDocDesc: string;
+    agentDocTablistAria: string;
+    agentDocSkillTab: string;
+    agentDocSteeringTab: string;
+    agentDocSkillHint: string;
+    agentDocSteeringHint: string;
+    agentDocDownload: string;
+    agentDocCopyAria: string;
+    agentDocShowPreview: string;
+    agentDocHidePreview: string;
   };
 }
 
@@ -1618,6 +1629,20 @@ const en: I18nKeys = {
       'Handle 400 for invalid input, 401 for missing or invalid authentication, 403 for insufficient permissions or tenant scope, 404 for missing resources, 429 for rate limits, and 5xx for server errors. Inspect the response body for the specific error code.',
     noteTitle: 'Compatibility notes',
     note: 'This guide documents the current multi-masjid contract described by the engine and UI. Legacy public display endpoints remain bound to the initial tenant for backward compatibility. Do not treat legacy /api/v1/admin routes as a replacement for partner routes or session-based administration.',
+    agentDocTitle: 'AI agent skill & steering file',
+    agentDocDesc:
+      'Download or copy a ready-to-use Markdown guide pre-filled with your API base URL so coding agents (Claude Code, Codex, Antigravity, Cursor, Kiro) follow the exact Iqama Engine contract and security rules.',
+    agentDocTablistAria: 'Agent documentation format',
+    agentDocSkillTab: 'Agent Skill (SKILL.md)',
+    agentDocSteeringTab: 'Steering file (.md)',
+    agentDocSkillHint:
+      'Save as .agents/skills/iqama-engine-api/SKILL.md or .claude/skills/iqama-engine-api/SKILL.md.',
+    agentDocSteeringHint:
+      'Save in .kiro/steering/iqama-api-steering.md, .cursor/rules/, or merge into AGENTS.md / CLAUDE.md.',
+    agentDocDownload: 'Download {{filename}}',
+    agentDocCopyAria: 'Copy {{filename}}',
+    agentDocShowPreview: 'Preview Markdown',
+    agentDocHidePreview: 'Hide preview',
   },
 };
 

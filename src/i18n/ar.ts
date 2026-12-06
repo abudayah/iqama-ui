@@ -874,6 +874,20 @@ const ar: I18nKeys = {
       'تعامل مع 400 للمدخلات غير الصحيحة، و401 للمصادقة المفقودة أو غير الصالحة، و403 للصلاحيات غير الكافية أو النطاق غير المسموح، و404 للمورد غير الموجود، و429 لتجاوز حد الطلبات، و5xx لأخطاء الخادم. راجع response body لمعرفة رمز الخطأ التفصيلي.',
     noteTitle: 'ملاحظة توافق',
     note: 'هذه الوثائق تصف واجهات multi-masjid الحالية الموثقة في المحرك والواجهة. تبقى واجهات العرض العامة القديمة مرتبطة بالمسجد الأول للتوافق. لا تعتبر مسارات /api/v1/admin القديمة بديلاً عن واجهات الشريك أو جلسات الإدارة.',
+    agentDocTitle: 'ملف المهارات والتوجيه لوكلاء الذكاء الاصطناعي',
+    agentDocDesc:
+      'نزّل أو انسخ دليل Markdown جاهزاً ومضبوطاً بعنوان API الأساسي لديك، ليتبع وكلاء البرمجة (Claude Code وCodex وAntigravity وCursor وKiro) عقد محرك الإقامة وقواعده الأمنية بدقة.',
+    agentDocTablistAria: 'صيغة ملف الوكيل',
+    agentDocSkillTab: 'مهارة وكيل (SKILL.md)',
+    agentDocSteeringTab: 'ملف توجيه (.md)',
+    agentDocSkillHint:
+      'احفظ الملف في .agents/skills/iqama-engine-api/SKILL.md أو .claude/skills/iqama-engine-api/SKILL.md.',
+    agentDocSteeringHint:
+      'احفظ الملف في .kiro/steering/iqama-api-steering.md أو .cursor/rules/ أو أضفه إلى AGENTS.md / CLAUDE.md.',
+    agentDocDownload: 'تنزيل {{filename}}',
+    agentDocCopyAria: 'نسخ {{filename}}',
+    agentDocShowPreview: 'معاينة Markdown',
+    agentDocHidePreview: 'إخفاء المعاينة',
   },
 };
 
