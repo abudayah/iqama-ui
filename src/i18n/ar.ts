@@ -21,6 +21,7 @@ const ar: I18nKeys = {
     masjid: 'المسجد',
     staff: 'المستخدمون والأدوار',
     platform: 'المنصة',
+    mcp: 'ربط Claude MCP',
   },
   common: {
     retry: 'إعادة المحاولة',
@@ -727,6 +728,56 @@ const ar: I18nKeys = {
     removeConfirm: 'هل تريد إزالة شعار المسجد الحالي؟',
     uploaded: 'تم تحديث الشعار.',
     removed: 'تمت إزالة الشعار.',
+  },
+  mcpSetup: {
+    title: 'ربط Claude Remote MCP',
+    subtitle:
+      'اربط Claude Code أو Claude Desktop لاستعراض الجداول وإدارة قواعد الإقامة والتغييرات المؤقتة وقيام رمضان وأوقات العيد لمسجد الهداية.',
+    statusReady: 'الرمز مفعّل وجاهز',
+    statusUnconfigured: 'الرمز غير مُعدّ',
+    statusTooShort: 'الرمز قصير جداً (الحد الأدنى {{min}} حرفاً)',
+    statusMatchesAdmin: 'يجب أن يختلف الرمز عن ADMIN_PASSWORD',
+    statusHelpUnconfigured:
+      'أضف متغير البيئة MCP_SUPERADMIN_TOKEN في خادم iqama-engine وأعد تشغيل الخادم قبل ربط Claude.',
+    statusHelpTooShort:
+      'حدّث MCP_SUPERADMIN_TOKEN على الخادم ليصبح {{min}} حرفاً على الأقل ثم أعد التشغيل.',
+    statusHelpMatchesAdmin:
+      'المتغير MCP_SUPERADMIN_TOKEN يطابق حالياً ADMIN_PASSWORD. استخدم رمزاً مستقلاً وأعد تشغيل الخادم.',
+    statusHelpReady:
+      'نقطة نهاية MCP البعيدة جاهزة. استخدم قيمة MCP_SUPERADMIN_TOKEN المضبوطة في الخادم عند إضافة الاتصال في Claude.',
+    endpointLabel: 'رابط نقطة نهاية MCP',
+    transportLabel: 'نوع الاتصال',
+    rateLimitLabel: 'حد الطلبات الإداري',
+    rateLimitValue: '{{limit}} طلب/دقيقة',
+    writeScopeLabel: 'نطاق التعديل',
+    copy: 'نسخ',
+    copied: 'تم النسخ',
+    step1Title: '١. إنشاء رمز الخادم وضبطه',
+    step1Body:
+      'نفّذ هذا الأمر لإنشاء رمز من 64 حرفاً، ثم ضعه في {{envVar}} داخل خادم iqama-engine وأعد تشغيله. لا تُعد استخدام ADMIN_PASSWORD ولا تشارك الرمز خارج أجهزة المشرف العام.',
+    step2Title: '٢. ربط تطبيق Claude',
+    step2Body:
+      'اختر Claude Code (اتصال HTTP مباشر) أو Claude Desktop (عبر جسر mcp-remote). استبدل <MCP_SUPERADMIN_TOKEN> بالرمز المضبوط على الخادم.',
+    claudeCodeTab: 'سطر أوامر Claude Code',
+    claudeDesktopTab: 'Claude Desktop (claude_desktop_config.json)',
+    step3Title: '٣. إنشاء تعليمات مشروع Claude',
+    step3Body:
+      'أنشئ مشروعاً في Claude باسم "{{name}}" والصق التعليمات التالية لإبقاء المحادثات ملتزمة بضوابط مسجد الهداية.',
+    step4Title: '٤. طريقة الاستخدام الآمن',
+    safetyBullets: {
+      preview:
+        'يتحقق Claude دائماً من الأوقات الحالية ويعرض جدول «التغيير المقترح» بصيغة 12 ساعة قبل أي تعديل.',
+      confirm:
+        'يتطلب كل تعديل موافقتك الصريحة بكلمة «نعم» أو «تأكيد» في المحادثة، ثم يعرض فوراً جدول الأوقات المنشورة والمُتحقَّق منها.',
+      scope:
+        'أدوات القراءة تستعرض أي مسجد، بينما تقتصر جميع أدوات التعديل على مسجد الهداية (رقم 1) باستثناء تحري الهلال العام للمنصة.',
+      audit:
+        'يُسجَّل كل تعديل عبر MCP في سجل التدقيق (AuditLog) تحت MCP_SUPERADMIN وتُحدَّث الذاكرة المؤقتة تلقائياً.',
+    },
+    promptsTitle: 'قوالب البدء السريع الجاهزة',
+    readToolsTitle: 'أدوات القراءة والمعاينة ({{count}})',
+    writeToolsTitle: 'أدوات التعديل المحمية ({{count}})',
+    loadFailed: 'تعذّر تحميل إعدادات MCP من الخادم.',
   },
 };
 

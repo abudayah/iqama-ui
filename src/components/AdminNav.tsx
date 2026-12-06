@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAdminAuth } from './AdminAuthGate';
 import { hasPermission } from '../logic/permissions';
+import claudeMcpIcon from '../assets/claude-mcp-icon.webp';
 
 type AdminNavProps = {
   collapsed?: boolean;
@@ -146,6 +147,17 @@ function PlatformIcon() {
   );
 }
 
+function McpIcon() {
+  return (
+    <img
+      src={claudeMcpIcon}
+      alt=""
+      aria-hidden="true"
+      className="h-5 w-5 shrink-0 object-contain"
+    />
+  );
+}
+
 export function AdminNav({ collapsed = false, onNavigate }: AdminNavProps) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
@@ -220,6 +232,12 @@ export function AdminNav({ collapsed = false, onNavigate }: AdminNavProps) {
             label: t('nav.platform'),
             active: pathname.startsWith('/admin/platform'),
             icon: <PlatformIcon />,
+          },
+          {
+            to: '/admin/mcp',
+            label: t('nav.mcp'),
+            active: pathname.startsWith('/admin/mcp'),
+            icon: <McpIcon />,
           },
         ]
       : []),

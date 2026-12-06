@@ -170,3 +170,41 @@ export const uploadMasjidLogo = async (file: File) => {
 };
 export const deleteMasjidLogo = () =>
   apiFetch<void>('/api/v1/partner/admin/masjid/logo', { method: 'DELETE' });
+
+export type McpTokenStatus = 'ready' | 'unconfigured' | 'too_short' | 'matches_admin_password';
+
+export interface McpToolDescriptor {
+  name: string;
+  access: 'read' | 'write';
+  description: string;
+}
+
+export interface McpPromptDescriptor {
+  name: string;
+  title: string;
+  description: string;
+}
+
+export interface McpSetupInfo {
+  configured: boolean;
+  tokenStatus: McpTokenStatus;
+  endpointPath: string;
+  transport: string;
+  authMethods: string[];
+  rateLimitPerMin: number;
+  writeTenantScope: { masjidId: number; name: string };
+  readTools: McpToolDescriptor[];
+  writeTools: McpToolDescriptor[];
+  prompts: McpPromptDescriptor[];
+  setupGuides: {
+    envVarName: string;
+    minTokenLength: number;
+    tokenGenerationCommand: string;
+    claudeCodeCommand: string;
+    claudeDesktopConfig: Record<string, unknown>;
+    claudeProjectName: string;
+    claudeProjectSystemPrompt: string;
+  };
+}
+
+export const fetchMcpSetup = () => apiFetch<McpSetupInfo>('/api/v1/platform/mcp/setup');

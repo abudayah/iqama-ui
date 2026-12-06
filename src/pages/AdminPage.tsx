@@ -624,7 +624,8 @@ export function AdminPage() {
           {principal.role === 'PLATFORM_ADMIN' &&
           !masjidsLoaded &&
           activeMasjidId === null &&
-          !pathname.startsWith('/admin/platform') ? (
+          !pathname.startsWith('/admin/platform') &&
+          !pathname.startsWith('/admin/mcp') ? (
             <div role="status" className="space-y-4">
               <div className="h-8 w-48 animate-pulse rounded-lg bg-gray-200" />
               <div className="h-40 animate-pulse rounded-2xl border border-gray-200 bg-white" />
