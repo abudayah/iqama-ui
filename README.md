@@ -194,3 +194,12 @@ MIT
 ---
 
 Built with [React](https://react.dev/) + [Vite](https://vitejs.dev/) • Powered by [iqama-engine](https://github.com/abudayah/iqama-engine)
+
+
+## Google sign-in, masjid onboarding and branding
+
+Google Identity Services is optional. Set `VITE_GOOGLE_CLIENT_ID` to the public OAuth Web client ID and configure the same `GOOGLE_CLIENT_ID` on `iqama-engine`. Never add a Google client secret to a `VITE_*` variable. When the client ID is absent, the existing username/password login remains available and the Google button is hidden.
+
+New Google users complete the masjid onboarding form. The engine creates the masjid in `PENDING_APPROVAL` by default; platform administrators approve or suspend masjids from the Platform page. UI permission checks improve navigation and feedback, while the engine remains authoritative for authorization.
+
+Masjid logos are uploaded from **Admin → Masjid Settings**. The UI accepts PNG, JPEG and WebP files up to 2 MB; the engine validates and re-encodes uploads before serving them. The existing `/isbc-logo.png` remains the fallback. `VITE_LOGO_CDN_ORIGIN` is only needed if a deployment serves logos from a separate CDN origin.
