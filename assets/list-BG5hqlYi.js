@@ -1,0 +1,1 @@
+import{w as e}from"./index-C3hcF_r1.js";function t(t){return t.join(e.language===`ar`?`، `:`, `)}export{t};
