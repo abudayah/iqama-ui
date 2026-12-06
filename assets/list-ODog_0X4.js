@@ -1,1 +1,0 @@
-import{w as e}from"./index-DrL_ZVD4.js";function t(t){return t.join(e.language===`ar`?`، `:`, `)}export{t};
