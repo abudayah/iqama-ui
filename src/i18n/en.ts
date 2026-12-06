@@ -14,6 +14,7 @@ export interface I18nKeys {
     staff: string;
     platform: string;
     mcp: string;
+    apiDocs: string;
   };
   common: {
     retry: string;
@@ -701,6 +702,7 @@ const en: I18nKeys = {
     staff: 'Users & Roles',
     platform: 'Platform',
     mcp: 'Claude MCP',
+    apiDocs: 'API Documentation',
   },
   common: {
     retry: 'Retry',
