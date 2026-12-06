@@ -12,22 +12,22 @@ interface ApiKeyEntryScreenProps {
 
 export function ApiKeyEntryScreen({ onAuthenticated }: ApiKeyEntryScreenProps) {
   const { t } = useTranslation();
-  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!username.trim() || !password) return;
+    if (!email.trim() || !password) return;
     setLoading(true);
     setError('');
     try {
-      const response = await login(username.trim(), password);
+      const response = await login(email.trim(), password);
       onAuthenticated(principalFromLogin(response));
     } catch (err) {
       if (err instanceof AuthError && err.status === 401) {
-        setError('Incorrect username or password.');
+        setError('Incorrect email or password.');
       } else if (err instanceof ApiError && err.status === 429) {
         setError(t('api.tooManyRequests'));
       } else {
@@ -83,7 +83,10 @@ export function ApiKeyEntryScreen({ onAuthenticated }: ApiKeyEntryScreenProps) {
             {error}
           </p>
         )}
-        <GoogleSignInButton onCredential={(token) => void handleGoogleCredential(token)} disabled={loading} />
+        <GoogleSignInButton
+          onCredential={(token) => void handleGoogleCredential(token)}
+          disabled={loading}
+        />
         {import.meta.env.VITE_GOOGLE_CLIENT_ID && (
           <div className="mt-5 flex items-center gap-3 text-xs text-gray-400" aria-hidden="true">
             <span className="h-px flex-1 bg-gray-200" />
@@ -91,16 +94,16 @@ export function ApiKeyEntryScreen({ onAuthenticated }: ApiKeyEntryScreenProps) {
             <span className="h-px flex-1 bg-gray-200" />
           </div>
         )}
-        <label className="mb-1.5 block text-sm font-medium text-gray-700" htmlFor="admin-username">
-          Username
+        <label className="mb-1.5 block text-sm font-medium text-gray-700" htmlFor="admin-email">
+          Email
         </label>
         <input
-          id="admin-username"
-          type="text"
-          autoComplete="username"
+          id="admin-email"
+          type="email"
+          autoComplete="email"
           required
-          value={username}
-          onChange={(event) => setUsername(event.target.value)}
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
           className="mb-4 min-h-[44px] w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-800 shadow-theme-xs focus:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
         />
         <label className="mb-1.5 block text-sm font-medium text-gray-700" htmlFor="admin-password">
@@ -117,7 +120,7 @@ export function ApiKeyEntryScreen({ onAuthenticated }: ApiKeyEntryScreenProps) {
         />
         <button
           type="submit"
-          disabled={loading || !username.trim() || !password}
+          disabled={loading || !email.trim() || !password}
           className="mt-6 min-h-[44px] w-full rounded-lg bg-brand-500 py-2.5 text-sm font-medium text-white shadow-theme-xs transition hover:bg-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:opacity-50"
         >
           {loading ? 'Signing in…' : t('gate.signIn')}

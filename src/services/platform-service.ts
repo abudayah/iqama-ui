@@ -28,6 +28,8 @@ export interface MasjidProfile {
   logoUrl?: string | null;
   logoUpdatedAt?: string | null;
 }
+export type MasjidStaffRole = 'MASJID_OWNER' | 'MASJID_ADMIN' | 'MASJID_EDITOR';
+
 export interface ProvisionMasjidPayload {
   name: string;
   slug: string;
@@ -36,20 +38,23 @@ export interface ProvisionMasjidPayload {
   longitude: number;
   timezone: string;
   themeColor?: string;
-  adminUsername: string;
+  adminEmail: string;
   adminPassword: string;
   apiKeyName?: string;
 }
 export interface ProvisionMasjidResponse {
   masjid: PlatformMasjid;
-  admin?: { id: number; username: string };
+  admin?: { id: number; email: string };
   apiCredential?: { id: number; name: string; key: string; keyPrefix: string };
 }
 export interface PlatformAdminRecord {
   id: number;
-  username: string;
+  email: string;
+  displayName?: string | null;
+  role: MasjidStaffRole;
   isActive: boolean;
   createdAt?: string;
+  lastLoginAt?: string | null;
 }
 export interface ApiCredentialRecord {
   id: number;
@@ -73,7 +78,14 @@ export const updateMasjid = (
   payload: Partial<
     Pick<
       PlatformMasjid,
-      'name' | 'address' | 'latitude' | 'longitude' | 'timezone' | 'themeColor' | 'isActive' | 'status'
+      | 'name'
+      | 'address'
+      | 'latitude'
+      | 'longitude'
+      | 'timezone'
+      | 'themeColor'
+      | 'isActive'
+      | 'status'
     >
   >,
 ) =>
@@ -91,18 +103,43 @@ export const saveMasjidProfile = (payload: Partial<MasjidProfile>) =>
   });
 export const listMasjidAdmins = (id: number) =>
   apiFetch<PlatformAdminRecord[]>(`/api/v1/platform/masjids/${id}/admins`);
-export const createMasjidAdmin = (id: number, username: string, password: string) =>
+export const createMasjidAdmin = (
+  id: number,
+  email: string,
+  password: string,
+  role: MasjidStaffRole = 'MASJID_ADMIN',
+) =>
   apiFetch<PlatformAdminRecord>(`/api/v1/platform/masjids/${id}/admins`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username, password }),
+    body: JSON.stringify({ email, password, role }),
   });
 export const updateMasjidAdmin = (
   id: number,
   adminId: number,
-  payload: { password?: string; isActive?: boolean },
+  payload: { password?: string; isActive?: boolean; role?: MasjidStaffRole },
 ) =>
   apiFetch<PlatformAdminRecord>(`/api/v1/platform/masjids/${id}/admins/${adminId}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+export const listMasjidStaff = () => apiFetch<PlatformAdminRecord[]>('/api/v1/partner/admin/staff');
+export const createMasjidStaff = (
+  email: string,
+  password: string,
+  role: MasjidStaffRole = 'MASJID_ADMIN',
+) =>
+  apiFetch<PlatformAdminRecord>('/api/v1/partner/admin/staff', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password, role }),
+  });
+export const updateMasjidStaff = (
+  adminId: number,
+  payload: { password?: string; isActive?: boolean; role?: MasjidStaffRole },
+) =>
+  apiFetch<PlatformAdminRecord>(`/api/v1/partner/admin/staff/${adminId}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),

@@ -4,8 +4,7 @@ import type { AuthPrincipal, AdminRole, MasjidStatus } from '../store/session-st
 export interface LoginResponse {
   account: {
     id: number;
-    username: string;
-    email?: string | null;
+    email: string;
     displayName?: string | null;
     avatarUrl?: string | null;
     role: AdminRole;
@@ -45,8 +44,7 @@ export function principalFromLogin(response: LoginResponse): AuthPrincipal {
   const account = response.account;
   return {
     actorId: account.id,
-    username: account.username,
-    email: account.email ?? null,
+    email: account.email,
     displayName: account.displayName ?? null,
     avatarUrl: account.avatarUrl ?? null,
     role: account.role,
@@ -57,11 +55,11 @@ export function principalFromLogin(response: LoginResponse): AuthPrincipal {
   };
 }
 
-export async function login(username: string, password: string): Promise<LoginResponse> {
+export async function login(email: string, password: string): Promise<LoginResponse> {
   return apiFetch<LoginResponse>('/api/v1/auth/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username, password }),
+    body: JSON.stringify({ email, password }),
   });
 }
 

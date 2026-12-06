@@ -218,7 +218,8 @@ export function AdminPage() {
       : null;
   const masjidInitial = (currentMasjidName.trim().slice(0, 1) || 'I').toUpperCase();
 
-  const initials = (principal.username.slice(0, 1) || 'A').toUpperCase();
+  const accountLabel = principal.displayName || principal.email;
+  const initials = (accountLabel.slice(0, 1) || 'A').toUpperCase();
   const isRtl = i18n.dir(i18n.language) === 'rtl';
 
   function cycleColorMode() {
@@ -281,7 +282,7 @@ export function AdminPage() {
             </span>
             {!sidebarCollapsed && (
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold text-gray-900">{principal.username}</p>
+                <p className="truncate text-sm font-semibold text-gray-900">{accountLabel}</p>
                 <p className="truncate text-xs text-gray-500">
                   {principal.role === 'PLATFORM_ADMIN'
                     ? 'Platform administrator'
@@ -343,9 +344,7 @@ export function AdminPage() {
                   {initials}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-gray-900">
-                    {principal.username}
-                  </p>
+                  <p className="truncate text-sm font-semibold text-gray-900">{accountLabel}</p>
                   <p className="truncate text-xs text-gray-500">
                     {principal.role === 'PLATFORM_ADMIN'
                       ? 'Platform administrator'
