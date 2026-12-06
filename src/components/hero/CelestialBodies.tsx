@@ -8,6 +8,7 @@ interface CelestialBodiesProps {
   glowFilter: string;
   isPeeking: boolean;
   compact: boolean;
+  narrow?: boolean;
 }
 
 const SUN_RAY_ANGLES = Array.from({ length: 12 }, (_, i) => i * 30);
@@ -19,8 +20,9 @@ export function CelestialBodies({
   glowFilter,
   isPeeking,
   compact,
+  narrow = false,
 }: CelestialBodiesProps) {
-  const sunBoxSize = compact ? 124 : 164;
+  const sunBoxSize = compact || narrow ? 124 : 164;
   const moonSize = compact ? 64 : 80;
 
   return (
@@ -53,6 +55,11 @@ export function CelestialBodies({
                 <stop offset="45%" stopColor="#fff9db" />
                 <stop offset="100%" stopColor={cel.color} />
               </radialGradient>
+              <linearGradient id="hero-sun-ray-grad" x1="0%" y1="100%" x2="0%" y2="0%">
+                <stop offset="0%" stopColor={cel.color} stopOpacity="0.45" />
+                <stop offset="55%" stopColor={cel.color} stopOpacity="0.14" />
+                <stop offset="100%" stopColor={cel.color} stopOpacity="0" />
+              </linearGradient>
             </defs>
 
             {/* Outer Mie scattering halo */}
@@ -62,16 +69,15 @@ export function CelestialBodies({
             <g
               className="hero-sun-rays"
               style={{
-                opacity: 0.12 + cel.horizonProximity * 0.14,
+                opacity: 0.22 + cel.altitudeNorm * 0.24,
                 transformOrigin: '80px 80px',
               }}
             >
               {SUN_RAY_ANGLES.map((deg) => (
                 <polygon
                   key={deg}
-                  points="77.5,24 82.5,24 80,6"
-                  fill={cel.color}
-                  opacity="0.6"
+                  points="76.5,44 83.5,44 80,8"
+                  fill="url(#hero-sun-ray-grad)"
                   transform={`rotate(${deg} 80 80)`}
                 />
               ))}
@@ -86,7 +92,7 @@ export function CelestialBodies({
       {/* ── Moon SVG — fixed horizontal position, rises/sets behind mountains ── */}
       {!cel.showSun && (
         <div
-          className="absolute pointer-events-none"
+          className="absolute pointer-events-none hero-moon-wrapper"
           style={{
             top: `${moonTopPct}%`,
             left: `${cel.leftPct}%`,

@@ -316,15 +316,16 @@ export interface CelestialState {
   opacity: number;
   showSun: boolean;
   /** 0 near horizon, 1 at peak altitude */
-  horizonProximity: number;
+  altitudeNorm: number;
 }
 
-export function sunArc(t: number): { leftPct: number; topPct: number } {
-  // Starts slightly right of the left countdown stack so morning sun stays clear of text
+export function sunArc(t: number, narrow = false): { leftPct: number; topPct: number } {
+  // Desktop starts right of the countdown stack; narrow mobile shifts further right
+  // so morning sun never washes out the countdown text on 360–390px screens.
   const riseSetY = HORIZON_PCT - 16;
-  const p0 = { x: 26, y: riseSetY };
-  const p1 = { x: 54, y: 10 };
-  const p2 = { x: 82, y: riseSetY };
+  const p0 = narrow ? { x: 64, y: riseSetY } : { x: 26, y: riseSetY };
+  const p1 = narrow ? { x: 76, y: 12 } : { x: 54, y: 10 };
+  const p2 = narrow ? { x: 88, y: riseSetY } : { x: 82, y: riseSetY };
   const tc = Math.max(0, Math.min(1, t));
   const mt = 1 - tc;
   return {
@@ -344,6 +345,7 @@ export function computeCelestial(
   fajrMin: number,
   sunriseMin: number,
   maghribMin: number,
+  narrow = false,
 ): CelestialState {
   const RISE_MINS = 21;
   const SET_MINS = 15;
@@ -355,36 +357,36 @@ export function computeCelestial(
     let opacity: number;
 
     if (nowMin < sunriseMin) {
-      const { leftPct: lp } = sunArc(0);
+      const { leftPct: lp } = sunArc(0, narrow);
       leftPct = lp;
       topPct = HORIZON_PCT + 10;
       opacity = 0;
     } else if (nowMin < sunriseMin + RISE_MINS) {
       const rawT = daySpan > 0 ? (nowMin - sunriseMin) / daySpan : 0;
-      const arc = sunArc(rawT);
+      const arc = sunArc(rawT, narrow);
       leftPct = arc.leftPct;
       const riseFrac = (nowMin - sunriseMin) / RISE_MINS;
       topPct = HORIZON_PCT + 10 + (arc.topPct - (HORIZON_PCT + 10)) * riseFrac;
       opacity = 1;
     } else if (nowMin >= maghribMin - SET_MINS) {
       const rawT = daySpan > 0 ? (nowMin - sunriseMin) / daySpan : 0;
-      const arc = sunArc(Math.min(rawT, 1));
+      const arc = sunArc(Math.min(rawT, 1), narrow);
       leftPct = arc.leftPct;
       const sinkFrac = (nowMin - (maghribMin - SET_MINS)) / SET_MINS;
       topPct = arc.topPct + (HORIZON_PCT + 10 - arc.topPct) * sinkFrac;
       opacity = 1;
     } else {
       const rawT = daySpan > 0 ? (nowMin - sunriseMin) / daySpan : 0;
-      const arc = sunArc(rawT);
+      const arc = sunArc(rawT, narrow);
       leftPct = arc.leftPct;
       topPct = arc.topPct;
       opacity = 1;
     }
 
-    const horizonProximity = Math.max(0, Math.min(1, (HORIZON_PCT - topPct) / (HORIZON_PCT - 10)));
-    const color = lerpColor('#ff9d42', '#fff4ca', horizonProximity);
+    const altitudeNorm = Math.max(0, Math.min(1, (HORIZON_PCT - topPct) / (HORIZON_PCT - 10)));
+    const color = lerpColor('#ff9d42', '#fff4ca', altitudeNorm);
 
-    return { leftPct, topPct, color, opacity, showSun: true, horizonProximity };
+    return { leftPct, topPct, color, opacity, showSun: true, altitudeNorm };
   }
 
   const isDaytime = nowMin >= sunriseMin && nowMin < maghribMin;
@@ -400,7 +402,7 @@ export function computeCelestial(
     color: '#fff4ca',
     opacity: 1,
     showSun: false,
-    horizonProximity: 0.85,
+    altitudeNorm: 0.85,
   };
 }
 
@@ -425,8 +427,7 @@ export function computeStarOpacity(
   if (skyMin >= maghribMin) {
     const duskFull = Math.min(ishaMin, maghribMin + 30);
     const span = Math.max(1, duskFull - maghribMin);
-    const frac = Math.min(1, (skyMin - maghribMin) / span);
-    return 0.15 + frac * 0.85;
+    return Math.min(1, (skyMin - maghribMin) / span);
   }
   return 0;
 }

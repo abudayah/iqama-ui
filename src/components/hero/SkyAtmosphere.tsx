@@ -35,11 +35,13 @@ function generateStars(count: number): Star[] {
 
 const STARS = generateStars(92);
 
+// Shared down-left radiant (156°–162°), staying clear of both the moon (x≈864, y≈60)
+// and the mountain ridges, with the first meteor visible ~2.5s after mount.
 const METEORS = [
-  { x: 840, y: 24, angle: 148, len: 115, interval: 22, delay: -2 },
-  { x: 340, y: 20, angle: 30, len: 96, interval: 29, delay: -14 },
-  { x: 640, y: 36, angle: 144, len: 108, interval: 34, delay: -23 },
-  { x: 1040, y: 18, angle: 152, len: 90, interval: 41, delay: -9 },
+  { x: 760, y: 18, angle: 158, len: 112, interval: 22, delay: -19.5 },
+  { x: 560, y: 14, angle: 162, len: 96, interval: 29, delay: -15 },
+  { x: 1140, y: 24, angle: 156, len: 102, interval: 35, delay: -24 },
+  { x: 720, y: 28, angle: 160, len: 92, interval: 41, delay: -9 },
 ] as const;
 
 interface SkyAtmosphereProps {
@@ -84,32 +86,22 @@ export function SkyAtmosphere({
         className="absolute inset-0 pointer-events-none"
         style={{
           background: cel.showSun
-            ? `radial-gradient(circle at ${cel.leftPct}% ${cel.topPct}%, ${sky.glow} 0%, transparent 52%), linear-gradient(to top, ${sky.glow} 0%, transparent 42%)`
+            ? cel.opacity > 0
+              ? `radial-gradient(circle at ${cel.leftPct}% ${cel.topPct}%, ${sky.glow} 0%, transparent 52%), linear-gradient(to top, ${sky.glow} 0%, transparent 42%)`
+              : `linear-gradient(to top, ${sky.glow} 0%, transparent 42%)`
             : `radial-gradient(circle at ${cel.leftPct}% ${moonTopPct}%, ${sky.glow} 0%, transparent 45%)`,
           opacity: cel.showSun ? sky.glowOpacity * Math.max(0.35, cel.opacity) : sky.glowOpacity,
         }}
       />
 
-      {/* ── Subtle top-left readability scrim during bright/morning sun ── */}
-      {cel.showSun && (
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              'radial-gradient(ellipse 55% 65% at 14% 28%, rgba(8, 15, 28, 0.24) 0%, transparent 72%)',
-          }}
-        />
-      )}
-
       {/* ── Subtle Milky Way dust band at night ── */}
-      {starOpacity > 0.15 && (
+      {starOpacity > 0.35 && (
         <svg
           aria-hidden="true"
           viewBox="0 0 1200 300"
           preserveAspectRatio="xMidYMid slice"
           className="absolute inset-0 w-full h-full pointer-events-none"
-          style={{ opacity: starOpacity * 0.85 }}
+          style={{ opacity: ((starOpacity - 0.35) / 0.65) * 0.85 }}
         >
           <defs>
             <radialGradient id="hero-milky-way-a" cx="50%" cy="50%" r="50%">
@@ -173,27 +165,29 @@ export function SkyAtmosphere({
           style={{ opacity: starOpacity }}
         >
           {visibleStars.map((star, i) => {
-            // Softly fade stars only right near the valley mist
+            // Softly fade stars near the valley mist via outer <g> so hero-twinkle
+            // opacity keyframes on the inner <g> multiply with it instead of overriding it.
             const heightFade = star.y > 54 ? Math.max(0.45, 1 - (star.y - 54) / 16) : 1;
             return (
-              <g
-                key={i}
-                style={{
-                  opacity: heightFade,
-                  animation: `hero-twinkle ${star.duration}s ease-in-out infinite alternate`,
-                  animationDelay: `${star.delay}s`,
-                }}
-              >
-                <circle cx={`${star.x}%`} cy={`${star.y}%`} r={star.r} fill={star.color} />
-                {star.sparkle && (
-                  <svg x={`${star.x}%`} y={`${star.y}%`} width="1" height="1" overflow="visible">
-                    <path
-                      d="M -5.5 0 Q 0 0 0 -5.5 Q 0 0 5.5 0 Q 0 0 0 5.5 Q 0 0 -5.5 0 Z"
-                      fill={star.color}
-                      opacity="0.82"
-                    />
-                  </svg>
-                )}
+              <g key={i} opacity={heightFade}>
+                <g
+                  className="hero-star-twinkle"
+                  style={{
+                    animationDuration: `${star.duration}s`,
+                    animationDelay: `${star.delay}s`,
+                  }}
+                >
+                  <circle cx={`${star.x}%`} cy={`${star.y}%`} r={star.r} fill={star.color} />
+                  {star.sparkle && (
+                    <svg x={`${star.x}%`} y={`${star.y}%`} width="1" height="1" overflow="visible">
+                      <path
+                        d="M -5.5 0 Q 0 0 0 -5.5 Q 0 0 5.5 0 Q 0 0 0 5.5 Q 0 0 -5.5 0 Z"
+                        fill={star.color}
+                        opacity="0.82"
+                      />
+                    </svg>
+                  )}
+                </g>
               </g>
             );
           })}
@@ -201,7 +195,7 @@ export function SkyAtmosphere({
       )}
 
       {/* ── Tapered shooting stars (fixed viewBox so angle + streak stay accurate) ── */}
-      {starOpacity > 0.25 && (
+      {starOpacity > 0.45 && (
         <svg
           aria-hidden="true"
           viewBox="0 0 1200 300"
@@ -219,8 +213,9 @@ export function SkyAtmosphere({
           {METEORS.map((m, i) => (
             <g key={`meteor-${i}`} transform={`translate(${m.x}, ${m.y}) rotate(${m.angle})`}>
               <g
+                className="hero-meteor-flight"
                 style={{
-                  animation: `shooting-star ${m.interval}s ease-out infinite`,
+                  animationDuration: `${m.interval}s`,
                   animationDelay: `${m.delay}s`,
                 }}
               >

@@ -2,7 +2,7 @@ import { render } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
 import { HeroBanner } from './HeroBanner';
 import { getMoonPhase } from './moon-phase';
-import { computeStarOpacity } from './hero/sky-palette';
+import { computeStarOpacity, sunArc } from './hero/sky-palette';
 import type { CountdownState, DailySchedule } from '../types';
 
 function makeSchedule(): DailySchedule {
@@ -81,13 +81,21 @@ describe('computeStarOpacity twilight curve', () => {
 
   it('fades smoothly during dawn and dusk twilight and reaches full brightness 30m after Maghrib', () => {
     const dawnMid = computeStarOpacity(4 * 60, fajr, sunrise, maghrib, isha);
+    const maghribExact = computeStarOpacity(maghrib, fajr, sunrise, maghrib, isha);
     const duskMid = computeStarOpacity(21 * 60 + 35, fajr, sunrise, maghrib, isha);
     const summerNight = computeStarOpacity(22 * 60, fajr, sunrise, maghrib, isha);
     expect(dawnMid).toBeGreaterThan(0);
     expect(dawnMid).toBeLessThan(1);
+    expect(maghribExact).toBe(0);
     expect(duskMid).toBeGreaterThan(0.15);
     expect(duskMid).toBeLessThan(1);
     expect(summerNight).toBe(1);
+  });
+
+  it('shifts sunArc right of the countdown stack on narrow viewports', () => {
+    for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+      expect(sunArc(t, true).leftPct).toBeGreaterThanOrEqual(64);
+    }
   });
 });
 
@@ -112,7 +120,12 @@ describe('HeroBanner upgraded SVG scene', () => {
     expect(container.querySelector('#hero-sun-corona')).not.toBeNull();
     expect(container.querySelector('#moon-phase-mask')).toBeNull();
     expect(container.querySelector('#hero-meteor-grad')).toBeNull();
-    expect(container.querySelector('svg[viewBox="0 0 1440 200"]')).not.toBeNull();
+    const mtnSvg = container.querySelector('svg[viewBox="0 0 1440 200"]');
+    expect(mtnSvg).not.toBeNull();
+    expect(mtnSvg?.getAttribute('overflow')).toBe('visible');
+    expect(container.querySelector('#hb-grad-front')?.getAttribute('gradientUnits')).toBe(
+      'userSpaceOnUse',
+    );
   });
 
   it('renders shaded moon, Milky Way, and tapered meteors at night', () => {
@@ -195,5 +208,26 @@ describe('HeroBanner upgraded SVG scene', () => {
     );
 
     expect(container.querySelector('#hero-lantern-glow')).toBeNull();
+  });
+
+  it('keeps new moon glow transparent while preserving drop-shadow filter', () => {
+    const schedule = makeSchedule();
+    const { container } = render(
+      <HeroBanner
+        nextPrayer="fajr"
+        countdown={DEFAULT_COUNTDOWN}
+        schedule={schedule}
+        todaySchedule={schedule}
+        countdownMode="to_azan"
+        hijriDay={29}
+        hijriMonth={12}
+        tick={0}
+        simulatedNow={new Date('2027-06-04T23:00:00')}
+      />,
+    );
+
+    const moonDiv = container.querySelector<HTMLElement>('.hero-moon-wrapper');
+    expect(moonDiv?.style.filter).toContain('drop-shadow');
+    expect(moonDiv?.style.filter).toMatch(/rgba\(255,\s*244,\s*202,\s*0(?:\.0+)?\)/);
   });
 });

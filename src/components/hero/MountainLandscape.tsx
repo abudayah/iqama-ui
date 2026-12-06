@@ -38,10 +38,10 @@ const PINE_CLUSTERS = [
   { x: 536, y: 133, h: 24 },
   { x: 552, y: 131, h: 20 },
   { x: 566, y: 130, h: 16 },
-  // Right-center crest
-  { x: 938, y: 136, h: 17 },
-  { x: 952, y: 137, h: 23 },
-  { x: 966, y: 138, h: 18 },
+  // Right-center crest (shifted slightly right so 390px mobile doesn't bisect a pine on the edge)
+  { x: 960, y: 138, h: 17 },
+  { x: 974, y: 139, h: 23 },
+  { x: 988, y: 140, h: 18 },
   // Far-right cluster
   { x: 1285, y: 124, h: 20 },
   { x: 1300, y: 123, h: 26 },
@@ -53,6 +53,7 @@ export function MountainLandscape({ mtn, skyBot, rimColor, compact }: MountainLa
     <svg
       viewBox="0 0 1440 200"
       preserveAspectRatio="xMidYMax slice"
+      overflow="visible"
       style={{
         position: 'absolute',
         bottom: -2,
@@ -63,15 +64,36 @@ export function MountainLandscape({ mtn, skyBot, rimColor, compact }: MountainLa
       aria-hidden="true"
     >
       <defs>
-        <linearGradient id="hb-grad-back" x1="0%" y1="0%" x2="0%" y2="100%">
+        <linearGradient
+          id="hb-grad-back"
+          gradientUnits="userSpaceOnUse"
+          x1="0"
+          y1="44"
+          x2="0"
+          y2="200"
+        >
           <stop offset="0%" stopColor={mtn.backTop} />
           <stop offset="100%" stopColor={mtn.backBot} />
         </linearGradient>
-        <linearGradient id="hb-grad-mid" x1="0%" y1="0%" x2="0%" y2="100%">
+        <linearGradient
+          id="hb-grad-mid"
+          gradientUnits="userSpaceOnUse"
+          x1="0"
+          y1="78"
+          x2="0"
+          y2="200"
+        >
           <stop offset="0%" stopColor={mtn.midTop} />
           <stop offset="100%" stopColor={mtn.midBot} />
         </linearGradient>
-        <linearGradient id="hb-grad-front" x1="0%" y1="0%" x2="0%" y2="100%">
+        <linearGradient
+          id="hb-grad-front"
+          gradientUnits="userSpaceOnUse"
+          x1="0"
+          y1="92"
+          x2="0"
+          y2="200"
+        >
           <stop offset="0%" stopColor={mtn.frtTop} />
           <stop offset="100%" stopColor={mtn.frtBot} />
         </linearGradient>
@@ -113,14 +135,14 @@ export function MountainLandscape({ mtn, skyBot, rimColor, compact }: MountainLa
 
         {/* Subtle Masjid silhouette nestled on the right ridge */}
         <g fill="url(#hb-grad-front)" transform="translate(0, -3)">
-          <rect x="842" y="120" width="38" height="18" rx="1" />
+          <rect x="842" y="120" width="38" height="26" rx="1" />
           <path d="M849,120 C849,107 873,107 873,120 Z" />
-          <line x1="861" y1="107" x2="861" y2="102" stroke={mtn.frtTop} strokeWidth="1.2" />
-          <circle cx="861" cy="102" r="1.2" />
-          <rect x="881" y="102" width="5.5" height="34" />
+          <line x1="861" y1="111" x2="861" y2="104.5" stroke={mtn.frtTop} strokeWidth="1.2" />
+          <circle cx="861" cy="104" r="1.2" fill={mtn.frtTop} />
+          <rect x="881" y="102" width="5.5" height="44" />
           <rect x="879.5" y="106" width="8.5" height="2" rx="0.5" />
           <path d="M881,102 C881,96.5 886.5,96.5 886.5,102 Z" />
-          <line x1="883.75" y1="96.5" x2="883.75" y2="92.5" stroke={mtn.frtTop} strokeWidth="1" />
+          <line x1="883.75" y1="98.5" x2="883.75" y2="93.5" stroke={mtn.frtTop} strokeWidth="1" />
         </g>
       </g>
 
