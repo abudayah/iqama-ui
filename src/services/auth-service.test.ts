@@ -12,13 +12,17 @@ describe('auth-service Google flow', () => {
     const principal = principalFromLogin({
       account: {
         id: 9,
-        username: 'imam@example.com',
         email: 'imam@example.com',
         displayName: 'Imam',
         avatarUrl: 'https://example.com/avatar.png',
         role: 'MASJID_OWNER',
         masjidId: 3,
-        masjid: { id: 3, slug: 'central-masjid', name: 'Central Masjid', status: 'PENDING_APPROVAL' },
+        masjid: {
+          id: 3,
+          slug: 'central-masjid',
+          name: 'Central Masjid',
+          status: 'PENDING_APPROVAL',
+        },
       },
       expiresAt: '2027-01-01T00:00:00.000Z',
       onboardingRequired: false,
@@ -35,7 +39,17 @@ describe('auth-service Google flow', () => {
 
   it('posts the Google ID token to the engine auth endpoint', async () => {
     localStorage.setItem(CONFIG_KEYS.BASE_URL, 'https://api.example.com');
-    const payload = { account: { id: 1, username: 'user', role: 'PENDING_USER' as const, masjidId: null, masjid: null }, expiresAt: 'later', onboardingRequired: true };
+    const payload = {
+      account: {
+        id: 1,
+        email: 'user@example.com',
+        role: 'PENDING_USER' as const,
+        masjidId: null,
+        masjid: null,
+      },
+      expiresAt: 'later',
+      onboardingRequired: true,
+    };
     const fetchMock = vi.fn().mockResolvedValue({
       status: 200,
       ok: true,

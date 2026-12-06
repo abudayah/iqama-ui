@@ -10,7 +10,7 @@ describe('PermissionGate', () => {
   it('hides protected content when the principal lacks the capability', () => {
     setSessionState({
       actorId: 3,
-      username: 'editor',
+      email: 'editor@example.com',
       role: 'MASJID_EDITOR',
       masjidId: 7,
       authType: 'session',
@@ -30,7 +30,7 @@ describe('PermissionGate', () => {
   it('renders protected content when the principal has the capability', () => {
     setSessionState({
       actorId: 1,
-      username: 'owner',
+      email: 'owner@example.com',
       role: 'MASJID_OWNER',
       masjidId: 7,
       authType: 'session',

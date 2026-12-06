@@ -16,6 +16,7 @@ import {
   issueApiCredential,
   revokeApiCredential,
   type PlatformMasjid,
+  type MasjidStaffRole,
   type PlatformAdminRecord,
   type ApiCredentialRecord,
 } from '../services/platform-service';
@@ -95,10 +96,12 @@ export function PlatformPage() {
   const [oneTimeKey, setOneTimeKey] = useState('');
   const [copiedKey, setCopiedKey] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
+  const [detailsLoading, setDetailsLoading] = useState(false);
   const [admins, setAdmins] = useState<PlatformAdminRecord[]>([]);
   const [credentials, setCredentials] = useState<ApiCredentialRecord[]>([]);
-  const [adminUsername, setAdminUsername] = useState('');
+  const [adminEmail, setAdminEmail] = useState('');
   const [adminPassword, setAdminPassword] = useState('');
+  const [adminRole, setAdminRole] = useState<MasjidStaffRole>('MASJID_ADMIN');
   const [resetAdminId, setResetAdminId] = useState<number | null>(null);
   const [resetPassword, setResetPassword] = useState('');
   const [credentialName, setCredentialName] = useState('Public display');
@@ -108,7 +111,7 @@ export function PlatformPage() {
     latitude: '',
     longitude: '',
     timezone: 'America/Vancouver',
-    adminUsername: '',
+    adminEmail: '',
     adminPassword: '',
   });
   const generatedSlug = slugifyMasjidName(form.name);
@@ -185,7 +188,7 @@ export function PlatformPage() {
         latitude: Number(form.latitude),
         longitude: Number(form.longitude),
         timezone: form.timezone,
-        adminUsername: form.adminUsername,
+        adminEmail: form.adminEmail,
         adminPassword: form.adminPassword,
       });
       setOneTimeKey(result.apiCredential?.key ?? '');
@@ -199,7 +202,7 @@ export function PlatformPage() {
         latitude: '',
         longitude: '',
         timezone: 'America/Vancouver',
-        adminUsername: '',
+        adminEmail: '',
         adminPassword: '',
       });
       await refresh();
@@ -208,8 +211,18 @@ export function PlatformPage() {
     }
   }
 
+  useEffect(() => {
+    if (selected === null) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelected(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selected]);
+
   async function manage(id: number) {
     setSelected(id);
+    setDetailsLoading(true);
     setResetAdminId(null);
     setResetPassword('');
     try {
@@ -218,6 +231,8 @@ export function PlatformPage() {
       setCredentials(c);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Unable to load masjid details.');
+    } finally {
+      setDetailsLoading(false);
     }
   }
 
@@ -238,10 +253,26 @@ export function PlatformPage() {
     setStatusMessage('');
     try {
       await updateMasjidAdmin(masjidId, admin.id, { isActive: !admin.isActive });
-      setStatusMessage(`${admin.username} ${admin.isActive ? 'deactivated' : 'activated'}.`);
+      setStatusMessage(`${admin.email} ${admin.isActive ? 'deactivated' : 'activated'}.`);
       await manage(masjidId);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Unable to update administrator.');
+    }
+  }
+
+  async function handleChangeAdminRole(
+    masjidId: number,
+    admin: PlatformAdminRecord,
+    role: MasjidStaffRole,
+  ) {
+    setError('');
+    setStatusMessage('');
+    try {
+      await updateMasjidAdmin(masjidId, admin.id, { role });
+      setStatusMessage(`Updated role for ${admin.email} to ${role}.`);
+      await manage(masjidId);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Unable to update role.');
     }
   }
 
@@ -255,7 +286,7 @@ export function PlatformPage() {
     setStatusMessage('');
     try {
       await updateMasjidAdmin(masjidId, admin.id, { password: resetPassword });
-      setStatusMessage(`Password reset for ${admin.username}. Existing sessions revoked.`);
+      setStatusMessage(`Password reset for ${admin.email}. Existing sessions revoked.`);
       setResetAdminId(null);
       setResetPassword('');
       await manage(masjidId);
@@ -659,230 +690,277 @@ export function PlatformPage() {
         )}
       </div>
 
-      {/* Masjid Details Panel */}
+      {/* Masjid Details Modal */}
       {selected !== null && (
-        <div className="rounded-2xl border border-gray-200 bg-white">
-          <div className="flex items-center justify-between border-b border-gray-200 px-5 py-4">
-            <div>
-              <h2 className="text-base font-semibold text-gray-900">
-                {selectedMasjid ? `${selectedMasjid.name} — Details` : 'Masjid details'}
-              </h2>
-              {selectedMasjid && (
-                <p className="font-mono text-xs text-gray-500">{selectedMasjid.slug}</p>
-              )}
-            </div>
-            <button
-              type="button"
-              onClick={() => setSelected(null)}
-              aria-label="Close details"
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-gray-400 transition hover:bg-gray-100 hover:text-gray-600"
-            >
-              ✕
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 gap-6 p-5 lg:grid-cols-2">
-            {/* Administrators */}
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-gray-900">Administrators</h3>
-                <span className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-600">
-                  {admins.length}
-                </span>
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="masjid-details-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/50 p-4 backdrop-blur-[1px]"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setSelected(null);
+          }}
+        >
+          <div className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-gray-200 bg-white shadow-theme-lg">
+            <div className="flex items-center justify-between border-b border-gray-200 px-5 py-4">
+              <div>
+                <h2 id="masjid-details-title" className="text-base font-semibold text-gray-900">
+                  {selectedMasjid ? `${selectedMasjid.name} — Details` : 'Masjid details'}
+                </h2>
+                {selectedMasjid && (
+                  <p className="font-mono text-xs text-gray-500">{selectedMasjid.slug}</p>
+                )}
               </div>
+              <button
+                type="button"
+                onClick={() => setSelected(null)}
+                aria-label="Close details"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-gray-400 transition hover:bg-gray-100 hover:text-gray-600"
+              >
+                ✕
+              </button>
+            </div>
 
-              {admins.length === 0 ? (
-                <p className="rounded-xl border border-dashed border-gray-200 p-4 text-sm text-gray-500">
-                  No masjid administrators yet.
-                </p>
-              ) : (
-                <div className="divide-y divide-gray-100 rounded-xl border border-gray-200">
-                  {admins.map((a) => (
-                    <div key={a.id} className="p-3.5">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-2.5">
-                          <span className="text-sm font-medium text-gray-900">{a.username}</span>
-                          <StatusBadge active={a.isActive} />
-                        </div>
-                        <div className="flex flex-wrap gap-2">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setResetAdminId(resetAdminId === a.id ? null : a.id);
-                              setResetPassword('');
-                            }}
-                            className="inline-flex min-h-[36px] items-center rounded-lg border border-gray-200 bg-white px-2.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
-                          >
-                            Reset password
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => void handleToggleAdminStatus(selected, a)}
-                            className="inline-flex min-h-[36px] items-center rounded-lg border border-gray-200 bg-white px-2.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
-                          >
-                            {a.isActive ? 'Deactivate' : 'Activate'}
-                          </button>
-                        </div>
-                      </div>
+            {detailsLoading && (
+              <p className="px-5 pt-4 text-sm text-gray-500" role="status">
+                Loading masjid details…
+              </p>
+            )}
 
-                      {resetAdminId === a.id && (
-                        <form
-                          className="mt-3 flex flex-col gap-2 sm:flex-row"
-                          onSubmit={(e) => void handleResetAdminPassword(e, selected, a)}
-                        >
-                          <input
-                            required
-                            minLength={11}
-                            type="password"
-                            placeholder="New password (11+ chars)"
-                            aria-label={`New password for ${a.username}`}
-                            value={resetPassword}
-                            onChange={(e) => setResetPassword(e.target.value)}
-                            className="min-h-[44px] flex-1 rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-theme-xs focus:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
-                          />
-                          <div className="flex gap-2">
-                            <button className="min-h-[44px] flex-1 rounded-lg bg-brand-500 px-3.5 text-sm font-medium text-white hover:bg-brand-600 sm:flex-none">
-                              Save password
-                            </button>
+            <div className="grid grid-cols-1 gap-6 p-5 lg:grid-cols-2">
+              {/* Administrators */}
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-semibold text-gray-900">Users & Roles</h3>
+                  <span className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-600">
+                    {admins.length}
+                  </span>
+                </div>
+
+                {admins.length === 0 ? (
+                  <p className="rounded-xl border border-dashed border-gray-200 p-4 text-sm text-gray-500">
+                    No masjid users yet.
+                  </p>
+                ) : (
+                  <div className="divide-y divide-gray-100 rounded-xl border border-gray-200">
+                    {admins.map((a) => (
+                      <div key={a.id} className="p-3.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-sm font-medium text-gray-900">{a.email}</span>
+                            <StatusBadge active={a.isActive} />
+                          </div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <select
+                              aria-label={`Role for ${a.email}`}
+                              value={a.role}
+                              onChange={(e) =>
+                                void handleChangeAdminRole(
+                                  selected,
+                                  a,
+                                  e.target.value as MasjidStaffRole,
+                                )
+                              }
+                              className="min-h-[36px] rounded-lg border border-gray-200 bg-white px-2 text-xs font-medium text-gray-700"
+                            >
+                              <option value="MASJID_OWNER">Owner</option>
+                              <option value="MASJID_ADMIN">Admin</option>
+                              <option value="MASJID_EDITOR">Editor</option>
+                            </select>
                             <button
                               type="button"
                               onClick={() => {
-                                setResetAdminId(null);
+                                setResetAdminId(resetAdminId === a.id ? null : a.id);
                                 setResetPassword('');
                               }}
-                              className="min-h-[44px] flex-1 rounded-lg border border-gray-300 bg-white px-3.5 text-sm font-medium text-gray-700 hover:bg-gray-50 sm:flex-none"
+                              className="inline-flex min-h-[36px] items-center rounded-lg border border-gray-200 bg-white px-2.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
                             >
-                              Cancel
+                              Reset password
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void handleToggleAdminStatus(selected, a)}
+                              className="inline-flex min-h-[36px] items-center rounded-lg border border-gray-200 bg-white px-2.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
+                            >
+                              {a.isActive ? 'Deactivate' : 'Activate'}
                             </button>
                           </div>
-                        </form>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
+                        </div>
 
-              <form
-                className="flex flex-col gap-2 sm:flex-row"
-                onSubmit={async (e) => {
-                  e.preventDefault();
-                  setError('');
-                  try {
-                    await createMasjidAdmin(selected, adminUsername, adminPassword);
-                    setAdminUsername('');
-                    setAdminPassword('');
-                    await manage(selected);
-                  } catch (err) {
-                    setError(
-                      err instanceof Error ? err.message : 'Unable to create administrator.',
-                    );
-                  }
-                }}
-              >
-                <input
-                  required
-                  minLength={3}
-                  placeholder="Username"
-                  value={adminUsername}
-                  onChange={(e) => setAdminUsername(e.target.value)}
-                  className="min-h-[44px] flex-1 rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-theme-xs focus:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
-                />
-                <input
-                  required
-                  minLength={11}
-                  type="password"
-                  placeholder="Temporary password"
-                  value={adminPassword}
-                  onChange={(e) => setAdminPassword(e.target.value)}
-                  className="min-h-[44px] flex-1 rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-theme-xs focus:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
-                />
-                <button className="min-h-[44px] shrink-0 rounded-lg bg-gray-900 px-4 text-sm font-medium text-white transition hover:bg-gray-800">
-                  Add admin
-                </button>
-              </form>
-            </div>
+                        {resetAdminId === a.id && (
+                          <form
+                            className="mt-3 flex flex-col gap-2 sm:flex-row"
+                            onSubmit={(e) => void handleResetAdminPassword(e, selected, a)}
+                          >
+                            <input
+                              required
+                              minLength={11}
+                              type="password"
+                              placeholder="New password (11+ chars)"
+                              aria-label={`New password for ${a.email}`}
+                              value={resetPassword}
+                              onChange={(e) => setResetPassword(e.target.value)}
+                              className="min-h-[44px] flex-1 rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-theme-xs focus:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+                            />
+                            <div className="flex gap-2">
+                              <button className="min-h-[44px] flex-1 rounded-lg bg-brand-500 px-3.5 text-sm font-medium text-white hover:bg-brand-600 sm:flex-none">
+                                Save password
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setResetAdminId(null);
+                                  setResetPassword('');
+                                }}
+                                className="min-h-[44px] flex-1 rounded-lg border border-gray-300 bg-white px-3.5 text-sm font-medium text-gray-700 hover:bg-gray-50 sm:flex-none"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          </form>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
 
-            {/* API Credentials */}
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-gray-900">API credentials</h3>
-                <span className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-600">
-                  {credentials.length}
-                </span>
+                <form
+                  className="flex flex-col gap-2"
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    setError('');
+                    try {
+                      await createMasjidAdmin(selected, adminEmail, adminPassword, adminRole);
+                      setAdminEmail('');
+                      setAdminPassword('');
+                      setAdminRole('MASJID_ADMIN');
+                      await manage(selected);
+                    } catch (err) {
+                      setError(err instanceof Error ? err.message : 'Unable to create user.');
+                    }
+                  }}
+                >
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <input
+                      required
+                      type="email"
+                      placeholder="Email address"
+                      value={adminEmail}
+                      onChange={(e) => setAdminEmail(e.target.value)}
+                      className="min-h-[44px] flex-1 rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-theme-xs focus:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+                    />
+                    <select
+                      aria-label="New user role"
+                      value={adminRole}
+                      onChange={(e) => setAdminRole(e.target.value as MasjidStaffRole)}
+                      className="min-h-[44px] rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-theme-xs focus:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+                    >
+                      <option value="MASJID_OWNER">Owner</option>
+                      <option value="MASJID_ADMIN">Admin</option>
+                      <option value="MASJID_EDITOR">Editor</option>
+                    </select>
+                  </div>
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <input
+                      required
+                      minLength={11}
+                      type="password"
+                      placeholder="Temporary password (11+ chars)"
+                      value={adminPassword}
+                      onChange={(e) => setAdminPassword(e.target.value)}
+                      className="min-h-[44px] flex-1 rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-theme-xs focus:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+                    />
+                    <button className="min-h-[44px] shrink-0 rounded-lg bg-gray-900 px-4 text-sm font-medium text-white transition hover:bg-gray-800">
+                      Add user
+                    </button>
+                  </div>
+                </form>
               </div>
 
-              {credentials.length === 0 ? (
-                <p className="rounded-xl border border-dashed border-gray-200 p-4 text-sm text-gray-500">
-                  No API credentials issued yet.
-                </p>
-              ) : (
-                <div className="divide-y divide-gray-100 rounded-xl border border-gray-200">
-                  {credentials.map((c) => (
-                    <div
-                      key={c.id}
-                      className="flex flex-wrap items-center justify-between gap-2 p-3.5 text-sm"
-                    >
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-medium text-gray-900">{c.name}</span>
-                        <code className="rounded bg-gray-100 px-1.5 py-0.5 font-mono text-xs text-gray-600">
-                          {c.keyPrefix}
-                        </code>
-                        <StatusBadge
-                          active={!c.revokedAt}
-                          activeLabel="Active"
-                          inactiveLabel="Revoked"
-                        />
-                      </div>
-                      {!c.revokedAt && (
-                        <button
-                          type="button"
-                          className="inline-flex min-h-[36px] items-center rounded-lg border border-rose-200 bg-rose-50 px-2.5 text-xs font-medium text-rose-700 hover:bg-rose-100"
-                          onClick={async () => {
-                            setError('');
-                            try {
-                              await revokeApiCredential(selected, c.id);
-                              await manage(selected);
-                            } catch (err) {
-                              setError(
-                                err instanceof Error ? err.message : 'Unable to revoke credential.',
-                              );
-                            }
-                          }}
-                        >
-                          Revoke
-                        </button>
-                      )}
-                    </div>
-                  ))}
+              {/* API Credentials */}
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-semibold text-gray-900">API credentials</h3>
+                  <span className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-600">
+                    {credentials.length}
+                  </span>
                 </div>
-              )}
 
-              <form
-                className="flex flex-col gap-2 sm:flex-row"
-                onSubmit={async (e) => {
-                  e.preventDefault();
-                  setError('');
-                  try {
-                    const result = await issueApiCredential(selected, credentialName);
-                    setOneTimeKey(result.key);
-                    setCopiedKey(false);
-                    await manage(selected);
-                  } catch (err) {
-                    setError(err instanceof Error ? err.message : 'Unable to issue API key.');
-                  }
-                }}
-              >
-                <input
-                  value={credentialName}
-                  onChange={(e) => setCredentialName(e.target.value)}
-                  required
-                  placeholder="Key label"
-                  className="min-h-[44px] flex-1 rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-theme-xs focus:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
-                />
-                <button className="min-h-[44px] shrink-0 rounded-lg bg-gray-900 px-4 text-sm font-medium text-white transition hover:bg-gray-800">
-                  Issue key
-                </button>
-              </form>
+                {credentials.length === 0 ? (
+                  <p className="rounded-xl border border-dashed border-gray-200 p-4 text-sm text-gray-500">
+                    No API credentials issued yet.
+                  </p>
+                ) : (
+                  <div className="divide-y divide-gray-100 rounded-xl border border-gray-200">
+                    {credentials.map((c) => (
+                      <div
+                        key={c.id}
+                        className="flex flex-wrap items-center justify-between gap-2 p-3.5 text-sm"
+                      >
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-medium text-gray-900">{c.name}</span>
+                          <code className="rounded bg-gray-100 px-1.5 py-0.5 font-mono text-xs text-gray-600">
+                            {c.keyPrefix}
+                          </code>
+                          <StatusBadge
+                            active={!c.revokedAt}
+                            activeLabel="Active"
+                            inactiveLabel="Revoked"
+                          />
+                        </div>
+                        {!c.revokedAt && (
+                          <button
+                            type="button"
+                            className="inline-flex min-h-[36px] items-center rounded-lg border border-rose-200 bg-rose-50 px-2.5 text-xs font-medium text-rose-700 hover:bg-rose-100"
+                            onClick={async () => {
+                              setError('');
+                              try {
+                                await revokeApiCredential(selected, c.id);
+                                await manage(selected);
+                              } catch (err) {
+                                setError(
+                                  err instanceof Error
+                                    ? err.message
+                                    : 'Unable to revoke credential.',
+                                );
+                              }
+                            }}
+                          >
+                            Revoke
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <form
+                  className="flex flex-col gap-2 sm:flex-row"
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    setError('');
+                    try {
+                      const result = await issueApiCredential(selected, credentialName);
+                      setOneTimeKey(result.key);
+                      setCopiedKey(false);
+                      await manage(selected);
+                    } catch (err) {
+                      setError(err instanceof Error ? err.message : 'Unable to issue API key.');
+                    }
+                  }}
+                >
+                  <input
+                    value={credentialName}
+                    onChange={(e) => setCredentialName(e.target.value)}
+                    required
+                    placeholder="Key label"
+                    className="min-h-[44px] flex-1 rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-theme-xs focus:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+                  />
+                  <button className="min-h-[44px] shrink-0 rounded-lg bg-gray-900 px-4 text-sm font-medium text-white transition hover:bg-gray-800">
+                    Issue key
+                  </button>
+                </form>
+              </div>
             </div>
           </div>
         </div>
@@ -937,7 +1015,7 @@ export function PlatformPage() {
                   ['latitude', 'Latitude', false],
                   ['longitude', 'Longitude', false],
                   ['timezone', 'IANA timezone', true],
-                  ['adminUsername', 'Admin username', false],
+                  ['adminEmail', 'Admin email', false],
                   ['adminPassword', 'Admin password (11+ chars)', false],
                 ] as const
               ).map(([key, label, fullWidth]) =>
@@ -1009,7 +1087,13 @@ export function PlatformPage() {
                     <input
                       required
                       minLength={key === 'adminPassword' ? 11 : undefined}
-                      type={key === 'adminPassword' ? 'password' : 'text'}
+                      type={
+                        key === 'adminPassword'
+                          ? 'password'
+                          : key === 'adminEmail'
+                            ? 'email'
+                            : 'text'
+                      }
                       value={form[key]}
                       onChange={(e) => setForm({ ...form, [key]: e.target.value })}
                       className={INPUT_CLASS}

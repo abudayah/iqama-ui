@@ -591,25 +591,61 @@ export interface I18nKeys {
     };
   };
   onboarding: {
-    eyebrow: string; title: string; description: string; name: string; slug: string; slugHint: string;
-    address: string; lookingUp: string; findCoordinates: string; latitude: string; longitude: string;
-    timezone: string; themeColor: string; submitting: string; submit: string; submitFailed: string; signOut: string;
+    eyebrow: string;
+    title: string;
+    description: string;
+    name: string;
+    slug: string;
+    slugHint: string;
+    address: string;
+    lookingUp: string;
+    findCoordinates: string;
+    latitude: string;
+    longitude: string;
+    timezone: string;
+    themeColor: string;
+    submitting: string;
+    submit: string;
+    submitFailed: string;
+    signOut: string;
   };
   auth: {
-    googleSignupDisabled: string; googleFallback: string; googleCredentialMissing: string;
-    googleLoading: string; signInWithAccount: string; permissionDenied: string;
+    googleSignupDisabled: string;
+    googleFallback: string;
+    googleCredentialMissing: string;
+    googleLoading: string;
+    signInWithAccount: string;
+    permissionDenied: string;
   };
   masjidStatus: {
-    pendingTitle: string; pendingDescription: string; suspendedTitle: string;
-    suspendedDescription: string; active: string; pending: string; suspended: string;
-    approve: string; suspend: string;
+    pendingTitle: string;
+    pendingDescription: string;
+    suspendedTitle: string;
+    suspendedDescription: string;
+    active: string;
+    pending: string;
+    suspended: string;
+    approve: string;
+    suspend: string;
     activate: string;
-    filterLabel: string; filterAll: string;
+    filterLabel: string;
+    filterAll: string;
   };
   logo: {
-    title: string; description: string; choose: string; upload: string; remove: string;
-    cancel: string; uploading: string; removing: string; invalidType: string; tooLarge: string;
-    uploadFailed: string; removeConfirm: string; uploaded: string; removed: string;
+    title: string;
+    description: string;
+    choose: string;
+    upload: string;
+    remove: string;
+    cancel: string;
+    uploading: string;
+    removing: string;
+    invalidType: string;
+    tooLarge: string;
+    uploadFailed: string;
+    removeConfirm: string;
+    uploaded: string;
+    removed: string;
   };
 }
 
@@ -1245,7 +1281,8 @@ const en: I18nKeys = {
   onboarding: {
     eyebrow: 'Get started',
     title: 'Set up your masjid',
-    description: 'Add your masjid details to create its prayer-time workspace. New masjids may require platform approval before public schedules become active.',
+    description:
+      'Add your masjid details to create its prayer-time workspace. New masjids may require platform approval before public schedules become active.',
     name: 'Masjid name',
     slug: 'Public URL slug',
     slugHint: 'Lowercase letters, numbers and hyphens only.',
@@ -1259,11 +1296,12 @@ const en: I18nKeys = {
     submitting: 'Creating workspace…',
     submit: 'Create masjid workspace',
     submitFailed: 'Unable to create the masjid workspace.',
-        signOut: 'Sign out',
+    signOut: 'Sign out',
   },
   auth: {
-    googleSignupDisabled: 'Google sign-up is not enabled for new accounts. Ask your platform administrator for access.',
-    googleFallback: 'Google sign-in could not load. Use your username and password instead.',
+    googleSignupDisabled:
+      'Google sign-up is not enabled for new accounts. Ask your platform administrator for access.',
+    googleFallback: 'Google sign-in could not load. Use your email and password instead.',
     googleCredentialMissing: 'Google did not return a sign-in credential.',
     googleLoading: 'Loading Google sign-in…',
     permissionDenied: 'You do not have permission to view this section.',
@@ -1271,9 +1309,11 @@ const en: I18nKeys = {
   },
   masjidStatus: {
     pendingTitle: 'Awaiting platform approval',
-    pendingDescription: 'Your masjid workspace is ready for configuration, but public schedules and API credentials remain inactive until a platform administrator approves it.',
+    pendingDescription:
+      'Your masjid workspace is ready for configuration, but public schedules and API credentials remain inactive until a platform administrator approves it.',
     suspendedTitle: 'Masjid workspace suspended',
-    suspendedDescription: 'This workspace is read-only while it is suspended. Contact the platform administrator if you believe this is a mistake.',
+    suspendedDescription:
+      'This workspace is read-only while it is suspended. Contact the platform administrator if you believe this is a mistake.',
     active: 'Active',
     pending: 'Pending approval',
     suspended: 'Suspended',

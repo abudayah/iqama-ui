@@ -1,9 +1,5 @@
 export type AdminRole =
-  | 'PLATFORM_ADMIN'
-  | 'MASJID_OWNER'
-  | 'MASJID_ADMIN'
-  | 'MASJID_EDITOR'
-  | 'PENDING_USER';
+  'PLATFORM_ADMIN' | 'MASJID_OWNER' | 'MASJID_ADMIN' | 'MASJID_EDITOR' | 'PENDING_USER';
 
 export type Permission =
   | 'platform:masjids:manage'
@@ -19,8 +15,7 @@ export type MasjidStatus = 'PENDING_APPROVAL' | 'ACTIVE' | 'SUSPENDED';
 
 export interface AuthPrincipal {
   actorId: number;
-  username: string;
-  email?: string | null;
+  email: string;
   displayName?: string | null;
   avatarUrl?: string | null;
   role: AdminRole;

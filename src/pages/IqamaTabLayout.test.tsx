@@ -14,7 +14,7 @@ setupIqamaServer();
 beforeEach(() => {
   setSessionState({
     actorId: 1,
-    username: 'masjid-admin',
+    email: 'masjid-admin@example.com',
     role: 'MASJID_ADMIN',
     masjidId: 1,
     authType: 'session',

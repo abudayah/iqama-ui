@@ -12,6 +12,7 @@ import { AdhanConfigPage } from './pages/AdhanConfigPage';
 import { WidgetPage } from './pages/WidgetPage';
 import { MasjidSettingsPage } from './pages/MasjidSettingsPage';
 import { PlatformPage } from './pages/PlatformPage';
+import { StaffPage } from './pages/StaffPage';
 import { useFavicon } from './hooks/useFavicon';
 import { PermissionGate } from './components/PermissionGate';
 
@@ -31,14 +32,64 @@ function AppRoutes() {
           }
         >
           <Route element={<IqamaTabLayout />}>
-            <Route index element={<PermissionGate permission="masjid:overrides:write"><OverridesPage /></PermissionGate>} />
-            <Route path="iqama" element={<PermissionGate permission="masjid:iqama:write"><IqamaRulesPage /></PermissionGate>} />
+            <Route
+              index
+              element={
+                <PermissionGate permission="masjid:overrides:write">
+                  <OverridesPage />
+                </PermissionGate>
+              }
+            />
+            <Route
+              path="iqama"
+              element={
+                <PermissionGate permission="masjid:iqama:write">
+                  <IqamaRulesPage />
+                </PermissionGate>
+              }
+            />
           </Route>
           <Route path="schedule" element={<ScheduleRangePage />} />
-          <Route path="eid" element={<PermissionGate permission="masjid:overrides:write"><RamadanEidPage /></PermissionGate>} />
-          <Route path="adhan" element={<PermissionGate permission="platform:governance:read"><AdhanConfigPage /></PermissionGate>} />
-          <Route path="masjid" element={<PermissionGate permission="masjid:profile:write"><MasjidSettingsPage /></PermissionGate>} />
-          <Route path="platform" element={<PermissionGate permission="platform:masjids:manage"><PlatformPage /></PermissionGate>} />
+          <Route
+            path="eid"
+            element={
+              <PermissionGate permission="masjid:overrides:write">
+                <RamadanEidPage />
+              </PermissionGate>
+            }
+          />
+          <Route
+            path="adhan"
+            element={
+              <PermissionGate permission="platform:governance:read">
+                <AdhanConfigPage />
+              </PermissionGate>
+            }
+          />
+          <Route
+            path="masjid"
+            element={
+              <PermissionGate permission="masjid:profile:write">
+                <MasjidSettingsPage />
+              </PermissionGate>
+            }
+          />
+          <Route
+            path="staff"
+            element={
+              <PermissionGate permission="masjid:staff:manage">
+                <StaffPage />
+              </PermissionGate>
+            }
+          />
+          <Route
+            path="platform"
+            element={
+              <PermissionGate permission="platform:masjids:manage">
+                <PlatformPage />
+              </PermissionGate>
+            }
+          />
         </Route>
       </Routes>
     </ConfigGate>

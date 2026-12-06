@@ -30,7 +30,7 @@ vi.mock('../components/AdminAuthGate', () => ({
   useAdminAuth: () => ({
     principal: {
       actorId: 1,
-      username: 'platform',
+      email: 'platform@example.com',
       role: 'PLATFORM_ADMIN',
       masjidId: null,
       authType: 'session',

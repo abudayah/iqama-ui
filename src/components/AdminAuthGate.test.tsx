@@ -12,7 +12,7 @@ import { setSessionState } from '../store/session-store';
 const BASE_URL = 'https://api.example.com';
 const principal = {
   actorId: 1,
-  username: 'admin',
+  email: 'admin@example.com',
   role: 'MASJID_ADMIN' as const,
   masjidId: 3,
   authType: 'session' as const,
@@ -22,7 +22,9 @@ function Child() {
   return (
     <div>
       <p>Admin content</p>
-      <button onClick={() => void apiFetch('/api/v1/partner/admin/overrides').catch(() => undefined)}>
+      <button
+        onClick={() => void apiFetch('/api/v1/partner/admin/overrides').catch(() => undefined)}
+      >
         Fetch
       </button>
     </div>
@@ -56,14 +58,14 @@ describe('AdminAuthGate session authentication', () => {
     renderGate();
     expect(await screen.findByText('Admin content')).toBeInTheDocument();
   });
-  it('shows the username/password login screen when no session exists', async () => {
+  it('shows the email/password login screen when no session exists', async () => {
     server.use(
       http.get(`${BASE_URL}/api/v1/auth/me`, () =>
         HttpResponse.json({ message: 'Unauthorized' }, { status: 401 }),
       ),
     );
     renderGate();
-    expect(await screen.findByLabelText('Username')).toBeInTheDocument();
+    expect(await screen.findByLabelText('Email')).toBeInTheDocument();
     expect(screen.getByLabelText('Password')).toBeInTheDocument();
   });
   it('returns to login when an authenticated API request receives 401', async () => {
@@ -77,12 +79,11 @@ describe('AdminAuthGate session authentication', () => {
     renderGate();
     await screen.findByText('Admin content');
     await user.click(screen.getByRole('button', { name: 'Fetch' }));
-    await waitFor(() => expect(screen.getByLabelText('Username')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByLabelText('Email')).toBeInTheDocument());
   });
   it('routes a new Google account to masjid onboarding', async () => {
     setSessionState({
       actorId: 12,
-      username: 'new-user',
       email: 'new@example.com',
       role: 'PENDING_USER',
       masjidId: null,

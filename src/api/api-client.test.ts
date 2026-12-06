@@ -152,14 +152,17 @@ describe('apiFetch', () => {
   });
   it('preserves multipart boundaries and attaches CSRF and selected tenant headers', async () => {
     document.cookie = 'iqama_csrf=test-csrf; path=/';
-    setSessionState({
-      actorId: 1,
-      username: 'platform',
-      role: 'PLATFORM_ADMIN',
-      masjidId: null,
-      authType: 'session',
-      scopes: [],
-    }, 42);
+    setSessionState(
+      {
+        actorId: 1,
+        email: 'platform@example.com',
+        role: 'PLATFORM_ADMIN',
+        masjidId: null,
+        authType: 'session',
+        scopes: [],
+      },
+      42,
+    );
     const form = new FormData();
     form.append('file', new Blob(['image-bytes'], { type: 'image/png' }), 'logo.png');
     const fetchMock = vi.fn().mockResolvedValue(makeResponse(200, JSON.stringify({ ok: true })));
@@ -174,5 +177,4 @@ describe('apiFetch', () => {
     setSessionState(null);
     document.cookie = 'iqama_csrf=; path=/; max-age=0';
   });
-
 });
