@@ -175,6 +175,7 @@ export function MasjidSettingsPage() {
         <MasjidLogoUploader
           logoUrl={profile.logoUrl}
           masjidName={profile.name}
+          status={profile.status}
           onChange={(logoUrl, logoUpdatedAt) => {
             const updated: MasjidProfile = {
               ...profile,
