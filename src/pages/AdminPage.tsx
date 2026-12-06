@@ -625,7 +625,8 @@ export function AdminPage() {
           !masjidsLoaded &&
           activeMasjidId === null &&
           !pathname.startsWith('/admin/platform') &&
-          !pathname.startsWith('/admin/mcp') ? (
+          !pathname.startsWith('/admin/mcp') &&
+          !pathname.startsWith('/admin/api-docs') ? (
             <div role="status" className="space-y-4">
               <div className="h-8 w-48 animate-pulse rounded-lg bg-gray-200" />
               <div className="h-40 animate-pulse rounded-2xl border border-gray-200 bg-white" />

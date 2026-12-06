@@ -40,6 +40,9 @@ const PlatformMcpPage = lazy(() =>
   import('./pages/PlatformMcpPage').then((m) => ({ default: m.PlatformMcpPage })),
 );
 const StaffPage = lazy(() => import('./pages/StaffPage').then((m) => ({ default: m.StaffPage })));
+const ApiDocsPage = lazy(() =>
+  import('./pages/ApiDocsPage').then((m) => ({ default: m.ApiDocsPage })),
+);
 
 function RouteFallback() {
   return (
@@ -124,6 +127,7 @@ function AppRoutes() {
                 </PermissionGate>
               }
             />
+            <Route path="api-docs" element={<ApiDocsPage />} />
             <Route
               path="mcp"
               element={
