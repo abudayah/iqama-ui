@@ -10,6 +10,9 @@ export interface PlatformMasjid {
   timezone: string;
   themeColor?: string | null;
   isActive: boolean;
+  status?: 'PENDING_APPROVAL' | 'ACTIVE' | 'SUSPENDED';
+  logoUrl?: string | null;
+  logoUpdatedAt?: string | null;
   _count?: { admins: number; apiCredentials: number };
 }
 export interface MasjidProfile {
@@ -21,6 +24,9 @@ export interface MasjidProfile {
   longitude: number;
   timezone: string;
   themeColor?: string | null;
+  status?: 'PENDING_APPROVAL' | 'ACTIVE' | 'SUSPENDED';
+  logoUrl?: string | null;
+  logoUpdatedAt?: string | null;
 }
 export interface ProvisionMasjidPayload {
   name: string;
@@ -67,7 +73,7 @@ export const updateMasjid = (
   payload: Partial<
     Pick<
       PlatformMasjid,
-      'name' | 'address' | 'latitude' | 'longitude' | 'timezone' | 'themeColor' | 'isActive'
+      'name' | 'address' | 'latitude' | 'longitude' | 'timezone' | 'themeColor' | 'isActive' | 'status'
     >
   >,
 ) =>
@@ -116,3 +122,14 @@ export const revokeApiCredential = (id: number, credentialId: number) =>
   apiFetch<void>(`/api/v1/platform/masjids/${id}/api-credentials/${credentialId}/revoke`, {
     method: 'POST',
   });
+
+export const uploadMasjidLogo = async (file: File) => {
+  const body = new FormData();
+  body.append('file', file);
+  return apiFetch<{ logoUrl: string; logoUpdatedAt: string }>('/api/v1/partner/admin/masjid/logo', {
+    method: 'POST',
+    body,
+  });
+};
+export const deleteMasjidLogo = () =>
+  apiFetch<void>('/api/v1/partner/admin/masjid/logo', { method: 'DELETE' });
