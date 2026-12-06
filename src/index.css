@@ -416,10 +416,45 @@
   }
 }
 
+.hero-star-twinkle {
+  animation-name: hero-twinkle;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+
+.hero-meteor-flight {
+  animation-name: shooting-star;
+  animation-timing-function: ease-out;
+  animation-iteration-count: infinite;
+}
+
+.hero-lantern-sway {
+  animation: hero-lantern-sway 7s ease-in-out infinite;
+}
+
+.hero-mote-float {
+  animation-name: hero-mote-float;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-cloud-slow,
   .hero-cloud-mid,
-  .hero-sun-rays {
+  .hero-sun-rays,
+  .hero-star-twinkle,
+  .hero-lantern-sway,
+  .hero-mote-float {
     animation: none !important;
+  }
+
+  .hero-meteor-flight {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+
+  .hero-moon-wrapper {
+    transition: none !important;
   }
 }

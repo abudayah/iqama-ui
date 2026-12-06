@@ -3,6 +3,7 @@ interface EventAccentsProps {
   hijriDay: number;
   starOpacity: number;
   compact: boolean;
+  narrow?: boolean;
 }
 
 const GOLDEN_MOTES = [
@@ -22,7 +23,13 @@ function isFestiveAccentActive(hijriMonth: number, hijriDay: number): boolean {
   return false;
 }
 
-export function EventAccents({ hijriMonth, hijriDay, starOpacity, compact }: EventAccentsProps) {
+export function EventAccents({
+  hijriMonth,
+  hijriDay,
+  starOpacity,
+  compact,
+  narrow = false,
+}: EventAccentsProps) {
   if (compact || !isFestiveAccentActive(hijriMonth, hijriDay)) {
     return null;
   }
@@ -37,12 +44,11 @@ export function EventAccents({ hijriMonth, hijriDay, starOpacity, compact }: Eve
       {showLantern && (
         <div
           aria-hidden="true"
-          className="absolute top-0 right-5 pointer-events-none"
+          className="absolute top-0 right-2.5 sm:right-5 pointer-events-none hero-lantern-sway"
           style={{
-            width: 34,
-            height: 76,
+            width: narrow ? 28 : 34,
+            height: narrow ? 62 : 76,
             transformOrigin: 'top center',
-            animation: 'hero-lantern-sway 7s ease-in-out infinite',
             opacity: isEid ? 0.82 : 0.45 + starOpacity * 0.4,
           }}
         >
@@ -111,7 +117,7 @@ export function EventAccents({ hijriMonth, hijriDay, starOpacity, compact }: Eve
         </div>
       )}
 
-      {/* Soft warm floating golden motes along the horizon */}
+      {/* Soft warm floating golden motes drifting gently over the hills & mist */}
       {showMotes && (
         <svg
           aria-hidden="true"
@@ -125,8 +131,9 @@ export function EventAccents({ hijriMonth, hijriDay, starOpacity, compact }: Eve
               cy={`${m.y}%`}
               r={m.r}
               fill="#fde68a"
+              className="hero-mote-float"
               style={{
-                animation: `hero-mote-float ${m.dur}s ease-in-out infinite`,
+                animationDuration: `${m.dur}s`,
                 animationDelay: `${m.delay}s`,
               }}
             />

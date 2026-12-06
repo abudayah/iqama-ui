@@ -112,6 +112,27 @@ export function HeroBanner({
   const maghribMin = todaySchedule ? hhmm(todaySchedule.maghrib.azan) : 20 * 60;
   const ishaMin = todaySchedule ? hhmm(todaySchedule.isha.azan) : 21 * 60;
 
+  /* ── Wrapper measurement for pixel-accurate circular moon star-mask & mobile sun arc ── */
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const [bannerSize, setBannerSize] = useState({ width: 640, height: 300 });
+
+  useEffect(() => {
+    const el = wrapperRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const update = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        setBannerSize({ width: rect.width, height: rect.height });
+      }
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const narrow = bannerSize.width < 560;
+
   /* ── Continuous sky, mountains, celestial body, and twilight star opacity ── */
   const skyKeyframes = buildSkyKeyframes(fajrMin, sunriseMin, maghribMin, ishaMin);
   const sky = interpolateSky(skyKeyframes, skyMin);
@@ -120,7 +141,7 @@ export function HeroBanner({
   const mtn = interpolateMtn(mtnKeyframes, skyMin);
 
   const celMin = isPeeking ? skyMin : nowMin;
-  const cel = computeCelestial(celMin, fajrMin, sunriseMin, maghribMin);
+  const cel = computeCelestial(celMin, fajrMin, sunriseMin, maghribMin, narrow);
 
   const starOpacity = computeStarOpacity(skyMin, fajrMin, sunriseMin, maghribMin, ishaMin);
 
@@ -204,29 +225,11 @@ export function HeroBanner({
           ? t('hero.azanAt', { prayer: prayerLabel, time: localizedAzanTime })
           : prayerLabel;
 
-  /* ── Moon phase & glow ── */
+  /* ── Moon phase & glow (scaled by illumination so new moon casts no halo) ── */
   const phase = getMoonPhase(hijriDay);
-  const glowIntensity = 1 - Math.abs(hijriDay - 15) / 15;
-  const glowFilter = `drop-shadow(0 0 ${8 + glowIntensity * 22}px rgba(255,244,202,${0.22 + glowIntensity * 0.5}))`;
-
-  /* ── Wrapper measurement for pixel-accurate circular moon star-mask ── */
-  const wrapperRef = useRef<HTMLDivElement>(null);
-  const [bannerSize, setBannerSize] = useState({ width: 640, height: 300 });
-
-  useEffect(() => {
-    const el = wrapperRef.current;
-    if (!el || typeof ResizeObserver === 'undefined') return;
-    const update = () => {
-      const rect = el.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0) {
-        setBannerSize({ width: rect.width, height: rect.height });
-      }
-    };
-    update();
-    const ro = new ResizeObserver(update);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
+  const glowIntensity = phase.illumination;
+  const glowAlpha = glowIntensity > 0 ? 0.14 + glowIntensity * 0.58 : 0;
+  const glowFilter = `drop-shadow(0 0 ${(6 + glowIntensity * 24).toFixed(1)}px rgba(255,244,202,${glowAlpha.toFixed(2)}))`;
 
   /*
    * On first render the moon starts at the horizon and flips `moonReady` after
@@ -303,16 +306,30 @@ export function HeroBanner({
           glowFilter={glowFilter}
           isPeeking={isPeeking}
           compact={compact}
+          narrow={narrow}
         />
+
+        {/* Subtle top-left readability scrim above the sun so bright morning light never washes out text */}
+        {cel.showSun && cel.opacity > 0 && (
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background:
+                'radial-gradient(ellipse 55% 65% at 14% 28%, rgba(8, 15, 28, 0.22) 0%, transparent 72%)',
+            }}
+          />
+        )}
+
+        <MountainLandscape mtn={mtn} skyBot={sky.bot} rimColor={sky.rim} compact={compact} />
 
         <EventAccents
           hijriMonth={hijriMonth}
           hijriDay={hijriDay}
           starOpacity={starOpacity}
           compact={compact}
+          narrow={narrow}
         />
-
-        <MountainLandscape mtn={mtn} skyBot={sky.bot} rimColor={sky.rim} compact={compact} />
       </div>
 
       {/* ── Islamic event greeting banner ── */}

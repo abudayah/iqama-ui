@@ -21,31 +21,41 @@ export interface MoonPhaseParams {
   shadowPath: string | null;
 }
 
+const DISC_R = 45;
 const MASK_R = 46;
-const TOP_Y = 50 - MASK_R; // 4
-const BOT_Y = 50 + MASK_R; // 96
+const MASK_TOP_Y = 50 - MASK_R; // 4
+const MASK_BOT_Y = 50 + MASK_R; // 96
+const DISC_TOP_Y = 50 - DISC_R; // 5
+const DISC_BOT_Y = 50 + DISC_R; // 95
 
 /**
  * Builds the SVG path for the shadowed portion of the moon sphere using
- * an orthographic projection (outer semicircular limb + elliptical terminator).
+ * an orthographic projection (oversized outer semicircular limb so no bright
+ * anti-aliasing fringe leaks along the dark side + exact-radius elliptical
+ * terminator meeting the disc poles at y=5 and y=95).
  *
  * @param side Which side of the disc holds the shadow ('left' or 'right')
  * @param k cos(phaseAngle) in [-1, 1]: +1 = full shadow (new), 0 = quarter, -1 = full lit
  */
 function buildTerminatorShadowPath(side: 'left' | 'right', k: number): string {
-  const rx = Math.abs(k) * MASK_R;
   const outerSweep = side === 'right' ? 1 : 0;
-  const outerArc = `M 50 ${TOP_Y} A ${MASK_R} ${MASK_R} 0 0 ${outerSweep} 50 ${BOT_Y}`;
+  const outerArc = `M 50 ${MASK_TOP_Y} A ${MASK_R} ${MASK_R} 0 0 ${outerSweep} 50 ${MASK_BOT_Y}`;
 
+  // New moon: cover full oversized disc so zero bright rim leaks around the perimeter
+  if (k >= 0.999) {
+    return `${outerArc} A ${MASK_R} ${MASK_R} 0 0 ${outerSweep} 50 ${MASK_TOP_Y} Z`;
+  }
+
+  const rx = Math.abs(k) * DISC_R;
   if (rx < 0.1) {
-    return `${outerArc} L 50 ${TOP_Y} Z`;
+    return `${outerArc} L 50 ${MASK_TOP_Y} Z`;
   }
 
   // Crescent (k >= 0): shadow bulges across the center line toward the lit side.
   // Gibbous  (k <  0): shadow recedes back toward the shadowed limb.
   const innerSweep = side === 'right' ? (k >= 0 ? 1 : 0) : k >= 0 ? 0 : 1;
 
-  return `${outerArc} A ${rx.toFixed(2)} ${MASK_R} 0 0 ${innerSweep} 50 ${TOP_Y} Z`;
+  return `${outerArc} L 50 ${DISC_BOT_Y} A ${rx.toFixed(2)} ${DISC_R} 0 0 ${innerSweep} 50 ${DISC_TOP_Y} L 50 ${MASK_TOP_Y} Z`;
 }
 
 export function getMoonPhase(day: number): MoonPhaseParams {
