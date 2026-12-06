@@ -1,0 +1,1 @@
+import{D as e}from"./index-CQ_VYsGl.js";function t(t){return t.join(e.language===`ar`?`، `:`, `)}export{t};
