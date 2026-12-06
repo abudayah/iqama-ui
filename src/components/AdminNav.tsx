@@ -147,6 +147,25 @@ function PlatformIcon() {
   );
 }
 
+function ApiIcon() {
+  return (
+    <svg
+      className="h-5 w-5 shrink-0"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M4 7h16M4 12h10M4 17h7" />
+      <circle cx="18" cy="16" r="3" />
+      <path d="M18 14.5v3" />
+    </svg>
+  );
+}
+
 function McpIcon() {
   return (
     <img
@@ -205,6 +224,12 @@ export function AdminNav({ collapsed = false, onNavigate }: AdminNavProps) {
   });
 
   const adminItems: NavItem[] = [
+    {
+      to: '/admin/api-docs',
+      label: t('nav.apiDocs'),
+      active: pathname.startsWith('/admin/api-docs'),
+      icon: <ApiIcon />,
+    },
     ...(hasPermission(principal, 'masjid:profile:write')
       ? [
           {
