@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ApiError } from '../api/errors';
 import { getConfig } from '../store/config-store';
 import { deleteMasjidLogo, uploadMasjidLogo } from '../services/platform-service';
+import type { MasjidStatus } from '../store/session-store';
 
 const MAX_BYTES = 2 * 1024 * 1024;
 const ACCEPTED_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
@@ -10,10 +11,11 @@ const ACCEPTED_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
 interface MasjidLogoUploaderProps {
   logoUrl?: string | null;
   masjidName: string;
+  status?: MasjidStatus;
   onChange: (logoUrl: string | null, logoUpdatedAt?: string | null) => void;
 }
 
-export function MasjidLogoUploader({ logoUrl, masjidName, onChange }: MasjidLogoUploaderProps) {
+export function MasjidLogoUploader({ logoUrl, masjidName, status, onChange }: MasjidLogoUploaderProps) {
   const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
@@ -33,7 +35,7 @@ export function MasjidLogoUploader({ logoUrl, masjidName, onChange }: MasjidLogo
   }, [file]);
 
   const baseUrl = getConfig().baseUrl;
-  const resolvedLogoUrl = logoUrl ? (logoUrl.startsWith('http') ? logoUrl : new URL(logoUrl, baseUrl).toString()) : null;
+  const resolvedLogoUrl = logoUrl && status !== 'PENDING_APPROVAL' && status !== 'SUSPENDED' ? (logoUrl.startsWith('http') ? logoUrl : new URL(logoUrl, baseUrl).toString()) : null;
 
   function choose(next: File | undefined) {
     setError('');
