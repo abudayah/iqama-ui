@@ -33,7 +33,7 @@ export function MasjidLogoUploader({ logoUrl, masjidName, onChange }: MasjidLogo
   }, [file]);
 
   const baseUrl = getConfig().baseUrl;
-  const resolvedLogoUrl = logoUrl ? (logoUrl.startsWith('http') ? logoUrl : baseUrl + logoUrl) : null;
+  const resolvedLogoUrl = logoUrl ? (logoUrl.startsWith('http') ? logoUrl : new URL(logoUrl, baseUrl).toString()) : null;
 
   function choose(next: File | undefined) {
     setError('');
