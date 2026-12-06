@@ -37,6 +37,7 @@ import { ReviewDialog } from '../components/adhan-config/ReviewDialog';
 import { PeriodsSection } from '../components/adhan-config/PeriodsSection';
 import { joinList } from '../i18n/list';
 import { useAdminAuth } from '../components/AdminAuthGate';
+import { hasPermission } from '../logic/permissions';
 
 const ALL_PRAYERS: PrayerKey[] = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
 
@@ -83,7 +84,7 @@ type ActiveTab = 'overview' | 'periods';
 export function AdhanConfigPage() {
   const { t, i18n } = useTranslation();
   const { principal } = useAdminAuth();
-  const readOnly = principal.role === 'MASJID_ADMIN' || principal.role === 'PLATFORM_ADMIN';
+  const readOnly = !hasPermission(principal, 'platform:governance:write');
   const { config, catalog, loading, error, refresh } = useAdhanConfig();
   const draft = useAdhanDraft(config?.today);
 
