@@ -208,3 +208,49 @@ export interface McpSetupInfo {
 }
 
 export const fetchMcpSetup = () => apiFetch<McpSetupInfo>('/api/v1/platform/mcp/setup');
+
+export interface PlatformAccessRequest {
+  id: number;
+  status: 'PENDING' | 'APPROVED' | 'REJECTED';
+  message: string;
+  requestedMasjidId: number | null;
+  requestedMasjidName: string | null;
+  requestedMasjid: { id: number; name: string; slug: string } | null;
+  reviewNote: string | null;
+  reviewedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  applicant: {
+    id: number;
+    email: string;
+    displayName: string | null;
+    avatarUrl: string | null;
+    role: string;
+    masjidId: number | null;
+    isActive: boolean;
+  };
+}
+
+export const listAccessRequests = (status?: 'PENDING' | 'APPROVED' | 'REJECTED') =>
+  apiFetch<PlatformAccessRequest[]>(
+    status
+      ? `/api/v1/platform/access-requests?status=${status}`
+      : '/api/v1/platform/access-requests',
+  );
+
+export const approveAccessRequest = (
+  id: number,
+  body: { masjidId: number; role: MasjidStaffRole; reviewNote?: string },
+) =>
+  apiFetch<PlatformAccessRequest>(`/api/v1/platform/access-requests/${id}/approve`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+
+export const rejectAccessRequest = (id: number, body: { reviewNote?: string } = {}) =>
+  apiFetch<PlatformAccessRequest>(`/api/v1/platform/access-requests/${id}/reject`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });

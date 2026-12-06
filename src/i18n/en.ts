@@ -612,6 +612,29 @@ export interface I18nKeys {
     submit: string;
     submitFailed: string;
     signOut: string;
+    requestTitle: string;
+    requestDescription: string;
+    chooseMasjid: string;
+    chooseMasjidPlaceholder: string;
+    otherMasjidOption: string;
+    otherMasjidName: string;
+    otherMasjidPlaceholder: string;
+    whoAreYou: string;
+    whoAreYouPlaceholder: string;
+    whoAreYouHint: string;
+    submitRequest: string;
+    submittingRequest: string;
+    pendingTitle: string;
+    pendingDescription: string;
+    rejectedTitle: string;
+    rejectedDescription: string;
+    requestedMasjidLabel: string;
+    yourMessageLabel: string;
+    checkStatus: string;
+    checkingStatus: string;
+    stillPending: string;
+    editRequest: string;
+    loadingMasjids: string;
   };
   auth: {
     googleSignupDisabled: string;
@@ -1341,8 +1364,34 @@ const en: I18nKeys = {
     themeColor: 'Theme color',
     submitting: 'Creating workspace…',
     submit: 'Create masjid workspace',
-    submitFailed: 'Unable to create the masjid workspace.',
+    submitFailed: 'Unable to submit your request.',
     signOut: 'Sign out',
+    requestTitle: 'Request masjid access',
+    requestDescription:
+      'Choose your masjid and tell the platform administrator who you are so they can approve your account and assign your role.',
+    chooseMasjid: 'Choose a masjid',
+    chooseMasjidPlaceholder: 'Select a masjid…',
+    otherMasjidOption: 'Other (my masjid is not listed)',
+    otherMasjidName: 'Masjid name',
+    otherMasjidPlaceholder: 'Enter your masjid name and city',
+    whoAreYou: 'Short message — who are you?',
+    whoAreYouPlaceholder:
+      'Share your name, your role at the masjid (e.g., Imam, board member, prayer-time volunteer), and how we can verify you.',
+    whoAreYouHint: 'At least 10 characters (max 500).',
+    submitRequest: 'Submit access request',
+    submittingRequest: 'Submitting request…',
+    pendingTitle: 'Access request pending approval',
+    pendingDescription:
+      'Your request has been sent to the platform administrator. Once approved and assigned to your masjid, you will have full access.',
+    rejectedTitle: 'Access request was not approved',
+    rejectedDescription: 'You can update your message or masjid selection below and submit again.',
+    requestedMasjidLabel: 'Requested masjid',
+    yourMessageLabel: 'Your message',
+    checkStatus: 'Check approval status',
+    checkingStatus: 'Checking…',
+    stillPending: 'Your request is still awaiting administrator approval.',
+    editRequest: 'Update request',
+    loadingMasjids: 'Loading masjids…',
   },
   auth: {
     googleSignupDisabled:
