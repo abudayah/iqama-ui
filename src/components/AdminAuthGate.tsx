@@ -3,6 +3,7 @@ import { AuthError } from '../api/errors';
 import { fetchMe, logout } from '../services/auth-service';
 import { ApiKeyEntryScreen } from './ApiKeyEntryScreen';
 import { OnboardingPage } from '../pages/OnboardingPage';
+import { useAdminColorMode } from '../hooks/useAdminColorMode';
 import {
   getSessionState,
   setSessionState,
@@ -39,6 +40,7 @@ export function AdminAuthGate({ children }: AdminAuthGateProps) {
   const [activeMasjidId, setActiveMasjidIdState] = useState<number | null>(
     getSessionState().activeMasjidId,
   );
+  const { resolvedDark } = useAdminColorMode();
   const [checking, setChecking] = useState(!principal);
 
   useEffect(() => {
@@ -78,7 +80,13 @@ export function AdminAuthGate({ children }: AdminAuthGateProps) {
 
   if (checking)
     return (
-      <div className="min-h-screen flex items-center justify-center text-gray-500" role="status">
+      <div
+        className={[
+          'min-h-screen flex items-center justify-center',
+          resolvedDark ? 'bg-[#101828] text-gray-300' : 'bg-gray-50 text-gray-500',
+        ].join(' ')}
+        role="status"
+      >
         Checking administrator session…
       </div>
     );
