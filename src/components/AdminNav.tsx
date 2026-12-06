@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAdminAuth } from './AdminAuthGate';
+import { hasPermission } from '../logic/permissions';
 
 type AdminNavProps = {
   collapsed?: boolean;
@@ -160,14 +161,21 @@ export function AdminNav({ collapsed = false, onNavigate }: AdminNavProps) {
     },
   ];
 
+  const visibleMenuItems = menuItems.filter((item) => {
+    if (item.to === '/admin' || item.to === '/admin/iqama') return hasPermission(principal, 'masjid:iqama:write');
+    if (item.to === '/admin/eid') return hasPermission(principal, 'masjid:overrides:write');
+    if (item.to === '/admin/adhan') return hasPermission(principal, 'platform:governance:read');
+    return true;
+  });
+
   const adminItems: NavItem[] = [
-    {
+    ...(hasPermission(principal, 'masjid:profile:write') ? [{
       to: '/admin/masjid',
       label: t('nav.masjid'),
       active: pathname.startsWith('/admin/masjid'),
       icon: <MasjidIcon />,
-    },
-    ...(principal.role === 'PLATFORM_ADMIN'
+    }] : []),
+    ...(hasPermission(principal, 'platform:masjids:manage')
       ? [
           {
             to: '/admin/platform',
@@ -180,7 +188,7 @@ export function AdminNav({ collapsed = false, onNavigate }: AdminNavProps) {
   ];
 
   const groups = [
-    { id: 'menu', title: t('admin.menuSection'), items: menuItems },
+    { id: 'menu', title: t('admin.menuSection'), items: visibleMenuItems },
     { id: 'settings', title: t('admin.settingsSection'), items: adminItems },
   ];
 
