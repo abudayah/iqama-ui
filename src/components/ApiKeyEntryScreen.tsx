@@ -46,7 +46,7 @@ export function ApiKeyEntryScreen({ onAuthenticated }: ApiKeyEntryScreenProps) {
       onAuthenticated(principalFromLogin(response));
     } catch (err) {
       if (err instanceof AuthError && err.status === 403) {
-        setError('Google sign-up is not enabled for new accounts. Ask your platform administrator for access.');
+        setError(t('auth.googleSignupDisabled'));
       } else if (err instanceof ApiError && err.status === 429) {
         setError(t('api.tooManyRequests'));
       } else {
@@ -87,7 +87,7 @@ export function ApiKeyEntryScreen({ onAuthenticated }: ApiKeyEntryScreenProps) {
         {import.meta.env.VITE_GOOGLE_CLIENT_ID && (
           <div className="mt-5 flex items-center gap-3 text-xs text-gray-400" aria-hidden="true">
             <span className="h-px flex-1 bg-gray-200" />
-            <span>or sign in with your account</span>
+            <span>{t('auth.signInWithAccount')}</span>
             <span className="h-px flex-1 bg-gray-200" />
           </div>
         )}
