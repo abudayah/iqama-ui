@@ -17,6 +17,10 @@ interface AdminAuthContextValue {
 }
 const AdminAuthContext = createContext<AdminAuthContextValue | null>(null);
 
+// Compatibility hook for components that need to force the admin gate back to login.
+export const AuthErrorContext = createContext<() => void>(() => {});
+export function useAuthError() { return useContext(AuthErrorContext); }
+
 export function useAdminAuth(): AdminAuthContextValue {
   const value = useContext(AdminAuthContext);
   if (!value) throw new Error('useAdminAuth must be used inside AdminAuthGate');
@@ -64,5 +68,5 @@ export function AdminAuthGate({ children }: AdminAuthGateProps) {
 
   if (checking) return <div className="min-h-screen flex items-center justify-center text-gray-500" role="status">Checking administrator session…</div>;
   if (!principal) return <ApiKeyEntryScreen onAuthenticated={(session) => setSessionState(session, session.masjidId)} />;
-  return <AdminAuthContext.Provider value={context!}>{children}</AdminAuthContext.Provider>;
+  return <AdminAuthContext.Provider value={context!}><AuthErrorContext.Provider value={() => setSessionState(null)}>{children}</AuthErrorContext.Provider></AdminAuthContext.Provider>;
 }
