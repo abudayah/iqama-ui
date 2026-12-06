@@ -597,7 +597,7 @@ export interface I18nKeys {
   };
   auth: {
     googleSignupDisabled: string; googleFallback: string; googleCredentialMissing: string;
-    googleLoading: string; signInWithAccount: string;
+    googleLoading: string; signInWithAccount: string; permissionDenied: string;
   };
   masjidStatus: {
     pendingTitle: string; pendingDescription: string; suspendedTitle: string;
@@ -1263,6 +1263,7 @@ const en: I18nKeys = {
     googleFallback: 'Google sign-in could not load. Use your username and password instead.',
     googleCredentialMissing: 'Google did not return a sign-in credential.',
     googleLoading: 'Loading Google sign-in…',
+    permissionDenied: 'You do not have permission to view this section.',
     signInWithAccount: 'or sign in with your account',
   },
   masjidStatus: {
