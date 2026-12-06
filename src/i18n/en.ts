@@ -590,6 +590,25 @@ export interface I18nKeys {
       saveFailed: string;
     };
   };
+  onboarding: {
+    eyebrow: string; title: string; description: string; name: string; slug: string; slugHint: string;
+    address: string; lookingUp: string; findCoordinates: string; latitude: string; longitude: string;
+    timezone: string; themeColor: string; submitting: string; submit: string; submitFailed: string;
+  };
+  auth: {
+    googleSignupDisabled: string; googleFallback: string; googleCredentialMissing: string;
+    googleLoading: string; signInWithAccount: string;
+  };
+  masjidStatus: {
+    pendingTitle: string; pendingDescription: string; suspendedTitle: string;
+    suspendedDescription: string; active: string; pending: string; suspended: string;
+    approve: string; suspend: string;
+  };
+  logo: {
+    title: string; description: string; choose: string; upload: string; remove: string;
+    cancel: string; uploading: string; removing: string; invalidType: string; tooLarge: string;
+    uploadFailed: string; removeConfirm: string; uploaded: string; removed: string;
+  };
 }
 
 const en: I18nKeys = {
