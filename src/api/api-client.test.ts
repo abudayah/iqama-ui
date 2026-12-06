@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { apiFetch } from './api-client';
 import { AuthError, ApiError, NetworkError, ParseError } from './errors';
 import { CONFIG_KEYS } from '../types/index';
+import { setSessionState } from '../store/session-store';
 
 const BASE_URL = 'https://api.example.com';
 
@@ -147,4 +148,29 @@ describe('apiFetch', () => {
     // json() must NOT have been called
     expect(noContentResponse.json).not.toHaveBeenCalled();
   });
+  it('preserves multipart boundaries and attaches CSRF and selected tenant headers', async () => {
+    document.cookie = 'iqama_csrf=test-csrf; path=/';
+    setSessionState({
+      actorId: 1,
+      username: 'platform',
+      role: 'PLATFORM_ADMIN',
+      masjidId: null,
+      authType: 'session',
+      scopes: [],
+    }, 42);
+    const form = new FormData();
+    form.append('file', new Blob(['image-bytes'], { type: 'image/png' }), 'logo.png');
+    const fetchMock = vi.fn().mockResolvedValue(makeResponse(200, JSON.stringify({ ok: true })));
+    vi.stubGlobal('fetch', fetchMock);
+    await apiFetch('/api/v1/partner/admin/masjid/logo', { method: 'POST', body: form });
+    const request = fetchMock.mock.calls[0]![1] as RequestInit;
+    const headers = new Headers(request.headers);
+    expect(headers.get('content-type')).toBeNull();
+    expect(headers.get('x-csrf-token')).toBe('test-csrf');
+    expect(headers.get('x-masjid-id')).toBe('42');
+    expect(request.body).toBe(form);
+    setSessionState(null);
+    document.cookie = 'iqama_csrf=; path=/; max-age=0';
+  });
+
 });
