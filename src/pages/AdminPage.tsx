@@ -70,15 +70,15 @@ function ThemeModeIcon({ mode }: { mode: AdminColorMode }) {
   );
 }
 
-function BrandMark({ masjidName, compact = false }: { masjidName: string; compact?: boolean }) {
+function BrandMark({ masjidName, compact = false, logoUrl }: { masjidName: string; compact?: boolean; logoUrl?: string | null }) {
   const initial = (masjidName.trim().slice(0, 1) || 'I').toUpperCase();
   return (
     <Link
       to="/"
       className="flex min-w-0 items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
     >
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-500 text-sm font-bold text-white shadow-theme-xs">
-        {initial}
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-brand-500 text-sm font-bold text-white shadow-theme-xs">
+        {logoUrl ? <img src={logoUrl} alt="" className="h-full w-full object-contain bg-white" /> : initial}
       </span>
       {!compact && (
         <span className="min-w-0 leading-tight">
@@ -136,6 +136,8 @@ export function AdminPage() {
                 name: updated.name,
                 timezone: updated.timezone,
                 themeColor: updated.themeColor ?? null,
+                logoUrl: updated.logoUrl ?? null,
+                logoUpdatedAt: updated.logoUpdatedAt ?? null,
               }
             : m,
         ),
@@ -189,6 +191,8 @@ export function AdminPage() {
     previewThemeColor ??
     (principal.role === 'PLATFORM_ADMIN' ? selectedMasjid?.themeColor : activeProfile?.themeColor);
   const themeStyle = buildBrandThemeVars(currentThemeColor);
+  const currentLogoUrl = principal.role === 'PLATFORM_ADMIN' ? selectedMasjid?.logoUrl : activeProfile?.logoUrl;
+  const currentMasjidStatus = principal.role === 'PLATFORM_ADMIN' ? selectedMasjid?.status : (activeProfile?.status ?? principal.masjidStatus);
   const masjidInitial = (currentMasjidName.trim().slice(0, 1) || 'I').toUpperCase();
 
   const initials = (principal.username.slice(0, 1) || 'A').toUpperCase();
@@ -228,7 +232,7 @@ export function AdminPage() {
             sidebarCollapsed ? 'justify-center px-3' : 'px-5',
           ].join(' ')}
         >
-          <BrandMark masjidName={currentMasjidName} compact={sidebarCollapsed} />
+          <BrandMark masjidName={currentMasjidName} compact={sidebarCollapsed} logoUrl={currentLogoUrl} />
         </div>
 
         <div className="flex-1 overflow-y-auto px-3 py-5">
@@ -277,7 +281,7 @@ export function AdminPage() {
           />
           <aside className="relative z-10 flex h-full w-[280px] max-w-[85vw] flex-col border-e border-gray-200 bg-white shadow-theme-lg">
             <div className="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-gray-200 px-5">
-              <BrandMark masjidName={currentMasjidName} />
+              <BrandMark masjidName={currentMasjidName} logoUrl={currentLogoUrl} />
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
@@ -389,8 +393,8 @@ export function AdminPage() {
 
               {/* Mobile brand */}
               <div className="flex min-w-0 items-center gap-2 lg:hidden">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-500 text-xs font-bold text-white">
-                  {masjidInitial}
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-brand-500 text-xs font-bold text-white">
+                  {currentLogoUrl ? <img src={currentLogoUrl} alt="" className="h-full w-full bg-white object-contain" /> : masjidInitial}
                 </span>
                 <span className="truncate text-sm font-semibold text-gray-900">
                   {currentMasjidName}
@@ -552,6 +556,18 @@ export function AdminPage() {
         </header>
 
         <main className="mx-auto w-full max-w-screen-2xl flex-1 p-4 sm:p-6">
+          {currentMasjidStatus === 'PENDING_APPROVAL' && (
+            <div role="status" className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-4">
+              <h2 className="text-sm font-semibold text-amber-900">{t('masjidStatus.pendingTitle')}</h2>
+              <p className="mt-1 text-sm text-amber-800">{t('masjidStatus.pendingDescription')}</p>
+            </div>
+          )}
+          {currentMasjidStatus === 'SUSPENDED' && (
+            <div role="alert" className="mb-5 rounded-xl border border-rose-200 bg-rose-50 p-4">
+              <h2 className="text-sm font-semibold text-rose-900">{t('masjidStatus.suspendedTitle')}</h2>
+              <p className="mt-1 text-sm text-rose-800">{t('masjidStatus.suspendedDescription')}</p>
+            </div>
+          )}
           {principal.role === 'PLATFORM_ADMIN' &&
           !masjidsLoaded &&
           activeMasjidId === null &&
