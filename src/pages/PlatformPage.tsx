@@ -33,9 +33,10 @@ function slugifyMasjidName(name: string): string {
 }
 
 function StatusBadge({ status, active }: { status?: PlatformMasjid['status']; active: boolean }) {
+  const { t } = useTranslation();
   const value = status ?? (active ? 'ACTIVE' : 'SUSPENDED');
   const styles = value === 'ACTIVE' ? 'bg-emerald-50 text-emerald-700' : value === 'PENDING_APPROVAL' ? 'bg-amber-50 text-amber-800' : 'bg-rose-50 text-rose-700';
-  const label = value === 'ACTIVE' ? 'Active' : value === 'PENDING_APPROVAL' ? 'Pending approval' : 'Suspended';
+  const label = value === 'ACTIVE' ? t('masjidStatus.active') : value === 'PENDING_APPROVAL' ? t('masjidStatus.pending') : t('masjidStatus.suspended');
   const dot = value === 'ACTIVE' ? 'bg-emerald-500' : value === 'PENDING_APPROVAL' ? 'bg-amber-500' : 'bg-rose-500';
   return <span className={['inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium', styles].join(' ')}>
     <span aria-hidden="true" className={['h-1.5 w-1.5 rounded-full', dot].join(' ')} />
@@ -492,7 +493,7 @@ export function PlatformPage() {
                           : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100',
                       ].join(' ')}
                     >
-                      {(m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE' ? 'Suspend' : m.status === 'PENDING_APPROVAL' ? 'Approve' : 'Activate'}
+                      {(m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE' ? t('masjidStatus.suspend') : m.status === 'PENDING_APPROVAL' ? t('masjidStatus.approve') : t('masjidStatus.activate')}
                     </button>
                   </div>
                 </div>
