@@ -17,7 +17,7 @@ function MapPinIcon() {
   );
 }
 
-export function MasjidHeader() {
+export function MasjidHeader({ logoUrl, masjidName }: { logoUrl?: string | null; masjidName?: string }) {
   const { t } = useTranslation();
 
   return (
@@ -25,8 +25,8 @@ export function MasjidHeader() {
       <div className="max-w-lg mx-auto px-4 flex items-center justify-between gap-3">
         {/* Logo — full header height */}
         <img
-          src="/isbc-logo.png"
-          alt={t('footer.masjidName')}
+          src={logoUrl ?? "/isbc-logo.png"}
+          alt={masjidName ?? t('footer.masjidName')}
           className="h-14 w-auto object-contain py-1"
         />
 
