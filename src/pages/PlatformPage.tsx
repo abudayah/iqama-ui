@@ -474,7 +474,7 @@ export function PlatformPage() {
                       onClick={() => void handleSetMasjidStatus(m, (m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE')}
                       className={[
                         'inline-flex min-h-[44px] items-center justify-center rounded-lg border px-2.5 text-xs font-medium transition',
-                        m.isActive
+                        (m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE'
                           ? 'border-gray-200 bg-white text-gray-700 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700'
                           : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100',
                       ].join(' ')}
@@ -567,7 +567,7 @@ export function PlatformPage() {
                             onClick={() => void handleSetMasjidStatus(m, (m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE')}
                             className={[
                               'inline-flex min-h-[36px] items-center rounded-lg border px-3 text-xs font-medium transition',
-                              m.isActive
+                              (m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE'
                                 ? 'border-gray-200 bg-white text-gray-600 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700'
                                 : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100',
                             ].join(' ')}
