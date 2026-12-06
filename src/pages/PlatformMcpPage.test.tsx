@@ -69,7 +69,7 @@ describe('PlatformMcpPage', () => {
     setBaseUrl('https://api.masjid.example.com');
   });
 
-  it('renders ready status, resolved endpoint, Claude Code/Desktop configs, prompts, and tools', async () => {
+  it('shows simplified Imam guide by default and collapses advanced technical setup', async () => {
     vi.mocked(fetchMcpSetup).mockResolvedValue(mockSetupReady);
     const user = userEvent.setup();
 
@@ -79,20 +79,32 @@ describe('PlatformMcpPage', () => {
       expect(screen.getByText('Token configured & ready')).toBeInTheDocument();
     });
 
+    // Imam-facing guide and starter prompts are immediately visible
+    expect(screen.getByText('How to use Claude with Iqama')).toBeInTheDocument();
+    expect(screen.getByText('/this-weeks-schedule')).toBeInTheDocument();
+    expect(
+      screen.getByText('Always present schedules in 12-hour Markdown tables.'),
+    ).toBeInTheDocument();
+
+    // Advanced technical details are hidden by default
+    expect(screen.queryByText('openssl rand -hex 32')).not.toBeInTheDocument();
+    expect(screen.queryByText('get_schedule')).not.toBeInTheDocument();
+
+    // Expanding advanced setup reveals endpoint, configs, and tools
+    await user.click(
+      screen.getByRole('button', { name: /Advanced \/ Technical setup/i }),
+    );
     expect(screen.getByText('https://api.masjid.example.com/api/v1/mcp')).toBeInTheDocument();
+    expect(screen.getByText('openssl rand -hex 32')).toBeInTheDocument();
+    expect(screen.getByText(/"mcp-remote"/)).toBeInTheDocument();
+    expect(screen.getByText('get_schedule')).toBeInTheDocument();
+    expect(screen.getByText('set_qiyam_config')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('tab', { name: /Claude Code/i }));
     expect(
       screen.getByText(
         /claude mcp add --transport http iqama-engine https:\/\/api\.masjid\.example\.com\/api\/v1\/mcp/,
       ),
-    ).toBeInTheDocument();
-    expect(screen.getByText('get_schedule')).toBeInTheDocument();
-    expect(screen.getByText('set_qiyam_config')).toBeInTheDocument();
-    expect(screen.getByText('/this-weeks-schedule')).toBeInTheDocument();
-
-    await user.click(screen.getByRole('tab', { name: /Claude Desktop/i }));
-    expect(screen.getByText(/"mcp-remote"/)).toBeInTheDocument();
-    expect(
-      screen.getByText(/"https:\/\/api\.masjid\.example\.com\/api\/v1\/mcp"/),
     ).toBeInTheDocument();
   });
 

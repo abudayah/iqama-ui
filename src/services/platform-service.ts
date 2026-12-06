@@ -238,9 +238,11 @@ export const listAccessRequests = (status?: 'PENDING' | 'APPROVED' | 'REJECTED')
       : '/api/v1/platform/access-requests',
   );
 
+export type ApprovalRole = MasjidStaffRole | 'PLATFORM_ADMIN';
+
 export const approveAccessRequest = (
   id: number,
-  body: { masjidId: number; role: MasjidStaffRole; reviewNote?: string },
+  body: { masjidId?: number; role: ApprovalRole; reviewNote?: string },
 ) =>
   apiFetch<PlatformAccessRequest>(`/api/v1/platform/access-requests/${id}/approve`, {
     method: 'POST',

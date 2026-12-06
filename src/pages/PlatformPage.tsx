@@ -22,6 +22,7 @@ import {
   type MasjidStaffRole,
   type PlatformAdminRecord,
   type ApiCredentialRecord,
+  type ApprovalRole,
   type PlatformAccessRequest,
 } from '../services/platform-service';
 
@@ -91,7 +92,7 @@ export function PlatformPage() {
   const [masjids, setMasjids] = useState<PlatformMasjid[]>([]);
   const [accessRequests, setAccessRequests] = useState<PlatformAccessRequest[]>([]);
   const [requestChoices, setRequestChoices] = useState<
-    Record<number, { masjidId: string; role: MasjidStaffRole; reviewNote: string }>
+    Record<number, { masjidId: string; role: ApprovalRole; reviewNote: string }>
   >({});
   const [processingRequestId, setProcessingRequestId] = useState<number | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -165,7 +166,7 @@ export function PlatformPage() {
       setRequestChoices((prev) => {
         const next: Record<
           number,
-          { masjidId: string; role: MasjidStaffRole; reviewNote: string }
+          { masjidId: string; role: ApprovalRole; reviewNote: string }
         > = {};
         for (const req of pendingRequests) {
           const existing = prev[req.id];
@@ -189,26 +190,33 @@ export function PlatformPage() {
 
   async function handleApproveRequest(req: PlatformAccessRequest) {
     const choice = requestChoices[req.id];
-    const targetMasjidId = Number(choice?.masjidId || req.requestedMasjidId || 0);
-    if (!targetMasjidId) {
+    const targetRole: ApprovalRole = choice?.role ?? 'MASJID_ADMIN';
+    const isSuperAdmin = targetRole === 'PLATFORM_ADMIN';
+    const targetMasjidId = isSuperAdmin
+      ? undefined
+      : Number(choice?.masjidId || req.requestedMasjidId || 0);
+    if (!isSuperAdmin && !targetMasjidId) {
       setError('Select a masjid to assign this applicant to.');
       return;
     }
-    const targetRole: MasjidStaffRole = choice?.role ?? 'MASJID_ADMIN';
     setProcessingRequestId(req.id);
     setError('');
     setStatusMessage('');
     try {
       await approveAccessRequest(req.id, {
-        masjidId: targetMasjidId,
+        ...(targetMasjidId ? { masjidId: targetMasjidId } : {}),
         role: targetRole,
         ...(choice?.reviewNote.trim() ? { reviewNote: choice.reviewNote.trim() } : {}),
       });
-      const masjidName =
-        masjids.find((m) => m.id === targetMasjidId)?.name ?? `Masjid #${targetMasjidId}`;
-      setStatusMessage(
-        `Approved ${req.applicant.email} and assigned to ${masjidName} as ${targetRole.replace('MASJID_', '').toLowerCase()}.`,
-      );
+      if (isSuperAdmin) {
+        setStatusMessage(`Approved ${req.applicant.email} as Super Admin (all masjids).`);
+      } else {
+        const masjidName =
+          masjids.find((m) => m.id === targetMasjidId)?.name ?? `Masjid #${targetMasjidId}`;
+        setStatusMessage(
+          `Approved ${req.applicant.email} and assigned to ${masjidName} as ${targetRole.replace('MASJID_', '').toLowerCase()}.`,
+        );
+      }
       await refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Unable to approve access request.');
@@ -568,9 +576,10 @@ export function PlatformPage() {
               );
               const choice = requestChoices[req.id] ?? {
                 masjidId: String(req.requestedMasjidId ?? assignableMasjids[0]?.id ?? ''),
-                role: 'MASJID_ADMIN' as MasjidStaffRole,
+                role: 'MASJID_ADMIN' as ApprovalRole,
                 reviewNote: '',
               };
+              const isSuperAdmin = choice.role === 'PLATFORM_ADMIN';
               const busy = processingRequestId === req.id;
               return (
                 <div key={req.id} className="space-y-4 p-5">
@@ -601,24 +610,30 @@ export function PlatformPage() {
                     <label className="block text-xs font-medium text-gray-600 sm:col-span-4">
                       Assign masjid
                       <select
-                        value={choice.masjidId}
-                        disabled={busy}
+                        value={isSuperAdmin ? '' : choice.masjidId}
+                        disabled={busy || isSuperAdmin}
                         onChange={(e) =>
                           setRequestChoices((prev) => ({
                             ...prev,
                             [req.id]: { ...choice, masjidId: e.target.value },
                           }))
                         }
-                        className={INPUT_CLASS}
+                        className={INPUT_CLASS + (isSuperAdmin ? ' bg-gray-100 text-gray-500' : '')}
                       >
-                        <option value="" disabled>
-                          Select masjid…
-                        </option>
-                        {assignableMasjids.map((m) => (
-                          <option key={m.id} value={String(m.id)}>
-                            {m.name}
-                          </option>
-                        ))}
+                        {isSuperAdmin ? (
+                          <option value="">All masjids (Super Admin)</option>
+                        ) : (
+                          <>
+                            <option value="" disabled>
+                              Select masjid…
+                            </option>
+                            {assignableMasjids.map((m) => (
+                              <option key={m.id} value={String(m.id)}>
+                                {m.name}
+                              </option>
+                            ))}
+                          </>
+                        )}
                       </select>
                     </label>
                     <label className="block text-xs font-medium text-gray-600 sm:col-span-3">
@@ -631,7 +646,7 @@ export function PlatformPage() {
                             ...prev,
                             [req.id]: {
                               ...choice,
-                              role: e.target.value as MasjidStaffRole,
+                              role: e.target.value as ApprovalRole,
                             },
                           }))
                         }
@@ -640,6 +655,7 @@ export function PlatformPage() {
                         <option value="MASJID_EDITOR">Editor</option>
                         <option value="MASJID_ADMIN">Admin</option>
                         <option value="MASJID_OWNER">Owner</option>
+                        <option value="PLATFORM_ADMIN">Super Admin (all masjids)</option>
                       </select>
                     </label>
                     <label className="block text-xs font-medium text-gray-600 sm:col-span-3">
@@ -662,7 +678,7 @@ export function PlatformPage() {
                     <div className="flex gap-2 sm:col-span-2">
                       <button
                         type="button"
-                        disabled={busy || !choice.masjidId}
+                        disabled={busy || (!isSuperAdmin && !choice.masjidId)}
                         onClick={() => void handleApproveRequest(req)}
                         className="min-h-[44px] flex-1 rounded-lg bg-brand-500 px-3 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-50"
                       >

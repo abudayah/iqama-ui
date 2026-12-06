@@ -8,7 +8,7 @@ import {
 } from '../services/platform-service';
 import { getConfig } from '../store/config-store';
 
-type ClientTab = 'claude-code' | 'claude-desktop';
+type ClientTab = 'claude-desktop' | 'claude-code';
 
 function CopyButton({ value, label }: { value: string; label: string }) {
   const { t } = useTranslation();
@@ -101,7 +101,8 @@ export function PlatformMcpPage() {
   const [info, setInfo] = useState<McpSetupInfo | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [activeTab, setActiveTab] = useState<ClientTab>('claude-code');
+  const [activeTab, setActiveTab] = useState<ClientTab>('claude-desktop');
+  const [showAdvanced, setShowAdvanced] = useState(false);
 
   const loadSetup = useCallback(async () => {
     setLoading(true);
@@ -205,181 +206,50 @@ export function PlatformMcpPage() {
             minLength={info.setupGuides.minTokenLength}
           />
 
-          {/* Endpoint & Scope Overview */}
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-            <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-theme-xs md:col-span-2">
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-xs font-medium uppercase tracking-wider text-gray-400">
-                  {t('mcpSetup.endpointLabel')}
-                </p>
-                <CopyButton value={resolvedEndpoint} label="Copy MCP endpoint URL" />
-              </div>
-              <p dir="ltr" className="mt-2 break-all font-mono text-sm font-medium text-gray-900">
-                {resolvedEndpoint}
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-theme-xs">
-              <p className="text-xs font-medium uppercase tracking-wider text-gray-400">
-                {t('mcpSetup.writeScopeLabel')}
-              </p>
-              <p className="mt-2 text-sm font-semibold text-gray-900">
-                {info.writeTenantScope.name}
-              </p>
-              <p className="mt-0.5 text-xs text-gray-500">ID {info.writeTenantScope.masjidId}</p>
-            </div>
-
-            <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-theme-xs">
-              <p className="text-xs font-medium uppercase tracking-wider text-gray-400">
-                {t('mcpSetup.rateLimitLabel')}
-              </p>
-              <p className="mt-2 text-sm font-semibold text-gray-900">
-                {t('mcpSetup.rateLimitValue', { limit: info.rateLimitPerMin })}
-              </p>
-              <p className="mt-0.5 text-xs text-gray-500">{info.transport}</p>
-            </div>
-          </div>
-
-          {/* Step 1: Server Token Setup */}
+          {/* Quick Start for Imam / Superadmin */}
           <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-theme-xs sm:p-6">
-            <h2 className="text-base font-semibold text-gray-900">{t('mcpSetup.step1Title')}</h2>
-            <p className="mt-1.5 text-sm text-gray-600">
-              {t('mcpSetup.step1Body', { envVar: info.setupGuides.envVarName })}
+            <h2 className="text-base font-semibold text-gray-900">How to use Claude with Iqama</h2>
+            <p className="mt-1 text-sm text-gray-600">
+              Manage prayer schedules, overrides, Ramadan Qiyam, and Eid times in plain language
+              for <span className="font-medium text-gray-900">{info.writeTenantScope.name}</span>.
             </p>
-            <div className="mt-4 grid grid-cols-1 gap-3 lg:grid-cols-2">
-              <div className="rounded-xl border border-gray-200 bg-gray-50 p-3.5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-medium text-gray-500">Token generator</span>
-                  <CopyButton
-                    value={info.setupGuides.tokenGenerationCommand}
-                    label="Copy token generator command"
-                  />
-                </div>
-                <pre dir="ltr" className="mt-2 overflow-x-auto font-mono text-xs text-gray-900">
-                  <code>{info.setupGuides.tokenGenerationCommand}</code>
-                </pre>
-              </div>
-              <div className="rounded-xl border border-gray-200 bg-gray-50 p-3.5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-medium text-gray-500">.env</span>
-                  <CopyButton value={envSnippet} label="Copy env variable line" />
-                </div>
-                <pre dir="ltr" className="mt-2 overflow-x-auto font-mono text-xs text-gray-900">
-                  <code>{envSnippet}</code>
-                </pre>
-              </div>
-            </div>
-          </section>
 
-          {/* Step 2: Connect Claude */}
-          <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-theme-xs sm:p-6">
-            <h2 className="text-base font-semibold text-gray-900">{t('mcpSetup.step2Title')}</h2>
-            <p className="mt-1.5 text-sm text-gray-600">{t('mcpSetup.step2Body')}</p>
-
-            <div
-              role="tablist"
-              aria-label="Claude client setup"
-              className="mt-4 inline-flex flex-wrap gap-1 rounded-xl border border-gray-200 bg-gray-50 p-1"
-            >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'claude-code'}
-                onClick={() => setActiveTab('claude-code')}
-                className={[
-                  'min-h-[40px] rounded-lg px-3.5 text-sm font-medium transition',
-                  activeTab === 'claude-code'
-                    ? 'bg-white text-brand-500 shadow-theme-xs'
-                    : 'text-gray-600 hover:text-gray-900',
-                ].join(' ')}
-              >
-                {t('mcpSetup.claudeCodeTab')}
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'claude-desktop'}
-                onClick={() => setActiveTab('claude-desktop')}
-                className={[
-                  'min-h-[40px] rounded-lg px-3.5 text-sm font-medium transition',
-                  activeTab === 'claude-desktop'
-                    ? 'bg-white text-brand-500 shadow-theme-xs'
-                    : 'text-gray-600 hover:text-gray-900',
-                ].join(' ')}
-              >
-                {t('mcpSetup.claudeDesktopTab')}
-              </button>
-            </div>
-
-            {activeTab === 'claude-code' ? (
-              <div className="mt-4 rounded-xl border border-gray-200 bg-gray-50 p-4">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-medium text-gray-500">Claude Code CLI</span>
-                  <CopyButton value={resolvedClaudeCodeCommand} label="Copy Claude Code command" />
-                </div>
-                <pre
-                  dir="ltr"
-                  className="mt-2 overflow-x-auto font-mono text-xs leading-relaxed text-gray-900"
-                >
-                  <code>{resolvedClaudeCodeCommand}</code>
-                </pre>
-              </div>
-            ) : (
-              <div className="mt-4 rounded-xl border border-gray-200 bg-gray-50 p-4">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-medium text-gray-500">
-                    claude_desktop_config.json
+            <ol className="mt-4 space-y-3 text-sm text-gray-700">
+              <li className="flex gap-3">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-50 text-xs font-semibold text-brand-600">
+                  1
+                </span>
+                <div>
+                  <span className="font-medium text-gray-900">Open Claude Desktop</span> on Mac or
+                  Windows (connected once by your masjid engineer).{' '}
+                  <span className="text-gray-500">
+                    Claude.ai in the browser does not yet accept bearer-token connectors.
                   </span>
-                  <CopyButton
-                    value={resolvedClaudeDesktopJson}
-                    label="Copy Claude Desktop config"
-                  />
                 </div>
-                <pre
-                  dir="ltr"
-                  className="mt-2 overflow-x-auto font-mono text-xs leading-relaxed text-gray-900"
-                >
-                  <code>{resolvedClaudeDesktopJson}</code>
-                </pre>
-              </div>
-            )}
-          </section>
-
-          {/* Step 3: Claude Project System Prompt */}
-          <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-theme-xs sm:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="text-base font-semibold text-gray-900">
-                  {t('mcpSetup.step3Title')}
-                </h2>
-                <p className="mt-1 text-sm text-gray-600">
-                  {t('mcpSetup.step3Body', {
-                    name: info.setupGuides.claudeProjectName,
-                  })}
-                </p>
-              </div>
-              <CopyButton
-                value={info.setupGuides.claudeProjectSystemPrompt}
-                label="Copy Claude Project instructions"
-              />
-            </div>
-            <pre
-              dir="ltr"
-              className="mt-4 overflow-x-auto whitespace-pre-wrap rounded-xl border border-gray-200 bg-gray-50 p-4 font-mono text-xs leading-relaxed text-gray-900"
-            >
-              {info.setupGuides.claudeProjectSystemPrompt}
-            </pre>
-          </section>
-
-          {/* Step 4: Usage & Safety Guardrails + Prompts & Tools */}
-          <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-theme-xs sm:p-6">
-            <h2 className="text-base font-semibold text-gray-900">{t('mcpSetup.step4Title')}</h2>
-            <ul className="mt-3 list-disc space-y-2 ps-5 text-sm text-gray-700">
-              <li>{t('mcpSetup.safetyBullets.preview')}</li>
-              <li>{t('mcpSetup.safetyBullets.confirm')}</li>
-              <li>{t('mcpSetup.safetyBullets.scope')}</li>
-              <li>{t('mcpSetup.safetyBullets.audit')}</li>
-            </ul>
+              </li>
+              <li className="flex gap-3">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-50 text-xs font-semibold text-brand-600">
+                  2
+                </span>
+                <div>
+                  <span className="font-medium text-gray-900">
+                    Create a Project named &ldquo;{info.setupGuides.claudeProjectName}&rdquo;
+                  </span>{' '}
+                  and paste the instructions below so Claude always formats times clearly and asks
+                  before publishing.
+                </div>
+              </li>
+              <li className="flex gap-3">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-50 text-xs font-semibold text-brand-600">
+                  3
+                </span>
+                <div>
+                  <span className="font-medium text-gray-900">Ask in plain language</span> — Claude
+                  will preview every change in a table and wait for your &ldquo;Yes&rdquo; before
+                  updating the live schedule.
+                </div>
+              </li>
+            </ol>
 
             {/* Starter Prompts */}
             <div className="mt-6">
@@ -405,42 +275,263 @@ export function PlatformMcpPage() {
               </div>
             </div>
 
-            {/* Tools Allowlist */}
-            <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-2">
-              <div>
-                <h3 className="text-sm font-semibold text-gray-900">
-                  {t('mcpSetup.readToolsTitle', { count: info.readTools.length })}
-                </h3>
-                <ul className="mt-2.5 divide-y divide-gray-100 rounded-xl border border-gray-200">
-                  {info.readTools.map((tool) => (
-                    <li key={tool.name} className="p-3">
-                      <code dir="ltr" className="font-mono text-xs font-semibold text-brand-500">
-                        {tool.name}
-                      </code>
-                      <p className="mt-1 text-xs text-gray-600">{tool.description}</p>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div>
-                <h3 className="text-sm font-semibold text-gray-900">
-                  {t('mcpSetup.writeToolsTitle', {
-                    count: info.writeTools.length,
-                  })}
-                </h3>
-                <ul className="mt-2.5 divide-y divide-gray-100 rounded-xl border border-gray-200">
-                  {info.writeTools.map((tool) => (
-                    <li key={tool.name} className="p-3">
-                      <code dir="ltr" className="font-mono text-xs font-semibold text-amber-700">
-                        {tool.name}
-                      </code>
-                      <p className="mt-1 text-xs text-gray-600">{tool.description}</p>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+            {/* Safety Guardrails */}
+            <div className="mt-6 rounded-xl border border-gray-200 bg-gray-50/70 p-4">
+              <h3 className="text-sm font-semibold text-gray-900">{t('mcpSetup.step4Title')}</h3>
+              <ul className="mt-2 list-disc space-y-1.5 ps-5 text-sm text-gray-700">
+                <li>{t('mcpSetup.safetyBullets.preview')}</li>
+                <li>{t('mcpSetup.safetyBullets.confirm')}</li>
+                <li>{t('mcpSetup.safetyBullets.scope')}</li>
+                <li>{t('mcpSetup.safetyBullets.audit')}</li>
+              </ul>
             </div>
+          </section>
+
+          {/* Claude Project Instructions */}
+          <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-theme-xs sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-base font-semibold text-gray-900">
+                  {t('mcpSetup.step3Title')}
+                </h2>
+                <p className="mt-1 text-sm text-gray-600">
+                  {t('mcpSetup.step3Body', {
+                    name: info.setupGuides.claudeProjectName,
+                  })}
+                </p>
+              </div>
+              <CopyButton
+                value={info.setupGuides.claudeProjectSystemPrompt}
+                label="Copy Claude Project instructions"
+              />
+            </div>
+            <pre
+              dir="ltr"
+              className="mt-4 overflow-x-auto whitespace-pre-wrap rounded-xl border border-gray-200 bg-gray-50 p-4 font-mono text-xs leading-relaxed text-gray-900"
+            >
+              {info.setupGuides.claudeProjectSystemPrompt}
+            </pre>
+          </section>
+
+          {/* Advanced / Technical Setup (collapsed by default) */}
+          <section className="rounded-2xl border border-gray-200 bg-white shadow-theme-xs">
+            <button
+              type="button"
+              aria-expanded={showAdvanced}
+              onClick={() => setShowAdvanced((prev) => !prev)}
+              className="flex min-h-[56px] w-full items-center justify-between gap-4 px-5 py-4 text-start sm:px-6"
+            >
+              <div>
+                <h2 className="text-sm font-semibold text-gray-900">
+                  Advanced / Technical setup (for engineers)
+                </h2>
+                <p className="mt-0.5 text-xs text-gray-500">
+                  Endpoint URL, server token generation, Claude Desktop / Claude Code config, and
+                  tool allowlist.
+                </p>
+              </div>
+              <span className="shrink-0 rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs font-medium text-gray-700">
+                {showAdvanced ? 'Hide' : 'Show'}
+              </span>
+            </button>
+
+            {showAdvanced && (
+              <div className="space-y-6 border-t border-gray-200 p-5 sm:p-6">
+                {/* Endpoint & Scope Overview */}
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+                  <div className="rounded-xl border border-gray-200 bg-gray-50/70 p-4 md:col-span-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-xs font-medium uppercase tracking-wider text-gray-500">
+                        {t('mcpSetup.endpointLabel')}
+                      </p>
+                      <CopyButton value={resolvedEndpoint} label="Copy MCP endpoint URL" />
+                    </div>
+                    <p
+                      dir="ltr"
+                      className="mt-2 break-all font-mono text-sm font-medium text-gray-900"
+                    >
+                      {resolvedEndpoint}
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl border border-gray-200 bg-gray-50/70 p-4">
+                    <p className="text-xs font-medium uppercase tracking-wider text-gray-500">
+                      {t('mcpSetup.writeScopeLabel')}
+                    </p>
+                    <p className="mt-2 text-sm font-semibold text-gray-900">
+                      {info.writeTenantScope.name}
+                    </p>
+                    <p className="mt-0.5 text-xs text-gray-500">
+                      ID {info.writeTenantScope.masjidId}
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl border border-gray-200 bg-gray-50/70 p-4">
+                    <p className="text-xs font-medium uppercase tracking-wider text-gray-500">
+                      {t('mcpSetup.rateLimitLabel')}
+                    </p>
+                    <p className="mt-2 text-sm font-semibold text-gray-900">
+                      {t('mcpSetup.rateLimitValue', { limit: info.rateLimitPerMin })}
+                    </p>
+                    <p className="mt-0.5 text-xs text-gray-500">{info.transport}</p>
+                  </div>
+                </div>
+
+                {/* Server Token Setup */}
+                <div>
+                  <h3 className="text-sm font-semibold text-gray-900">{t('mcpSetup.step1Title')}</h3>
+                  <p className="mt-1 text-xs text-gray-600">
+                    {t('mcpSetup.step1Body', { envVar: info.setupGuides.envVarName })}
+                  </p>
+                  <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-2">
+                    <div className="rounded-xl border border-gray-200 bg-gray-50 p-3.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-medium text-gray-500">Token generator</span>
+                        <CopyButton
+                          value={info.setupGuides.tokenGenerationCommand}
+                          label="Copy token generator command"
+                        />
+                      </div>
+                      <pre dir="ltr" className="mt-2 overflow-x-auto font-mono text-xs text-gray-900">
+                        <code>{info.setupGuides.tokenGenerationCommand}</code>
+                      </pre>
+                    </div>
+                    <div className="rounded-xl border border-gray-200 bg-gray-50 p-3.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-medium text-gray-500">.env</span>
+                        <CopyButton value={envSnippet} label="Copy env variable line" />
+                      </div>
+                      <pre dir="ltr" className="mt-2 overflow-x-auto font-mono text-xs text-gray-900">
+                        <code>{envSnippet}</code>
+                      </pre>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Connect Claude Desktop / Claude Code */}
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h3 className="text-sm font-semibold text-gray-900">
+                        {t('mcpSetup.step2Title')}
+                      </h3>
+                      <p className="mt-1 text-xs text-gray-600">{t('mcpSetup.step2Body')}</p>
+                    </div>
+                    <div
+                      role="tablist"
+                      aria-label="Claude client setup"
+                      className="inline-flex rounded-xl border border-gray-200 bg-gray-50 p-1"
+                    >
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={activeTab === 'claude-desktop'}
+                        onClick={() => setActiveTab('claude-desktop')}
+                        className={[
+                          'min-h-[36px] rounded-lg px-3 text-xs font-medium transition',
+                          activeTab === 'claude-desktop'
+                            ? 'bg-white text-gray-900 shadow-theme-xs'
+                            : 'text-gray-600 hover:text-gray-900',
+                        ].join(' ')}
+                      >
+                        {t('mcpSetup.claudeDesktopTab')}
+                      </button>
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={activeTab === 'claude-code'}
+                        onClick={() => setActiveTab('claude-code')}
+                        className={[
+                          'min-h-[36px] rounded-lg px-3 text-xs font-medium transition',
+                          activeTab === 'claude-code'
+                            ? 'bg-white text-gray-900 shadow-theme-xs'
+                            : 'text-gray-600 hover:text-gray-900',
+                        ].join(' ')}
+                      >
+                        {t('mcpSetup.claudeCodeTab')}
+                      </button>
+                    </div>
+                  </div>
+
+                  {activeTab === 'claude-desktop' ? (
+                    <div className="mt-3 rounded-xl border border-gray-200 bg-gray-50 p-4">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-medium text-gray-500">
+                          claude_desktop_config.json
+                        </span>
+                        <CopyButton
+                          value={resolvedClaudeDesktopJson}
+                          label="Copy Claude Desktop JSON config"
+                        />
+                      </div>
+                      <pre
+                        dir="ltr"
+                        className="mt-2 overflow-x-auto font-mono text-xs leading-relaxed text-gray-900"
+                      >
+                        <code>{resolvedClaudeDesktopJson}</code>
+                      </pre>
+                    </div>
+                  ) : (
+                    <div className="mt-3 rounded-xl border border-gray-200 bg-gray-50 p-4">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-medium text-gray-500">Terminal command</span>
+                        <CopyButton
+                          value={resolvedClaudeCodeCommand}
+                          label="Copy Claude Code command"
+                        />
+                      </div>
+                      <pre
+                        dir="ltr"
+                        className="mt-2 overflow-x-auto font-mono text-xs leading-relaxed text-gray-900"
+                      >
+                        <code>{resolvedClaudeCodeCommand}</code>
+                      </pre>
+                    </div>
+                  )}
+                </div>
+
+                {/* Tools Allowlist */}
+                <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+                  <div>
+                    <h3 className="text-sm font-semibold text-gray-900">
+                      {t('mcpSetup.readToolsTitle', { count: info.readTools.length })}
+                    </h3>
+                    <ul className="mt-2.5 divide-y divide-gray-100 rounded-xl border border-gray-200">
+                      {info.readTools.map((tool) => (
+                        <li key={tool.name} className="p-3">
+                          <code
+                            dir="ltr"
+                            className="font-mono text-xs font-semibold text-brand-500"
+                          >
+                            {tool.name}
+                          </code>
+                          <p className="mt-1 text-xs text-gray-600">{tool.description}</p>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div>
+                    <h3 className="text-sm font-semibold text-gray-900">
+                      {t('mcpSetup.writeToolsTitle', { count: info.writeTools.length })}
+                    </h3>
+                    <ul className="mt-2.5 divide-y divide-gray-100 rounded-xl border border-gray-200">
+                      {info.writeTools.map((tool) => (
+                        <li key={tool.name} className="p-3">
+                          <code
+                            dir="ltr"
+                            className="font-mono text-xs font-semibold text-amber-700"
+                          >
+                            {tool.name}
+                          </code>
+                          <p className="mt-1 text-xs text-gray-600">{tool.description}</p>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            )}
           </section>
         </>
       )}
