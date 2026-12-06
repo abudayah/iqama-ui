@@ -22,6 +22,7 @@ const ar: I18nKeys = {
     staff: 'المستخدمون والأدوار',
     platform: 'المنصة',
     mcp: 'ربط Claude MCP',
+    apiDocs: 'توثيق واجهات API',
   },
   common: {
     retry: 'إعادة المحاولة',
