@@ -42,5 +42,17 @@ export function useAdminColorMode() {
 
   const resolvedDark = mode === 'dark' || (mode === 'system' && systemDark);
 
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    document.documentElement.classList.toggle('dark', resolvedDark);
+    document.documentElement.style.backgroundColor = resolvedDark ? '#101828' : '';
+    document.documentElement.style.colorScheme = resolvedDark ? 'dark' : '';
+    return () => {
+      document.documentElement.classList.remove('dark');
+      document.documentElement.style.backgroundColor = '';
+      document.documentElement.style.colorScheme = '';
+    };
+  }, [resolvedDark]);
+
   return { mode, resolvedDark, setMode };
 }

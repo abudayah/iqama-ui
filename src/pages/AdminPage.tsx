@@ -200,9 +200,24 @@ export function AdminPage() {
     principal.role === 'PLATFORM_ADMIN'
       ? (selectedMasjid?.name ?? 'Iqama')
       : (activeProfile?.name ?? 'Iqama');
-  const currentThemeColor =
-    previewThemeColor ??
-    (principal.role === 'PLATFORM_ADMIN' ? selectedMasjid?.themeColor : activeProfile?.themeColor);
+  const loadedThemeColor =
+    principal.role === 'PLATFORM_ADMIN' ? selectedMasjid?.themeColor : activeProfile?.themeColor;
+  const cachedThemeColor = (() => {
+    try {
+      return window.localStorage.getItem('iqama-admin-theme-color');
+    } catch {
+      return null;
+    }
+  })();
+  useEffect(() => {
+    if (!loadedThemeColor) return;
+    try {
+      window.localStorage.setItem('iqama-admin-theme-color', loadedThemeColor);
+    } catch {
+      // ignore storage errors
+    }
+  }, [loadedThemeColor]);
+  const currentThemeColor = previewThemeColor ?? loadedThemeColor ?? cachedThemeColor;
   const themeStyle = buildBrandThemeVars(currentThemeColor);
   const currentMasjidStatus =
     principal.role === 'PLATFORM_ADMIN'
