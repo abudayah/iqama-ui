@@ -76,24 +76,25 @@ describe('PlatformMcpPage', () => {
     render(<PlatformMcpPage />);
 
     await waitFor(() => {
-      expect(screen.getByText('Token configured & ready')).toBeInTheDocument();
+      expect(screen.getByText('How to use Claude with Iqama')).toBeInTheDocument();
     });
 
     // Imam-facing guide and starter prompts are immediately visible
-    expect(screen.getByText('How to use Claude with Iqama')).toBeInTheDocument();
     expect(screen.getByText('/this-weeks-schedule')).toBeInTheDocument();
     expect(
       screen.getByText('Always present schedules in 12-hour Markdown tables.'),
     ).toBeInTheDocument();
 
-    // Advanced technical details are hidden by default
+    // Token status banner and technical details are hidden by default when ready
+    expect(screen.queryByText('Token configured & ready')).not.toBeInTheDocument();
     expect(screen.queryByText('openssl rand -hex 32')).not.toBeInTheDocument();
     expect(screen.queryByText('get_schedule')).not.toBeInTheDocument();
 
-    // Expanding advanced setup reveals endpoint, configs, and tools
+    // Expanding advanced setup reveals token status, endpoint, configs, and tools
     await user.click(
       screen.getByRole('button', { name: /Advanced \/ Technical setup/i }),
     );
+    expect(screen.getByText('Token configured & ready')).toBeInTheDocument();
     expect(screen.getByText('https://api.masjid.example.com/api/v1/mcp')).toBeInTheDocument();
     expect(screen.getByText('openssl rand -hex 32')).toBeInTheDocument();
     expect(screen.getByText(/"mcp-remote"/)).toBeInTheDocument();
@@ -136,7 +137,7 @@ describe('PlatformMcpPage', () => {
 
     await user.click(screen.getByRole('button', { name: 'Retry' }));
     await waitFor(() => {
-      expect(screen.getByText('Token configured & ready')).toBeInTheDocument();
+      expect(screen.getByText('How to use Claude with Iqama')).toBeInTheDocument();
     });
   });
 });

@@ -201,10 +201,12 @@ export function PlatformMcpPage() {
 
       {info && (
         <>
-          <TokenStatusBanner
-            status={info.tokenStatus}
-            minLength={info.setupGuides.minTokenLength}
-          />
+          {info.tokenStatus !== 'ready' && (
+            <TokenStatusBanner
+              status={info.tokenStatus}
+              minLength={info.setupGuides.minTokenLength}
+            />
+          )}
 
           {/* Quick Start for Imam / Superadmin */}
           <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-theme-xs sm:p-6">
@@ -337,6 +339,13 @@ export function PlatformMcpPage() {
 
             {showAdvanced && (
               <div className="space-y-6 border-t border-gray-200 p-5 sm:p-6">
+                {info.tokenStatus === 'ready' && (
+                  <TokenStatusBanner
+                    status={info.tokenStatus}
+                    minLength={info.setupGuides.minTokenLength}
+                  />
+                )}
+
                 {/* Endpoint & Scope Overview */}
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
                   <div className="rounded-xl border border-gray-200 bg-gray-50/70 p-4 md:col-span-2">
