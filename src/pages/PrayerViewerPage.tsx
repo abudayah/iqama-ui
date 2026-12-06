@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { DailySchedule } from '../types/index';
 import type { PeekTarget } from '../components/HeroBanner';
@@ -29,6 +29,13 @@ export function PrayerViewerPage() {
     setPeekedSchedule(null);
     setPeekedLabel(null);
   }, []);
+
+  useEffect(
+    () => () => {
+      if (peekTimerRef.current) clearTimeout(peekTimerRef.current);
+    },
+    [],
+  );
 
   const handleTabChange = useCallback(
     (tab: 'today' | 'tomorrow') => {
@@ -155,6 +162,7 @@ export function PrayerViewerPage() {
             tick={tick}
             onPeekPrayer={handlePeek}
             peekedPrayer={peekedPrayer}
+            simulatedNow={isSimulating ? simNow : undefined}
           />
         )}
       </div>

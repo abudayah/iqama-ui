@@ -7,6 +7,7 @@ import type { PeekTarget } from './HeroBanner';
 import { PrayerRow } from './PrayerRow';
 import { getIntlLocale } from '../i18n/locale';
 import { formatHijriDate } from '../i18n/format-hijri-date';
+import { parseMasjidTime } from '../logic/masjid-time';
 
 interface PrayerTableProps {
   todaySchedule: DailySchedule;
@@ -26,10 +27,11 @@ interface PrayerTableProps {
   countdownMode?: CountdownMode;
   /** Called when a future prayer row is tapped */
   onPeekPrayer?:
-    | ((prayer: PeekTarget, schedule: DailySchedule, label?: string) => void)
-    | undefined;
+    ((prayer: PeekTarget, schedule: DailySchedule, label?: string) => void) | undefined;
   /** Currently peeked prayer — used to highlight the row */
   peekedPrayer?: PeekTarget | null | undefined;
+  /** Optional simulated "now" for past/future row calculations */
+  simulatedNow?: Date | undefined;
 }
 
 const PRAYERS: PrayerName[] = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
@@ -46,15 +48,11 @@ function formatDisplayDate(dateStr: string, locale: string): string {
 }
 
 function isPrayerPast(schedule: DailySchedule, prayer: PrayerName, now: Date): boolean {
-  const [h, m] = schedule[prayer].azan.split(':').map(Number);
-  const [y, mo, d] = schedule.date.split('-').map(Number);
-  return new Date(y!, mo! - 1, d!, h!, m!, 0, 0) <= now;
+  return parseMasjidTime(schedule.date, schedule[prayer].azan, schedule.timezone) <= now;
 }
 
 function isSunrisePast(schedule: DailySchedule, now: Date): boolean {
-  const [h, m] = schedule.sunrise.split(':').map(Number);
-  const [y, mo, d] = schedule.date.split('-').map(Number);
-  return new Date(y!, mo! - 1, d!, h!, m!, 0, 0) <= now;
+  return parseMasjidTime(schedule.date, schedule.sunrise, schedule.timezone) <= now;
 }
 
 /** Renders the prayer rows for a single day */
@@ -66,6 +64,7 @@ function DayRows({
   tick: _tick,
   onPeekPrayer,
   peekedPrayer,
+  simulatedNow,
 }: {
   schedule: DailySchedule;
   nextPrayer: PrayerEvent | null;
@@ -73,12 +72,12 @@ function DayRows({
   countdownMode: CountdownMode;
   tick: number;
   onPeekPrayer?:
-    | ((prayer: PeekTarget, schedule: DailySchedule, label?: string) => void)
-    | undefined;
+    ((prayer: PeekTarget, schedule: DailySchedule, label?: string) => void) | undefined;
   peekedPrayer?: PeekTarget | null | undefined;
+  simulatedNow?: Date | undefined;
 }) {
   const { t } = useTranslation();
-  const now = new Date();
+  const now = simulatedNow ?? new Date();
 
   // activePrayer: only applies when we're in the azan→iqama window (isToday only)
   const activePrayer: PrayerName | null =
@@ -217,6 +216,7 @@ export function PrayerTable({
   countdownMode = 'done',
   onPeekPrayer,
   peekedPrayer,
+  simulatedNow,
 }: PrayerTableProps) {
   const { t, i18n } = useTranslation();
   const [dragOffset, setDragOffset] = useState(0);
@@ -363,6 +363,7 @@ export function PrayerTable({
               tick={tick}
               onPeekPrayer={onPeekPrayer}
               peekedPrayer={peekedPrayer}
+              simulatedNow={simulatedNow}
             />
           </div>
 
@@ -377,6 +378,7 @@ export function PrayerTable({
                 tick={tick}
                 onPeekPrayer={onPeekPrayer}
                 peekedPrayer={peekedPrayer}
+                simulatedNow={simulatedNow}
               />
             ) : (
               <div className="px-6 py-8 text-center text-gray-400 text-sm">

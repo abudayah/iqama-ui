@@ -41,8 +41,8 @@ export function deriveNextPrayer(schedule: DailySchedule, now: Date): PrayerEven
   // Check iqama windows for the 5 named prayers first
   for (const prayer of PRAYER_ORDER) {
     const entry = schedule[prayer];
-    const azanDate = parseMasjidTime(schedule.date, entry.azan);
-    const iqamaDate = parseMasjidTime(schedule.date, entry.iqama);
+    const azanDate = parseMasjidTime(schedule.date, entry.azan, schedule.timezone);
+    const iqamaDate = parseMasjidTime(schedule.date, entry.iqama, schedule.timezone);
 
     if (now >= azanDate && now < iqamaDate) {
       return prayer;
@@ -52,7 +52,7 @@ export function deriveNextPrayer(schedule: DailySchedule, now: Date): PrayerEven
   // Find the next upcoming event (prayer, sunrise, or Eid prayer)
   const allEvents = buildEventOrder(schedule);
   for (const { event, time } of allEvents) {
-    const eventDate = parseMasjidTime(schedule.date, time);
+    const eventDate = parseMasjidTime(schedule.date, time, schedule.timezone);
     if (eventDate > now) {
       return event;
     }

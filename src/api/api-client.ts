@@ -48,7 +48,12 @@ export async function apiFetch<T>(
   }
 
   if (response.status === 401 || response.status === 403) {
-    if (response.status === 401) setSessionState(null);
+    const isAdminRoute =
+      path.startsWith('/api/v1/auth/') ||
+      path.startsWith('/api/v1/partner/admin/') ||
+      path.startsWith('/api/v1/platform/') ||
+      path.startsWith('/api/v1/onboarding/');
+    if (response.status === 401 && isAdminRoute) setSessionState(null);
     throw new AuthError(response.status, `Authentication failed: ${response.status}`);
   }
   if (!response.ok) {

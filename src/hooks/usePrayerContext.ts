@@ -108,36 +108,31 @@ export function usePrayerContext(
 
   const getNow = () => simulatedNow ?? new Date();
 
-  // Derive next prayer — re-runs on every tick so it advances automatically.
-  // We destructure prayer and schedule separately so each has a stable
-  // identity in the dependency array: prayer is a primitive string, and
-  // schedule is the same object reference as todaySchedule/tomorrowSchedule.
-  const nextPrayer = useMemo((): PrayerEvent | null => {
+  // Derive next prayer + schedule in a single pass
+  const resolved = useMemo(() => {
     if (!todaySchedule) return null;
-    return deriveNextPrayerWithFallback(todaySchedule, tomorrowSchedule, getNow())?.prayer ?? null;
+    return deriveNextPrayerWithFallback(todaySchedule, tomorrowSchedule, getNow());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [todaySchedule, tomorrowSchedule, tick, simulatedNow]);
 
-  const nextSchedule = useMemo((): DailySchedule | null => {
-    if (!todaySchedule) return null;
-    return (
-      deriveNextPrayerWithFallback(todaySchedule, tomorrowSchedule, getNow())?.schedule ?? null
-    );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [todaySchedule, tomorrowSchedule, tick, simulatedNow]);
+  const nextPrayer: PrayerEvent | null = resolved?.prayer ?? null;
+  const nextSchedule: DailySchedule | null = resolved?.schedule ?? null;
 
-  // Tick + countdown update every second
+  // Tick + countdown update every second (skip interval when simulatedNow is frozen)
   useEffect(() => {
     if (!nextSchedule || !nextPrayer) {
       setCountdown(DONE_STATE);
-      return;
+      if (simulatedNow) return;
+      // Keep a slow rollover check alive when DONE_STATE is reached so displays
+      // transition cleanly after midnight.
+      const rolloverId = setInterval(() => setTick((t) => t + 1), 30_000);
+      return () => clearInterval(rolloverId);
     }
 
-    // Compute immediately on mount / dependency change
     setCountdown(deriveCountdown(nextSchedule, nextPrayer, getNow()));
 
-    // When simulating a frozen time, still tick so the UI stays responsive,
-    // but getNow() always returns the same simulated moment.
+    if (simulatedNow) return;
+
     const id = setInterval(() => {
       setCountdown(deriveCountdown(nextSchedule, nextPrayer, getNow()));
       setTick((t) => t + 1);
@@ -150,14 +145,18 @@ export function usePrayerContext(
   const timeOfDay = prayerToTimeOfDay(nextPrayer);
   const countdownMode: CountdownMode = countdown.phase;
 
-  // Derive Hijri date from the effective "now" (simulated or real).
-  // Memoized so it only recomputes when simulatedNow or the tick crosses
-  // a day boundary (tick is included so it stays accurate at midnight).
-  const { month: hijriMonth, day: hijriDay } = useMemo(
-    () => getHijriDate(getNow()),
+  // Prefer server-authoritative Hijri day/month (reflects unified CalendarOverride),
+  // falling back to local conversion only when absent.
+  const { month: hijriMonth, day: hijriDay } = useMemo(() => {
+    if (
+      typeof todaySchedule?.hijri_month === 'number' &&
+      typeof todaySchedule?.hijri_day === 'number'
+    ) {
+      return { month: todaySchedule.hijri_month, day: todaySchedule.hijri_day };
+    }
+    return getHijriDate(getNow());
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [simulatedNow, tick],
-  );
+  }, [todaySchedule?.date, todaySchedule?.hijri_month, todaySchedule?.hijri_day, simulatedNow]);
 
   return {
     timeOfDay,

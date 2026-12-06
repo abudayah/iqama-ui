@@ -16,7 +16,7 @@ export function shouldShowSightingCard(hijriDay: number, hasOverride: boolean): 
   return false;
 }
 
-export function useSightingStatus(): {
+export function useSightingStatus(admin = true): {
   status: HijriCalendarStatus | null;
   loading: boolean;
   error: Error | null;
@@ -37,7 +37,7 @@ export function useSightingStatus(): {
     setLoading(true);
     setError(null);
 
-    fetchHijriStatus()
+    fetchHijriStatus(admin)
       .then((result) => {
         if (!cancelled) {
           setStatus(result);
@@ -57,7 +57,7 @@ export function useSightingStatus(): {
     return () => {
       cancelled = true;
     };
-  }, [refetchCounter]);
+  }, [refetchCounter, admin]);
 
   return { status, loading, error, refetch };
 }

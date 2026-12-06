@@ -37,7 +37,7 @@ export function deriveCountdown(
   now: Date,
 ): CountdownState {
   const { azan, iqama } = resolveEventTimes(schedule, nextPrayer);
-  const azanTime = parseMasjidTime(schedule.date, azan);
+  const azanTime = parseMasjidTime(schedule.date, azan, schedule.timezone);
 
   if (now < azanTime) {
     return {
@@ -51,7 +51,7 @@ export function deriveCountdown(
     return { phase: 'done', display: 'All prayers complete' };
   }
 
-  const iqamaTime = parseMasjidTime(schedule.date, iqama);
+  const iqamaTime = parseMasjidTime(schedule.date, iqama, schedule.timezone);
 
   if (now < iqamaTime) {
     return {

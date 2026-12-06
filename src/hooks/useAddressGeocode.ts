@@ -62,8 +62,12 @@ export function useAddressGeocode({
 
   useEffect(() => {
     if (!dirty) return;
+    // Immediately abort any in-flight request when the address changes so a
+    // slower response for the previous address can never overwrite coordinates.
+    abortRef.current?.abort();
     const trimmed = address.trim();
     if (trimmed.length < 5) {
+      setLookingUp(false);
       setMatchedName(null);
       setLookupError(null);
       return;
@@ -75,6 +79,7 @@ export function useAddressGeocode({
 
     return () => {
       window.clearTimeout(timer);
+      abortRef.current?.abort();
     };
   }, [address, dirty, debounceMs, runLookup]);
 

@@ -16,13 +16,53 @@
 export const MASJID_TIMEZONE: string = import.meta.env['VITE_MASJID_TIMEZONE'] ?? 'UTC';
 
 /**
- * Returns a Date whose wall-clock time in `MASJID_TIMEZONE` matches the
+ * Returns YYYY-MM-DD for `now` in the given IANA timezone.
+ */
+export function getMasjidDateStr(
+  now: Date = new Date(),
+  timeZone: string = MASJID_TIMEZONE,
+): string {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(now);
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '00';
+  return `${get('year')}-${get('month')}-${get('day')}`;
+}
+
+/**
+ * Returns minutes since midnight (including fractional seconds) for `now`
+ * in the given IANA timezone.
+ */
+export function getMasjidMinutesOfDay(
+  now: Date = new Date(),
+  timeZone: string = MASJID_TIMEZONE,
+): number {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  }).formatToParts(now);
+  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? '0');
+  return (get('hour') % 24) * 60 + get('minute') + get('second') / 60;
+}
+
+/**
+ * Returns a Date whose wall-clock time in `timeZone` matches the
  * given `YYYY-MM-DD` date and `HH:mm` time string.
  *
- * This is equivalent to `dayjs.tz(date + ' ' + time, MASJID_TIMEZONE).toDate()`
+ * This is equivalent to `dayjs.tz(date + ' ' + time, timeZone).toDate()`
  * but without requiring dayjs-timezone in the UI bundle.
  */
-export function parseMasjidTime(date: string, time: string): Date {
+export function parseMasjidTime(
+  date: string,
+  time: string,
+  timeZone: string = MASJID_TIMEZONE,
+): Date {
   const [year, month, day] = date.split('-').map(Number) as [number, number, number];
   const [hours, minutes] = time.split(':').map(Number) as [number, number];
 
@@ -30,14 +70,13 @@ export function parseMasjidTime(date: string, time: string): Date {
   const naiveUtcMs = Date.UTC(year, month - 1, day, hours, minutes, 0, 0);
 
   // Step 2: ask the runtime what UTC offset applies for that instant in the
-  // masjid's timezone.  We do this by formatting the naive UTC timestamp using
-  // the target timezone and comparing it with the requested wall-clock time.
-  // One iteration is almost always sufficient; DST transitions near midnight
-  // are handled by the correction loop.
+  // masjid's timezone.  We do this by formatting the candidate timestamp using
+  // the target timezone and accumulating the residual error so DST boundaries
+  // converge accurately.
   let candidate = naiveUtcMs;
   for (let attempt = 0; attempt < 3; attempt++) {
     const parts = new Intl.DateTimeFormat('en-CA', {
-      timeZone: MASJID_TIMEZONE,
+      timeZone,
       year: 'numeric',
       month: '2-digit',
       day: '2-digit',
@@ -55,8 +94,6 @@ export function parseMasjidTime(date: string, time: string): Date {
     const tzHour = get('hour') % 24;
     const tzMinute = get('minute');
 
-    // If the formatted output already matches our target, candidate is correct — stop now
-    // before recomputing, otherwise the diff calculation would corrupt it.
     if (
       tzYear === year &&
       tzMonth === month &&
@@ -68,8 +105,8 @@ export function parseMasjidTime(date: string, time: string): Date {
     }
 
     const tzMs = Date.UTC(tzYear, tzMonth - 1, tzDay, tzHour, tzMinute, 0, 0);
-    const diff = naiveUtcMs - tzMs; // offset in ms between UTC and tz wall-clock
-    candidate = naiveUtcMs + diff;
+    const diff = naiveUtcMs - tzMs;
+    candidate += diff;
   }
 
   return new Date(candidate);
