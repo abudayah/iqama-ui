@@ -162,7 +162,7 @@ export function AdminNav({ collapsed = false, onNavigate }: AdminNavProps) {
   ];
 
   const visibleMenuItems = menuItems.filter((item) => {
-    if (item.to === '/admin' || item.to === '/admin/iqama') return hasPermission(principal, 'masjid:iqama:write');
+    if (item.to === '/admin' || item.to === '/admin/iqama') return hasPermission(principal, 'masjid:iqama:write') || hasPermission(principal, 'masjid:overrides:write');
     if (item.to === '/admin/eid') return hasPermission(principal, 'masjid:overrides:write');
     if (item.to === '/admin/adhan') return hasPermission(principal, 'platform:governance:read');
     return true;
