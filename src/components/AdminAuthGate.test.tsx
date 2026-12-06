@@ -36,6 +36,21 @@ afterEach(() => {
   server.resetHandlers();
   localStorage.clear();
   setSessionState(null);
+  it('routes a new Google account to masjid onboarding', async () => {
+    setSessionState({
+      actorId: 12,
+      username: 'new-user',
+      email: 'new@example.com',
+      role: 'PENDING_USER',
+      masjidId: null,
+      authType: 'session',
+      scopes: [],
+    });
+    renderGate();
+    expect(await screen.findByRole('heading', { name: 'Set up your masjid' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Masjid name')).toBeInTheDocument();
+  });
+
 });
 afterAll(() => server.close());
 beforeEach(() => {
