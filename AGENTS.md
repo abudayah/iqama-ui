@@ -31,7 +31,7 @@ CI (`.github/workflows/build-and-deploy.yml`) uses Node 22 and runs lint, tests,
 ## Commands
 
 ```bash
-npm install            # install dependencies and refresh the npm lockfile
+npm ci                 # install (use ci, the lockfile is committed)
 cp .env.example .env   # then edit
 npm run dev            # Vite dev server on http://localhost:5173
 npm run build          # tsc -b && vite build
