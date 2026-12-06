@@ -224,12 +224,6 @@ export function AdminNav({ collapsed = false, onNavigate }: AdminNavProps) {
   });
 
   const adminItems: NavItem[] = [
-    {
-      to: '/admin/api-docs',
-      label: t('nav.apiDocs'),
-      active: pathname.startsWith('/admin/api-docs'),
-      icon: <ApiIcon />,
-    },
     ...(hasPermission(principal, 'masjid:profile:write')
       ? [
           {
@@ -266,6 +260,12 @@ export function AdminNav({ collapsed = false, onNavigate }: AdminNavProps) {
           },
         ]
       : []),
+    {
+      to: '/admin/api-docs',
+      label: t('nav.apiDocs'),
+      active: pathname.startsWith('/admin/api-docs'),
+      icon: <ApiIcon />,
+    },
   ];
 
   const groups = [

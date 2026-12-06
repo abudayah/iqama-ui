@@ -690,6 +690,65 @@ export interface I18nKeys {
     writeToolsTitle: string;
     loadFailed: string;
   };
+  apiDocs: {
+    eyebrow: string;
+    title: string;
+    intro: string;
+    base: string;
+    baseHint: string;
+    copyBaseUrl: string;
+    copyCurl: string;
+    copy: string;
+    copied: string;
+    partnerTitle: string;
+    partnerDesc: string;
+    keyTitle: string;
+    keyDesc: string;
+    header: string;
+    scopes: string;
+    scheduleScope: string;
+    hijriScope: string;
+    schedule: string;
+    scheduleDesc: string;
+    partnerScheduleEndpoint: string;
+    example: string;
+    adminTitle: string;
+    adminDesc: string;
+    auth: string;
+    login: string;
+    me: string;
+    logout: string;
+    csrf: string;
+    partnerAdmin: string;
+    partnerAdminDesc: string;
+    profile: string;
+    staff: string;
+    logo: string;
+    platformTitle: string;
+    platformDesc: string;
+    list: string;
+    create: string;
+    update: string;
+    admins: string;
+    credentials: string;
+    revoke: string;
+    selected: string;
+    rolesTitle: string;
+    platformRole: string;
+    ownerRole: string;
+    adminRole: string;
+    editorRole: string;
+    pendingRole: string;
+    securityTitle: string;
+    security1: string;
+    security2: string;
+    security3: string;
+    security4: string;
+    errorsTitle: string;
+    errors: string;
+    noteTitle: string;
+    note: string;
+  };
 }
 
 const en: I18nKeys = {
@@ -1436,6 +1495,80 @@ const en: I18nKeys = {
     readToolsTitle: 'Read & preview tools ({{count}})',
     writeToolsTitle: 'Guarded write tools ({{count}})',
     loadFailed: 'Unable to load MCP setup status from the engine.',
+  },
+  apiDocs: {
+    eyebrow: 'DEVELOPER REFERENCE',
+    title: 'API Documentation',
+    intro:
+      'Integrate partner masjids with the Iqama Engine and manage platform-level integrations.',
+    base: 'API base URL',
+    baseHint: 'All paths below are relative to your deployed Iqama Engine origin.',
+    copyBaseUrl: 'Copy API base URL',
+    copyCurl: 'Copy curl example',
+    copy: 'Copy',
+    copied: 'Copied',
+    partnerTitle: 'Partner masjid integrations',
+    partnerDesc:
+      'Use a masjid-specific API key for display/read integrations. These credentials are intended for server-to-server clients and do not grant admin access.',
+    keyTitle: 'API credentials',
+    keyDesc:
+      'A platform administrator issues a key from the Platform page. Keys are hashed at rest and the full value is shown only once when created or rotated.',
+    header:
+      'Send the key in the x-api-key header. Never embed it in a public browser app, Git repository, or VITE_* environment variable.',
+    scopes: 'Currently available scopes',
+    scheduleScope:
+      'schedule:read — Read the prayer and iqama schedule for the masjid assigned to the credential.',
+    hijriScope: 'hijri:read — Read the Hijri calendar data exposed to partner integrations.',
+    schedule: 'Read the partner schedule',
+    scheduleDesc: 'Documented partner schedule endpoint using a read-only partner credential.',
+    partnerScheduleEndpoint: 'Partner schedule read; requires x-api-key with schedule:read.',
+    example: 'curl example',
+    adminTitle: 'Admin portal sessions',
+    adminDesc:
+      'Partner administrators and platform administrators use a browser session, not a display API key. The engine resolves the masjid, role, and permissions from the authenticated session.',
+    auth: 'Authentication and sessions',
+    login: 'Sign in and establish HttpOnly session and CSRF cookies.',
+    me: 'Restore the current account, role, and masjid context.',
+    logout: 'End the current session.',
+    csrf: 'Mutating requests send browser credentials and the x-csrf-token header. Configure CORS for the exact UI origin; do not use a wildcard origin with cookie sessions.',
+    partnerAdmin: 'Partner masjid administration endpoints',
+    partnerAdminDesc:
+      'These routes use the signed-in masjid administrator session. The engine derives tenant scope from the account; do not supply a masjidId to override it.',
+    profile: 'Read and update the current masjid profile and location.',
+    staff: 'Manage users and roles within the masjid, subject to account permissions.',
+    logo: 'Upload or remove the masjid logo.',
+    platformTitle: 'Platform superadmin endpoints',
+    platformDesc:
+      'These operations require the PLATFORM_ADMIN role. Platform administrators provision masjids, manage admin accounts, and issue or revoke integration credentials.',
+    list: 'List masjids.',
+    create: 'Create a masjid, its initial administrator, and an initial display credential.',
+    update: 'Update masjid details or status.',
+    admins: 'Manage administrator accounts for a masjid.',
+    credentials: 'Issue a new read-only masjid credential. The complete key is returned once.',
+    revoke: 'Revoke an integration credential.',
+    selected:
+      'When a platform administrator calls /partner/admin routes for a selected masjid, the UI sends x-masjid-id for that context. This header is not a substitute for backend permission checks.',
+    rolesTitle: 'Roles and permissions',
+    platformRole:
+      'PLATFORM_ADMIN: manage all masjids, central governance, and integration credentials.',
+    ownerRole: 'MASJID_OWNER: manage one masjid, including staff and permitted API credentials.',
+    adminRole: 'MASJID_ADMIN: manage operational settings and the masjid profile.',
+    editorRole: 'MASJID_EDITOR: limited editing permissions.',
+    pendingRole: 'PENDING_USER: no permissions until approved and assigned a role.',
+    securityTitle: 'Security essentials',
+    security1:
+      'Never use a display API key to access admin endpoints, or an admin session as a public display credential.',
+    security2:
+      'Do not trust a client-supplied masjidId. The engine derives tenant scope from the session or API credential record.',
+    security3:
+      'Do not share a key after creation. Store it in a secrets manager and rotate it immediately if exposure is suspected.',
+    security4:
+      'Hiding UI controls is not authorization. The engine enforces permissions and tenant scope on every request.',
+    errorsTitle: 'Responses and errors',
+    errors:
+      'Handle 400 for invalid input, 401 for missing or invalid authentication, 403 for insufficient permissions or tenant scope, 404 for missing resources, 429 for rate limits, and 5xx for server errors. Inspect the response body for the specific error code.',
+    noteTitle: 'Compatibility notes',
+    note: 'This guide documents the current multi-masjid contract described by the engine and UI. Legacy public display endpoints remain bound to the initial tenant for backward compatibility. Do not treat legacy /api/v1/admin routes as a replacement for partner routes or session-based administration.',
   },
 };
 
