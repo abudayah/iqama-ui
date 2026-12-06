@@ -37,12 +37,17 @@ export function AdminPage() {
     >
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-e border-slate-200 bg-white lg:flex">
         <div className="flex h-16 shrink-0 items-center border-b border-slate-200 px-6">
-          <Link to="/" className="flex items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+          <Link
+            to="/"
+            className="flex items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+          >
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-700 text-sm font-bold text-white">
               I
             </span>
             <span className="leading-tight">
-              <span className="block text-sm font-semibold tracking-tight text-slate-900">Iqama</span>
+              <span className="block text-sm font-semibold tracking-tight text-slate-900">
+                Iqama
+              </span>
               <span className="block text-xs text-slate-500">Administration</span>
             </span>
           </Link>
@@ -58,7 +63,9 @@ export function AdminPage() {
         <div className="border-t border-slate-200 px-5 py-4">
           <p className="truncate text-sm font-medium text-slate-800">{principal.username}</p>
           <p className="mt-0.5 text-xs text-slate-500">
-            {principal.role === 'PLATFORM_ADMIN' ? 'Platform administrator' : 'Masjid administrator'}
+            {principal.role === 'PLATFORM_ADMIN'
+              ? 'Platform administrator'
+              : 'Masjid administrator'}
           </p>
         </div>
       </aside>
@@ -72,13 +79,18 @@ export function AdminPage() {
                 aria-label={t('admin.backAria')}
                 className="inline-flex min-h-10 items-center gap-2 rounded-lg px-2 text-sm font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
               >
-                <span aria-hidden="true" className={i18n.dir(i18n.language) === 'rtl' ? 'scale-x-[-1]' : undefined}>
+                <span
+                  aria-hidden="true"
+                  className={i18n.dir(i18n.language) === 'rtl' ? 'scale-x-[-1]' : undefined}
+                >
                   ←
                 </span>
                 <span>{t('admin.back')}</span>
               </Link>
               <span className="hidden h-6 w-px bg-slate-200 sm:block" />
-              <span className="hidden text-sm font-semibold text-slate-800 sm:block lg:hidden">Iqama Admin</span>
+              <span className="hidden text-sm font-semibold text-slate-800 sm:block lg:hidden">
+                Iqama Admin
+              </span>
             </div>
 
             <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
@@ -88,18 +100,24 @@ export function AdminPage() {
                   <select
                     aria-label="Active masjid"
                     value={activeMasjidId ?? ''}
-                    onChange={(event) => setActiveMasjidId(event.target.value ? Number(event.target.value) : null)}
+                    onChange={(event) =>
+                      setActiveMasjidId(event.target.value ? Number(event.target.value) : null)
+                    }
                     className="min-h-10 max-w-[180px] rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                   >
                     <option value="">Select masjid</option>
                     {masjids.map((masjid) => (
-                      <option key={masjid.id} value={masjid.id}>{masjid.name}</option>
+                      <option key={masjid.id} value={masjid.id}>
+                        {masjid.name}
+                      </option>
                     ))}
                   </select>
                 </label>
               )}
               {selectedMasjid && (
-                <span className="hidden text-xs text-slate-500 xl:inline">{selectedMasjid.timezone}</span>
+                <span className="hidden text-xs text-slate-500 xl:inline">
+                  {selectedMasjid.timezone}
+                </span>
               )}
               <LangToggle />
               <button

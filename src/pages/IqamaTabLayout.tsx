@@ -59,7 +59,9 @@ export function IqamaTabLayout() {
               tabIndex={active === i ? 0 : -1}
               onClick={() => go(i)}
               className={`flex-1 min-h-[44px] rounded-lg text-sm font-medium flex items-center justify-center gap-2 ${
-                active === i ? 'bg-blue-50 text-blue-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                active === i
+                  ? 'bg-blue-50 text-blue-700 shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               {t(tItem.labelKey)}
