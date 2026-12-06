@@ -27,7 +27,6 @@ export function OnboardingPage() {
   const [addressDirty, setAddressDirty] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  const [lookupMessage, setLookupMessage] = useState('');
 
   const onResolve = useCallback(({ latitude: lat, longitude: lng }: { latitude: number; longitude: number }) => {
     setLatitude(String(lat));
@@ -48,7 +47,6 @@ export function OnboardingPage() {
     event.preventDefault();
     setSaving(true);
     setError('');
-    setLookupMessage('');
     try {
       await completeMasjidOnboarding({
         name: name.trim(),
