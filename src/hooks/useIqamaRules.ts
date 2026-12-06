@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { fetchIqamaRules, fetchIqamaCatalog } from '../services/iqama-rules-service';
+import { subscribeSession } from '../store/session-store';
 import type { IqamaCatalog, IqamaRulesConfig } from '../types/iqama-rules';
 
 export function useIqamaRules() {
@@ -22,6 +23,7 @@ export function useIqamaRules() {
 
   useEffect(() => {
     load();
+    return subscribeSession(load);
   }, [load]);
 
   return { config, catalog, loading, error, refresh: load };

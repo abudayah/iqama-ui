@@ -7,6 +7,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { fetchAdhanConfig, fetchAdhanCatalog } from '../services/adhan-config-service';
+import { subscribeSession } from '../store/session-store';
 import type { AdhanConfigResponse, AdhanCatalogResponse } from '../types';
 
 interface UseAdhanConfigState {
@@ -37,6 +38,7 @@ export function useAdhanConfig(): UseAdhanConfigState {
 
   useEffect(() => {
     load();
+    return subscribeSession(load);
   }, [load]);
 
   return { config, catalog, loading, error, refresh: load };

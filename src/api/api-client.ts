@@ -1,5 +1,5 @@
 import { getConfig } from '../store/config-store';
-import { getSessionState } from '../store/session-store';
+import { getSessionState, setSessionState } from '../store/session-store';
 import i18n from '../i18n';
 import { NetworkError, AuthError, ApiError, ParseError } from './errors';
 
@@ -41,6 +41,7 @@ export async function apiFetch<T>(
   }
 
   if (response.status === 401 || response.status === 403) {
+    if (response.status === 401) setSessionState(null);
     throw new AuthError(response.status, `Authentication failed: ${response.status}`);
   }
   if (!response.ok) {

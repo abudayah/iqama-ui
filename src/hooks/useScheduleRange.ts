@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { fetchScheduleForRange } from '../services/schedule-service';
+import { subscribeSession } from '../store/session-store';
 import type { DailySchedule } from '../types/index';
 
 export function useScheduleRange(start: string, end: string) {
@@ -22,6 +23,7 @@ export function useScheduleRange(start: string, end: string) {
 
   useEffect(() => {
     void fetch();
+    return subscribeSession(() => { void fetch(); });
   }, [fetch]);
 
   return { data, loading, error, refetch: fetch };
