@@ -20,13 +20,13 @@ From `package.json` (ranges, not pinned; `package-lock.json` pins the installed 
 | Area        | Used                                                                                                                     |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------ |
 | UI          | React `^19`, react-router-dom `^6`                                                                                       |
-| Build       | Vite `^6`, `vite-plugin-pwa` `^0.21`, TypeScript `^5` (strict, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`) |
+| Build       | Vite `^8.4`, `vite-plugin-pwa` `^2`, TypeScript `^7` (strict, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`) |
 | Styling     | Tailwind CSS `^3` (utility classes in JSX, no component library)                                                         |
 | Dates       | dayjs `^1.11`, dayjs-hijri                                                                                               |
-| Tests       | Vitest `^4` (jsdom), Testing Library, msw `^2`, fast-check `^3`                                                          |
-| Lint/format | ESLint 9 (typescript-eslint, react, react-hooks), Prettier (single quotes, 100 cols), husky + lint-staged                |
+| Tests       | Vitest `^5.1` (jsdom), Testing Library, msw `^2`, fast-check `^3`                                                        |
+| Lint/format | Oxlint, Prettier (single quotes, 100 cols), husky + lint-staged                                                          |
 
-CI (`.github/workflows/build-and-deploy.yml`) uses Node 20 and runs `npm ci` and `npm run build` only; it does **not** run lint or tests. Run them yourself.
+CI (`.github/workflows/build-and-deploy.yml`) uses Node 22 and runs lint, tests, and the production build. Vite 8 requires Node 20.19+ or 22.12+.
 
 ## Commands
 
@@ -35,7 +35,7 @@ npm ci                 # install (use ci, the lockfile is committed)
 cp .env.example .env   # then edit
 npm run dev            # Vite dev server on http://localhost:5173
 npm run build          # tsc -b && vite build
-npm run lint           # eslint src
+npm run lint           # oxlint src
 npm run test           # vitest --run (all tests, once)
 npx vitest --run src/path/to/file.test.tsx   # one file
 ```
@@ -102,7 +102,7 @@ They fail without any change. I did not investigate the cause. Also, `src/compon
 - Branch from `main`; open a PR into `main`. Never push to `main` directly.
 - Keep PRs small and focused; describe what changed, how it was tested, and anything not verified.
 - Commit messages are short and in the repo's existing style: `type(scope): summary` (e.g. `feat(admin): ...`, `fix(schedule): ...`, `docs(...)`, `test(ui): ...`).
-- Before opening: `npm run build`, `npm run lint`, and the tests for the files you touched. A husky pre-commit hook runs lint-staged (eslint --fix, prettier).
+- Before opening: `npm run build`, `npm run lint`, and the tests for the files you touched. A husky pre-commit hook runs lint-staged (oxlint --fix, prettier).
 - Never commit `.env` files or secrets (`.env*` is git-ignored except `.env.example`).
 
 ## How to review
