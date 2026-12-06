@@ -25,7 +25,7 @@ export function useQiyamConfig(): UseQiyamConfigResult {
     setLoading(true);
     setError(null);
 
-    fetchQiyamConfig()
+    fetchQiyamConfig(true)
       .then((result) => {
         if (!cancelled) {
           setConfig(result);
@@ -53,7 +53,7 @@ export function useQiyamConfig(): UseQiyamConfigResult {
     setSaveSuccess(false);
 
     try {
-      await saveQiyamConfig(startTime);
+      await saveQiyamConfig(startTime, config?.hijri_year);
       setSaving(false);
       setSaveSuccess(true);
     } catch (err) {

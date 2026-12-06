@@ -4,7 +4,8 @@ import { useSightingStatus } from '../hooks/useSightingStatus';
 import { useEidPrayers } from '../hooks/useEidPrayers';
 import { useQiyamConfig } from '../hooks/useQiyamConfig';
 import { EidPrayerModal } from '../components/EidPrayerModal';
-import { submitOverride, deleteOverride } from '../services/hijri-calendar-service';
+import { submitOverride, deleteOverride, saveEidPrayers } from '../services/hijri-calendar-service';
+import { useAdminAuth } from '../components/AdminAuthGate';
 import { calculateEidDate } from '../logic/calculate-eid-date';
 import i18n from '../i18n';
 import type { EidType, EidPrayerRecord, SubmitOverridePayload } from '../types/index';
@@ -77,6 +78,8 @@ export function computeConsequenceText(
 
 export function RamadanEidPage() {
   const { t, i18n } = useTranslation();
+  const { principal } = useAdminAuth();
+  const moonSightingReadOnly = principal.role === 'MASJID_ADMIN';
 
   // ── Hooks ──
   const {
@@ -216,7 +219,8 @@ export function RamadanEidPage() {
 
   const handleModalSubmit = useCallback(
     async (payload: SubmitOverridePayload) => {
-      await submitOverride(payload);
+      if (!payload.eidConfig) throw new Error('Eid prayer details are required.');
+      await saveEidPrayers({ ...payload.eidConfig, hijriYear: payload.hijriYear });
       refetch();
     },
     [refetch],
@@ -281,7 +285,8 @@ export function RamadanEidPage() {
               </div>
 
               {/* 3-tile selector */}
-              {!confirmationOpen && (
+              {moonSightingReadOnly && <p className="rounded-lg bg-blue-50 p-3 text-sm text-blue-800">Managed centrally by platform. Moon-sighting month lengths are read-only for masjid administrators.</p>}
+              {!moonSightingReadOnly && !confirmationOpen && (
                 <div>
                   <p className="text-xs text-gray-500 mb-2 font-medium">
                     {t('ramadan.monthLength')}
@@ -340,7 +345,7 @@ export function RamadanEidPage() {
               )}
 
               {/* ConfirmationSheet */}
-              {confirmationOpen && pendingChoice !== null && pendingChoice !== 'astronomical' && (
+              {!moonSightingReadOnly && confirmationOpen && pendingChoice !== null && pendingChoice !== 'astronomical' && (
                 <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 space-y-3">
                   <p className="text-sm text-amber-800 font-medium">
                     {computeConsequenceText(
@@ -369,7 +374,7 @@ export function RamadanEidPage() {
               )}
 
               {/* Astronomical revert confirmation */}
-              {confirmationOpen && pendingChoice === 'astronomical' && (
+              {!moonSightingReadOnly && confirmationOpen && pendingChoice === 'astronomical' && (
                 <div className="rounded-xl border border-gray-200 bg-gray-50 p-4 space-y-3">
                   <p className="text-sm text-gray-700 font-medium">{t('ramadan.resetPrompt')}</p>
                   <div className="flex gap-2">
@@ -392,7 +397,7 @@ export function RamadanEidPage() {
               )}
 
               {/* Success state */}
-              {sightingSuccess && (
+              {!moonSightingReadOnly && sightingSuccess && (
                 <div
                   className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-emerald-700 text-sm"
                   role="status"
@@ -403,7 +408,7 @@ export function RamadanEidPage() {
               )}
 
               {/* Error state */}
-              {sightingError && (
+              {!moonSightingReadOnly && sightingError && (
                 <div
                   className="bg-red-50 border border-red-200 rounded-xl p-3 text-red-700 text-sm"
                   role="alert"

@@ -15,6 +15,7 @@ import { PeriodFormModal } from './PeriodFormModal';
 interface Props {
   periods: AdhanConfigPeriod[];
   onRefresh: () => void;
+  readOnly?: boolean;
 }
 
 function periodStatus(p: AdhanConfigPeriod): 'active' | 'upcoming' | 'past' {
@@ -58,7 +59,7 @@ const STATUS_PILL: Record<ReturnType<typeof periodStatus>, string> = {
   past: 'bg-gray-100 text-gray-500 border-gray-200',
 };
 
-export function PeriodsSection({ periods, onRefresh }: Props) {
+export function PeriodsSection({ periods, onRefresh, readOnly = false }: Props) {
   const { t } = useTranslation();
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<AdhanConfigPeriod | null>(null);
@@ -99,12 +100,12 @@ export function PeriodsSection({ periods, onRefresh }: Props) {
         <h3 className="text-sm font-semibold text-gray-700 uppercase tracking-wide">
           {t('adhanPeriods.title')}
         </h3>
-        <button
+        {!readOnly && <button
           onClick={openCreate}
           className="text-sm text-blue-600 hover:text-blue-700 font-medium px-3 py-2 min-h-[44px]"
         >
           {t('adhanPeriods.add')}
-        </button>
+        </button>}
       </div>
 
       {periods.length === 0 ? (
@@ -138,7 +139,7 @@ export function PeriodsSection({ periods, onRefresh }: Props) {
                   </p>
                 </div>
 
-                <div className="flex gap-1 shrink-0">
+                {!readOnly && <div className="flex gap-1 shrink-0">
                   <button
                     onClick={() => openEdit(p)}
                     className="text-xs text-blue-600 hover:text-blue-700 px-2 py-1.5 min-h-[44px]"
@@ -154,19 +155,19 @@ export function PeriodsSection({ periods, onRefresh }: Props) {
                   >
                     {deletingId === p.id ? '…' : t('adhanPeriods.delete')}
                   </button>
-                </div>
+                </div>}
               </li>
             );
           })}
         </ul>
       )}
 
-      <PeriodFormModal
+      {!readOnly && <PeriodFormModal
         isOpen={formOpen}
         onClose={() => setFormOpen(false)}
         onSaved={onRefresh}
         existing={editing}
-      />
+      />}
     </section>
   );
 }
