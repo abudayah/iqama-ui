@@ -329,32 +329,97 @@
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
-   SHOOTING STARS — streak across the sky then stay invisible for a long pause.
-   The streak travels in ~10% of the cycle, then stays hidden for the rest —
-   giving a natural random-feeling interval between shots.
+   SHOOTING STARS — parent <g> supplies position and flight angle; inner group
+   travels purely along local +X in viewBox pixels so rotation is never clobbered.
 ───────────────────────────────────────────────────────────────────────────── */
 @keyframes shooting-star {
   0% {
     opacity: 0;
-    transform: translateX(0) translateY(0);
+    transform: translateX(0);
   }
-  2% {
+  0.8% {
     opacity: 1;
   }
-  8% {
-    opacity: 0.6;
-    transform: translateX(7%) translateY(5%);
+  4% {
+    opacity: 0.9;
+    transform: translateX(190px);
   }
-  12% {
+  6% {
     opacity: 0;
-    transform: translateX(11%) translateY(8%);
+    transform: translateX(270px);
   }
-  12.01% {
+  6.01% {
     opacity: 0;
-    transform: translateX(0) translateY(0);
+    transform: translateX(0);
   }
   100% {
     opacity: 0;
-    transform: translateX(0) translateY(0);
+    transform: translateX(0);
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   HERO AMBIENT MOTIONS — drifting clouds, subtle sun rays, festive accents
+───────────────────────────────────────────────────────────────────────────── */
+@keyframes hero-cloud-drift {
+  0% {
+    transform: translateX(-60px);
+  }
+  50% {
+    transform: translateX(60px);
+  }
+  100% {
+    transform: translateX(-60px);
+  }
+}
+
+.hero-cloud-slow {
+  animation: hero-cloud-drift 85s ease-in-out infinite;
+}
+
+.hero-cloud-mid {
+  animation: hero-cloud-drift 62s ease-in-out infinite reverse;
+}
+
+@keyframes hero-sun-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.hero-sun-rays {
+  animation: hero-sun-spin 72s linear infinite;
+}
+
+@keyframes hero-lantern-sway {
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+
+@keyframes hero-mote-float {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translateY(-10px);
+    opacity: 0.9;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-cloud-slow,
+  .hero-cloud-mid,
+  .hero-sun-rays {
+    animation: none !important;
   }
 }

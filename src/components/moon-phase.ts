@@ -1,66 +1,112 @@
 /**
  * Moon phase rendering parameters derived from a Hijri day (1–30).
  *
- * The SVG uses a mask: a white rect covers the full viewBox, and a black
- * shadow circle punches out the dark side. The moon disc is at cx=50, r=45
- * (spans x=5→95). The shadow circle has r=46.
+ * The moon SVG uses a 100×100 viewBox with a disc at (50, 50), r=45.
+ * `#moon-phase-mask` has a white rect covering the viewBox and a black
+ * spherical-terminator path (`shadowPath`) that punches out the dark side.
  *
  * shadowSide:
  *   'right' = waxing  — shadow on right, lit crescent on LEFT  (Islamic convention)
  *   'left'  = waning  — shadow on left,  lit crescent on RIGHT
- *   'none'  = full moon — no shadow circle rendered
- *
- * shadowCx geometry (shadow r=46, disc cx=50 r=45 → disc spans x=5→95):
- *
- *   Waxing (days 2–14), shadow on RIGHT:
- *     cx = 57 + 93 * t,  t = (day - 2) / 12
- *     day 2  → cx=57  → shadow 11→103, lit x=5→11   (thin crescent on left)
- *     day 7  → cx=96  → shadow 50→142, lit x=5→50   (quarter moon)
- *     day 14 → cx=150 → shadow 104→196, fully lit   (gibbous)
- *
- *   Waning (days 16–27), shadow on LEFT:
- *     cx = -50 + 93 * t,  t = (day - 16) / 11
- *     day 16 → cx=-50 → shadow -96→-4,  fully lit   (gibbous)
- *     day 22 → cx=1   → shadow -45→47,  lit x=47→95 (quarter moon)
- *     day 27 → cx=43  → shadow -3→89,   lit x=89→95 (thin crescent on right)
- *
- * opacity: fades the lit disc to near-zero at new moon (days 28–30).
- *          Day 1 shows a faint thin crescent (first sighting of the new month).
+ *   'none'  = full moon — no shadow path rendered
  */
-export function getMoonPhase(day: number): {
+
+export interface MoonPhaseParams {
   shadowSide: 'left' | 'right' | 'none';
   shadowCx: number;
   opacity: number;
-} {
-  // New moon: days 28–30 — disc nearly invisible, shadow centered (no crescent)
+  /** Fraction of the lunar disc illuminated [0, 1] */
+  illumination: number;
+  /** SVG path in 100×100 viewBox representing the shadowed hemisphere, or null at full moon */
+  shadowPath: string | null;
+}
+
+const MASK_R = 46;
+const TOP_Y = 50 - MASK_R; // 4
+const BOT_Y = 50 + MASK_R; // 96
+
+/**
+ * Builds the SVG path for the shadowed portion of the moon sphere using
+ * an orthographic projection (outer semicircular limb + elliptical terminator).
+ *
+ * @param side Which side of the disc holds the shadow ('left' or 'right')
+ * @param k cos(phaseAngle) in [-1, 1]: +1 = full shadow (new), 0 = quarter, -1 = full lit
+ */
+function buildTerminatorShadowPath(side: 'left' | 'right', k: number): string {
+  const rx = Math.abs(k) * MASK_R;
+  const outerSweep = side === 'right' ? 1 : 0;
+  const outerArc = `M 50 ${TOP_Y} A ${MASK_R} ${MASK_R} 0 0 ${outerSweep} 50 ${BOT_Y}`;
+
+  if (rx < 0.1) {
+    return `${outerArc} L 50 ${TOP_Y} Z`;
+  }
+
+  // Crescent (k >= 0): shadow bulges across the center line toward the lit side.
+  // Gibbous  (k <  0): shadow recedes back toward the shadowed limb.
+  const innerSweep = side === 'right' ? (k >= 0 ? 1 : 0) : k >= 0 ? 0 : 1;
+
+  return `${outerArc} A ${rx.toFixed(2)} ${MASK_R} 0 0 ${innerSweep} 50 ${TOP_Y} Z`;
+}
+
+export function getMoonPhase(day: number): MoonPhaseParams {
+  // New moon: days 28–30 — faint earthshine disc only
   if (day >= 28) {
-    return { shadowSide: 'right', shadowCx: 50, opacity: 0.35 };
+    return {
+      shadowSide: 'right',
+      shadowCx: 50,
+      opacity: 0.35,
+      illumination: 0,
+      shadowPath: buildTerminatorShadowPath('right', 1),
+    };
   }
 
-  // Day 1 — first crescent: thin lit sliver on the left, faint opacity
-  // Uses the same shadow position as day 2 (cx=57) so a thin crescent is visible
+  // Day 1 — first sighting crescent: delicate thin sliver on the left
   if (day <= 1) {
-    return { shadowSide: 'right', shadowCx: 55, opacity: 0.8 };
+    const theta = (24 * Math.PI) / 180;
+    const k = Math.cos(theta);
+    return {
+      shadowSide: 'right',
+      shadowCx: 55,
+      opacity: 0.9,
+      illumination: (1 - k) / 2,
+      shadowPath: buildTerminatorShadowPath('right', k),
+    };
   }
 
-  // Waxing crescent → gibbous: days 2–14
-  // Shadow on RIGHT, lit on LEFT (Islamic crescent faces right)
-  // t=0 at day 2 (thin crescent, cx=57) → t=1 at day 14 (gibbous, cx=150)
+  // Waxing crescent → gibbous: days 2–14 (shadow on RIGHT, lit on LEFT)
   if (day < 15) {
     const t = (day - 2) / 12;
-    const cx = 57 + 93 * t;
-    return { shadowSide: 'right', shadowCx: cx, opacity: 0.9 + t * 0.1 };
+    const theta = ((28 + t * 134) * Math.PI) / 180; // 28° → 162°
+    const k = Math.cos(theta);
+    return {
+      shadowSide: 'right',
+      shadowCx: 57 + 93 * t,
+      opacity: 0.92 + t * 0.08,
+      illumination: (1 - k) / 2,
+      shadowPath: buildTerminatorShadowPath('right', k),
+    };
   }
 
   // Full moon: day 15
   if (day === 15) {
-    return { shadowSide: 'none', shadowCx: 200, opacity: 1 };
+    return {
+      shadowSide: 'none',
+      shadowCx: 200,
+      opacity: 1,
+      illumination: 1,
+      shadowPath: null,
+    };
   }
 
-  // Waning gibbous → crescent: days 16–27
-  // Shadow on LEFT, lit on RIGHT
-  // t=0 at day 16 (gibbous, cx=-50) → t=1 at day 27 (thin crescent, cx=43)
+  // Waning gibbous → crescent: days 16–27 (shadow on LEFT, lit on RIGHT)
   const t = (day - 16) / 11;
-  const cx = -50 + 93 * t;
-  return { shadowSide: 'left', shadowCx: cx, opacity: 1 - t * 0.9 };
+  const theta = ((158 - t * 134) * Math.PI) / 180; // 158° → 24°
+  const k = Math.cos(theta);
+  return {
+    shadowSide: 'left',
+    shadowCx: -50 + 93 * t,
+    opacity: 1 - t * 0.22,
+    illumination: (1 - k) / 2,
+    shadowPath: buildTerminatorShadowPath('left', k),
+  };
 }
