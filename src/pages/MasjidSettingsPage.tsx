@@ -23,7 +23,7 @@ export function MasjidSettingsPage() {
     setSaving(true); setError(''); setSuccess(false);
     try {
       const updated = await saveMasjidProfile({
-        name: draft.name.trim(), address: draft.address.trim() || undefined,
+        name: draft.name.trim(), ...(draft.address.trim() ? { address: draft.address.trim() } : {}),
         latitude: Number(draft.latitude), longitude: Number(draft.longitude), timezone: draft.timezone.trim(),
       });
       setProfile(updated); setSuccess(true);

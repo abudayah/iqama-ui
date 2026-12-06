@@ -5,7 +5,7 @@ const partnerApiKey = import.meta.env['VITE_PARTNER_API_KEY'] as string | undefi
 const partnerHeaders = partnerApiKey ? { 'x-api-key': partnerApiKey } : undefined;
 
 export async function fetchHijriStatus(): Promise<HijriCalendarStatus> {
-  return apiFetch<HijriCalendarStatus>(partnerApiKey ? '/api/v1/partner/governance/hijri-calendar' : '/api/v1/hijri-calendar/status', { headers: partnerHeaders });
+  return apiFetch<HijriCalendarStatus>(partnerApiKey ? '/api/v1/partner/governance/hijri-calendar' : '/api/v1/hijri-calendar/status', partnerHeaders ? { headers: partnerHeaders } : undefined);
 }
 
 // Moon-sighting governance remains on the legacy platform-controlled route.

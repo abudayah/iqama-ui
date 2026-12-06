@@ -24,7 +24,7 @@ export function PlatformPage() {
   async function provision(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setError('');
     try {
-      const result = await provisionMasjid({ name: form.name, slug: form.slug, address: form.address || undefined, latitude: Number(form.latitude), longitude: Number(form.longitude), timezone: form.timezone, adminUsername: form.adminUsername, adminPassword: form.adminPassword, apiKeyName: form.apiKeyName });
+      const result = await provisionMasjid({ name: form.name, slug: form.slug, ...(form.address ? { address: form.address } : {}), latitude: Number(form.latitude), longitude: Number(form.longitude), timezone: form.timezone, adminUsername: form.adminUsername, adminPassword: form.adminPassword, apiKeyName: form.apiKeyName });
       setOneTimeKey(result.apiCredential?.key ?? ''); setShowProvision(false); setForm({ name: '', slug: '', address: '', latitude: '', longitude: '', timezone: 'America/Vancouver', adminUsername: '', adminPassword: '', apiKeyName: 'Public display' }); await refresh();
     } catch (e) { setError(e instanceof Error ? e.message : 'Unable to provision masjid.'); }
   }
