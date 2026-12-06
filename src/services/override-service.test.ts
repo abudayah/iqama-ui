@@ -40,7 +40,7 @@ afterEach(() => {
 describe('fetchOverrides', () => {
   it('returns an array of overrides on success', async () => {
     server.use(
-      http.get(`${BASE_URL}/api/v1/admin/overrides`, () => {
+      http.get(`${BASE_URL}/api/v1/partner/admin/overrides`, () => {
         return HttpResponse.json([fixtureOverride]);
       }),
     );
@@ -52,7 +52,7 @@ describe('fetchOverrides', () => {
 
   it('throws AuthError on 401 response', async () => {
     server.use(
-      http.get(`${BASE_URL}/api/v1/admin/overrides`, () => {
+      http.get(`${BASE_URL}/api/v1/partner/admin/overrides`, () => {
         return HttpResponse.json({ message: 'Unauthorized' }, { status: 401 });
       }),
     );
@@ -68,7 +68,7 @@ describe('createOverride', () => {
     const { id: _id, ...payload } = fixtureOverride;
 
     server.use(
-      http.post(`${BASE_URL}/api/v1/admin/overrides`, () => {
+      http.post(`${BASE_URL}/api/v1/partner/admin/overrides`, () => {
         return HttpResponse.json(fixtureOverride, { status: 201 });
       }),
     );
@@ -82,7 +82,7 @@ describe('createOverride', () => {
     const { id: _id, ...payload } = fixtureOverride;
 
     server.use(
-      http.post(`${BASE_URL}/api/v1/admin/overrides`, () => {
+      http.post(`${BASE_URL}/api/v1/partner/admin/overrides`, () => {
         return HttpResponse.json({ message: 'Unauthorized' }, { status: 401 });
       }),
     );
@@ -98,7 +98,7 @@ describe('updateOverride', () => {
     const updatedOverride: Override = { ...fixtureOverride, value: '06:00' };
 
     server.use(
-      http.patch(`${BASE_URL}/api/v1/admin/overrides/${fixtureOverride.id}`, () => {
+      http.patch(`${BASE_URL}/api/v1/partner/admin/overrides/${fixtureOverride.id}`, () => {
         return HttpResponse.json(updatedOverride);
       }),
     );
@@ -110,7 +110,7 @@ describe('updateOverride', () => {
 
   it('throws AuthError on 401 response', async () => {
     server.use(
-      http.patch(`${BASE_URL}/api/v1/admin/overrides/${fixtureOverride.id}`, () => {
+      http.patch(`${BASE_URL}/api/v1/partner/admin/overrides/${fixtureOverride.id}`, () => {
         return HttpResponse.json({ message: 'Unauthorized' }, { status: 401 });
       }),
     );
@@ -126,7 +126,7 @@ describe('updateOverride', () => {
 describe('deleteOverride', () => {
   it('resolves without error on 204 response', async () => {
     server.use(
-      http.delete(`${BASE_URL}/api/v1/admin/overrides/${fixtureOverride.id}`, () => {
+      http.post(`${BASE_URL}/api/v1/partner/admin/overrides/${fixtureOverride.id}/delete`, () => {
         return new HttpResponse(null, { status: 204 });
       }),
     );
@@ -136,7 +136,7 @@ describe('deleteOverride', () => {
 
   it('throws AuthError on 401 response', async () => {
     server.use(
-      http.delete(`${BASE_URL}/api/v1/admin/overrides/${fixtureOverride.id}`, () => {
+      http.delete(`${BASE_URL}/api/v1/partner/admin/overrides/${fixtureOverride.id}`, () => {
         return HttpResponse.json({ message: 'Unauthorized' }, { status: 401 });
       }),
     );

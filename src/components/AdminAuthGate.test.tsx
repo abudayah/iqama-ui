@@ -1,134 +1,47 @@
-/**
- * Integration test for AdminAuthGate 401/403 handling with MSW.
- * Validates: Requirements 7.3
- */
 import { describe, it, expect, beforeAll, afterEach, afterAll, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { MemoryRouter } from 'react-router-dom';
-import { AdminAuthGate, useAuthError } from './AdminAuthGate';
+import { AdminAuthGate } from './AdminAuthGate';
+import { apiFetch } from '../api/api-client';
 import { CONFIG_KEYS } from '../types/index';
+import { setSessionState } from '../store/session-store';
 
 const BASE_URL = 'https://api.example.com';
-
-// A child component that calls the admin API and triggers auth error on 401
-function AdminChild() {
-  const triggerAuthError = useAuthError();
-
-  const fetchData = async () => {
-    const res = await fetch(`${BASE_URL}/api/v1/admin/overrides`);
-    if (res.status === 401 || res.status === 403) {
-      triggerAuthError();
-    }
-  };
-
-  return (
-    <div>
-      <p>Admin content</p>
-      <button onClick={() => void fetchData()}>Fetch</button>
-    </div>
-  );
+const principal = { actorId: 1, username: 'admin', role: 'MASJID_ADMIN' as const, masjidId: 3, authType: 'session' as const, scopes: [] };
+function Child() {
+  return <div><p>Admin content</p><button onClick={() => void apiFetch('/api/v1/partner/admin/overrides').catch(() => undefined)}>Fetch</button></div>;
 }
-
 const server = setupServer();
-
 beforeAll(() => server.listen());
-afterEach(() => {
-  server.resetHandlers();
-  localStorage.clear();
-});
+afterEach(() => { server.resetHandlers(); localStorage.clear(); setSessionState(null); });
 afterAll(() => server.close());
+beforeEach(() => { localStorage.setItem(CONFIG_KEYS.BASE_URL, BASE_URL); setSessionState(null); });
+function renderGate() { return render(<MemoryRouter><AdminAuthGate><Child /></AdminAuthGate></MemoryRouter>); }
 
-function renderWithRouter(ui: React.ReactElement) {
-  return render(<MemoryRouter>{ui}</MemoryRouter>);
-}
-
-describe('AdminAuthGate — 401/403 handling', () => {
-  beforeEach(() => {
-    localStorage.setItem(CONFIG_KEYS.BASE_URL, BASE_URL);
-    localStorage.setItem(CONFIG_KEYS.API_KEY, 'valid-key');
+describe('AdminAuthGate session authentication', () => {
+  it('restores an authenticated session on mount', async () => {
+    server.use(http.get(`${BASE_URL}/api/v1/auth/me`, () => HttpResponse.json(principal)));
+    renderGate();
+    expect(await screen.findByText('Admin content')).toBeInTheDocument();
   });
-
-  it('renders children when API key is set', () => {
-    renderWithRouter(
-      <AdminAuthGate>
-        <AdminChild />
-      </AdminAuthGate>,
-    );
-
-    expect(screen.getByText('Admin content')).toBeInTheDocument();
+  it('shows the username/password login screen when no session exists', async () => {
+    server.use(http.get(`${BASE_URL}/api/v1/auth/me`, () => HttpResponse.json({ message: 'Unauthorized' }, { status: 401 })));
+    renderGate();
+    expect(await screen.findByLabelText('Username')).toBeInTheDocument();
+    expect(screen.getByLabelText('Password')).toBeInTheDocument();
   });
-
-  it('renders ApiKeyEntryScreen when API key is not set', () => {
-    localStorage.removeItem(CONFIG_KEYS.API_KEY);
-
-    renderWithRouter(
-      <AdminAuthGate>
-        <AdminChild />
-      </AdminAuthGate>,
-    );
-
-    expect(screen.queryByText('Admin content')).not.toBeInTheDocument();
-    expect(screen.getByText('Admin Login')).toBeInTheDocument();
-  });
-
-  it('clears the API key and renders ApiKeyEntryScreen when a 401 response triggers auth error', async () => {
+  it('returns to login when an authenticated API request receives 401', async () => {
     const user = userEvent.setup();
-
     server.use(
-      http.get(`${BASE_URL}/api/v1/admin/overrides`, () => {
-        return HttpResponse.json({ message: 'Unauthorized' }, { status: 401 });
-      }),
+      http.get(`${BASE_URL}/api/v1/auth/me`, () => HttpResponse.json(principal)),
+      http.get(`${BASE_URL}/api/v1/partner/admin/overrides`, () => HttpResponse.json({ message: 'Unauthorized' }, { status: 401 })),
     );
-
-    renderWithRouter(
-      <AdminAuthGate>
-        <AdminChild />
-      </AdminAuthGate>,
-    );
-
-    // Initially shows admin content
-    expect(screen.getByText('Admin content')).toBeInTheDocument();
-
-    // Trigger a fetch that returns 401
+    renderGate();
+    await screen.findByText('Admin content');
     await user.click(screen.getByRole('button', { name: 'Fetch' }));
-
-    // After 401, the gate should clear the key and show the login screen
-    await waitFor(() => {
-      expect(screen.queryByText('Admin content')).not.toBeInTheDocument();
-      expect(screen.getByText('Admin Login')).toBeInTheDocument();
-    });
-
-    // Verify the key was cleared from localStorage
-    expect(localStorage.getItem(CONFIG_KEYS.API_KEY)).toBe('');
-  });
-
-  it('clears the API key and renders ApiKeyEntryScreen when a 403 response triggers auth error', async () => {
-    const user = userEvent.setup();
-
-    server.use(
-      http.get(`${BASE_URL}/api/v1/admin/overrides`, () => {
-        return HttpResponse.json({ message: 'Forbidden' }, { status: 403 });
-      }),
-    );
-
-    renderWithRouter(
-      <AdminAuthGate>
-        <AdminChild />
-      </AdminAuthGate>,
-    );
-
-    expect(screen.getByText('Admin content')).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: 'Fetch' }));
-
-    await waitFor(() => {
-      expect(screen.queryByText('Admin content')).not.toBeInTheDocument();
-      expect(screen.getByText('Admin Login')).toBeInTheDocument();
-    });
-
-    expect(localStorage.getItem(CONFIG_KEYS.API_KEY)).toBe('');
+    await waitFor(() => expect(screen.getByLabelText('Username')).toBeInTheDocument());
   });
 });

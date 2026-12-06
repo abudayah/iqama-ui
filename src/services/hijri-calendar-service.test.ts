@@ -81,12 +81,12 @@ describe('fetchQiyamConfig', () => {
 });
 
 describe('saveQiyamConfig', () => {
-  it('calls POST /api/v1/hijri-calendar/qiyam-config with auth header and correct body', async () => {
+  it('calls PUT /api/v1/partner/admin/qiyam-config with the current session', async () => {
     let capturedRequest: Request | undefined;
     let capturedBody: unknown;
 
     server.use(
-      http.post(`${BASE_URL}/api/v1/hijri-calendar/qiyam-config`, async ({ request }) => {
+      http.put(`${BASE_URL}/api/v1/partner/admin/qiyam-config`, async ({ request }) => {
         capturedRequest = request;
         capturedBody = await request.json();
         return new HttpResponse(null, { status: 204 });
@@ -96,13 +96,13 @@ describe('saveQiyamConfig', () => {
     await saveQiyamConfig('02:30');
 
     expect(capturedRequest).toBeDefined();
-    expect(capturedRequest!.headers.get('x-api-key')).toBe(API_KEY);
+    expect(capturedRequest!.headers.get('x-api-key')).toBeNull();
     expect(capturedBody).toEqual({ start_time: '02:30' });
   });
 
   it('throws on non-2xx response', async () => {
     server.use(
-      http.post(`${BASE_URL}/api/v1/hijri-calendar/qiyam-config`, () => {
+      http.put(`${BASE_URL}/api/v1/partner/admin/qiyam-config`, () => {
         return HttpResponse.json({ message: 'Forbidden' }, { status: 403 });
       }),
     );
