@@ -32,16 +32,52 @@ function slugifyMasjidName(name: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
-function StatusBadge({ status, active }: { status?: PlatformMasjid['status']; active: boolean }) {
+function StatusBadge({
+  status,
+  active,
+  activeLabel,
+  inactiveLabel,
+}: {
+  status?: PlatformMasjid['status'];
+  active: boolean;
+  activeLabel?: string;
+  inactiveLabel?: string;
+}) {
   const { t } = useTranslation();
   const value = status ?? (active ? 'ACTIVE' : 'SUSPENDED');
-  const styles = value === 'ACTIVE' ? 'bg-emerald-50 text-emerald-700' : value === 'PENDING_APPROVAL' ? 'bg-amber-50 text-amber-800' : 'bg-rose-50 text-rose-700';
-  const label = value === 'ACTIVE' ? t('masjidStatus.active') : value === 'PENDING_APPROVAL' ? t('masjidStatus.pending') : t('masjidStatus.suspended');
-  const dot = value === 'ACTIVE' ? 'bg-emerald-500' : value === 'PENDING_APPROVAL' ? 'bg-amber-500' : 'bg-rose-500';
-  return <span className={['inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium', styles].join(' ')}>
-    <span aria-hidden="true" className={['h-1.5 w-1.5 rounded-full', dot].join(' ')} />
-    {label}
-  </span>;
+  const styles =
+    value === 'ACTIVE'
+      ? 'bg-emerald-50 text-emerald-700'
+      : value === 'PENDING_APPROVAL'
+        ? 'bg-amber-50 text-amber-800'
+        : 'bg-rose-50 text-rose-700';
+  const label =
+    status === undefined && (activeLabel || inactiveLabel)
+      ? active
+        ? (activeLabel ?? t('masjidStatus.active'))
+        : (inactiveLabel ?? t('masjidStatus.suspended'))
+      : value === 'ACTIVE'
+        ? t('masjidStatus.active')
+        : value === 'PENDING_APPROVAL'
+          ? t('masjidStatus.pending')
+          : t('masjidStatus.suspended');
+  const dot =
+    value === 'ACTIVE'
+      ? 'bg-emerald-500'
+      : value === 'PENDING_APPROVAL'
+        ? 'bg-amber-500'
+        : 'bg-rose-500';
+  return (
+    <span
+      className={[
+        'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium',
+        styles,
+      ].join(' ')}
+    >
+      <span aria-hidden="true" className={['h-1.5 w-1.5 rounded-full', dot].join(' ')} />
+      {label}
+    </span>
+  );
 }
 export function PlatformPage() {
   const navigate = useNavigate();
@@ -49,7 +85,9 @@ export function PlatformPage() {
   const { principal, setActiveMasjidId } = useAdminAuth();
   const [masjids, setMasjids] = useState<PlatformMasjid[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'ALL' | 'ACTIVE' | 'PENDING_APPROVAL' | 'SUSPENDED'>('ALL');
+  const [statusFilter, setStatusFilter] = useState<
+    'ALL' | 'ACTIVE' | 'PENDING_APPROVAL' | 'SUSPENDED'
+  >('ALL');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [statusMessage, setStatusMessage] = useState('');
@@ -237,14 +275,17 @@ export function PlatformPage() {
     );
   }
 
-  const activeMasjidCount = masjids.filter((m) => (m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE').length;
+  const activeMasjidCount = masjids.filter(
+    (m) => (m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE',
+  ).length;
   const totalAdmins = masjids.reduce((sum, m) => sum + (m._count?.admins ?? 0), 0);
   const totalApiKeys = masjids.reduce((sum, m) => sum + (m._count?.apiCredentials ?? 0), 0);
   const selectedMasjid = masjids.find((m) => m.id === selected) ?? null;
 
   const trimmedSearch = searchQuery.trim().toLowerCase();
   const filteredMasjids = masjids.filter((m) => {
-    const matchesSearch = !trimmedSearch ||
+    const matchesSearch =
+      !trimmedSearch ||
       m.name.toLowerCase().includes(trimmedSearch) ||
       m.slug.toLowerCase().includes(trimmedSearch) ||
       m.timezone.toLowerCase().includes(trimmedSearch);
@@ -485,7 +526,14 @@ export function PlatformPage() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => void handleSetMasjidStatus(m, (m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE')}
+                      onClick={() =>
+                        void handleSetMasjidStatus(
+                          m,
+                          (m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE'
+                            ? 'SUSPENDED'
+                            : 'ACTIVE',
+                        )
+                      }
                       className={[
                         'inline-flex min-h-[44px] items-center justify-center rounded-lg border px-2.5 text-xs font-medium transition',
                         (m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE'
@@ -493,7 +541,11 @@ export function PlatformPage() {
                           : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100',
                       ].join(' ')}
                     >
-                      {(m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE' ? t('masjidStatus.suspend') : m.status === 'PENDING_APPROVAL' ? t('masjidStatus.approve') : t('masjidStatus.activate')}
+                      {(m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE'
+                        ? t('masjidStatus.suspend')
+                        : m.status === 'PENDING_APPROVAL'
+                          ? t('masjidStatus.approve')
+                          : t('masjidStatus.activate')}
                     </button>
                   </div>
                 </div>
@@ -575,7 +627,14 @@ export function PlatformPage() {
                           </button>
                           <button
                             type="button"
-                            onClick={() => void handleSetMasjidStatus(m, (m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE')}
+                            onClick={() =>
+                              void handleSetMasjidStatus(
+                                m,
+                                (m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE'
+                                  ? 'SUSPENDED'
+                                  : 'ACTIVE',
+                              )
+                            }
                             className={[
                               'inline-flex min-h-[36px] items-center rounded-lg border px-3 text-xs font-medium transition',
                               (m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE'
@@ -583,7 +642,11 @@ export function PlatformPage() {
                                 : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100',
                             ].join(' ')}
                           >
-                            {(m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE' ? t('masjidStatus.suspend') : m.status === 'PENDING_APPROVAL' ? t('masjidStatus.approve') : t('masjidStatus.activate')}
+                            {(m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE'
+                              ? t('masjidStatus.suspend')
+                              : m.status === 'PENDING_APPROVAL'
+                                ? t('masjidStatus.approve')
+                                : t('masjidStatus.activate')}
                           </button>
                         </div>
                       </td>

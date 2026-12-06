@@ -9,13 +9,18 @@ const MAX_BYTES = 2 * 1024 * 1024;
 const ACCEPTED_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
 
 interface MasjidLogoUploaderProps {
-  logoUrl?: string | null;
+  logoUrl?: string | null | undefined;
   masjidName: string;
-  status?: MasjidStatus;
+  status?: MasjidStatus | undefined;
   onChange: (logoUrl: string | null, logoUpdatedAt?: string | null) => void;
 }
 
-export function MasjidLogoUploader({ logoUrl, masjidName, status, onChange }: MasjidLogoUploaderProps) {
+export function MasjidLogoUploader({
+  logoUrl,
+  masjidName,
+  status,
+  onChange,
+}: MasjidLogoUploaderProps) {
   const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
@@ -35,7 +40,12 @@ export function MasjidLogoUploader({ logoUrl, masjidName, status, onChange }: Ma
   }, [file]);
 
   const baseUrl = getConfig().baseUrl;
-  const resolvedLogoUrl = logoUrl && status !== 'PENDING_APPROVAL' && status !== 'SUSPENDED' ? (logoUrl.startsWith('http') ? logoUrl : new URL(logoUrl, baseUrl).toString()) : null;
+  const resolvedLogoUrl =
+    logoUrl && status !== 'PENDING_APPROVAL' && status !== 'SUSPENDED'
+      ? logoUrl.startsWith('http')
+        ? logoUrl
+        : new URL(logoUrl, baseUrl).toString()
+      : null;
 
   function choose(next: File | undefined) {
     setError('');
@@ -95,21 +105,70 @@ export function MasjidLogoUploader({ logoUrl, masjidName, status, onChange }: Ma
     <section className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
         <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-gray-200 bg-gray-50 text-2xl font-semibold text-gray-500">
-          {image ? <img src={image} alt={masjidName + ' logo'} className="h-full w-full object-contain" /> : (masjidName.trim().slice(0, 1) || 'M').toUpperCase()}
+          {image ? (
+            <img src={image} alt={masjidName + ' logo'} className="h-full w-full object-contain" />
+          ) : (
+            (masjidName.trim().slice(0, 1) || 'M').toUpperCase()
+          )}
         </div>
         <div className="min-w-0 flex-1">
           <h2 className="text-base font-semibold text-gray-900">{t('logo.title')}</h2>
           <p className="mt-1 text-sm text-gray-500">{t('logo.description')}</p>
           <div className="mt-3 flex flex-wrap gap-2">
-            <input ref={inputRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => choose(e.target.files?.[0])} aria-label={t('logo.choose')} className="block min-h-[44px] max-w-full text-sm text-gray-600 file:mr-3 file:min-h-[40px] file:rounded-lg file:border-0 file:bg-gray-100 file:px-3 file:text-sm file:font-medium file:text-gray-700 hover:file:bg-gray-200" />
-            {file && <button type="button" onClick={() => void upload()} disabled={busy} className="min-h-[44px] rounded-lg bg-brand-500 px-4 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-50">{busy ? t('logo.uploading') : t('logo.upload')}</button>}
-            {file && <button type="button" onClick={() => { setFile(null); if (inputRef.current) inputRef.current.value = ''; }} disabled={busy} className="min-h-[44px] rounded-lg border border-gray-200 px-4 text-sm font-medium text-gray-700 hover:bg-gray-50">{t('logo.cancel')}</button>}
-            {logoUrl && !file && <button type="button" onClick={() => void remove()} disabled={busy} className="min-h-[44px] rounded-lg border border-rose-200 px-4 text-sm font-medium text-rose-700 hover:bg-rose-50 disabled:opacity-50">{busy ? t('logo.removing') : t('logo.remove')}</button>}
+            <input
+              ref={inputRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              onChange={(e) => choose(e.target.files?.[0])}
+              aria-label={t('logo.choose')}
+              className="block min-h-[44px] max-w-full text-sm text-gray-600 file:mr-3 file:min-h-[40px] file:rounded-lg file:border-0 file:bg-gray-100 file:px-3 file:text-sm file:font-medium file:text-gray-700 hover:file:bg-gray-200"
+            />
+            {file && (
+              <button
+                type="button"
+                onClick={() => void upload()}
+                disabled={busy}
+                className="min-h-[44px] rounded-lg bg-brand-500 px-4 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-50"
+              >
+                {busy ? t('logo.uploading') : t('logo.upload')}
+              </button>
+            )}
+            {file && (
+              <button
+                type="button"
+                onClick={() => {
+                  setFile(null);
+                  if (inputRef.current) inputRef.current.value = '';
+                }}
+                disabled={busy}
+                className="min-h-[44px] rounded-lg border border-gray-200 px-4 text-sm font-medium text-gray-700 hover:bg-gray-50"
+              >
+                {t('logo.cancel')}
+              </button>
+            )}
+            {logoUrl && !file && (
+              <button
+                type="button"
+                onClick={() => void remove()}
+                disabled={busy}
+                className="min-h-[44px] rounded-lg border border-rose-200 px-4 text-sm font-medium text-rose-700 hover:bg-rose-50 disabled:opacity-50"
+              >
+                {busy ? t('logo.removing') : t('logo.remove')}
+              </button>
+            )}
           </div>
         </div>
       </div>
-      {error && <p role="alert" className="mt-3 text-sm text-rose-700">{error}</p>}
-      {notice && <p role="status" className="mt-3 text-sm text-emerald-700">{notice}</p>}
+      {error && (
+        <p role="alert" className="mt-3 text-sm text-rose-700">
+          {error}
+        </p>
+      )}
+      {notice && (
+        <p role="status" className="mt-3 text-sm text-emerald-700">
+          {notice}
+        </p>
+      )}
     </section>
   );
 }
