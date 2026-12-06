@@ -256,3 +256,48 @@ export const rejectAccessRequest = (id: number, body: { reviewNote?: string } = 
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   });
+
+export interface MasjidOnboardingRequestPayload {
+  masjidName: string;
+  address: string;
+  adminEmail: string;
+}
+export interface MasjidOnboardingRequest {
+  id: number;
+  masjidName: string;
+  address: string;
+  adminEmail: string;
+  status: 'PENDING' | 'REVIEWED';
+  reviewNote: string | null;
+  createdAt: string;
+}
+export interface UserNotification {
+  id: number;
+  type: string;
+  title: string;
+  message: string;
+  href: string | null;
+  readAt: string | null;
+  createdAt: string;
+}
+export const submitMasjidOnboardingRequest = (payload: MasjidOnboardingRequestPayload) =>
+  apiFetch<MasjidOnboardingRequest>('/api/v1/masjid-onboarding-requests', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+export const listMasjidOnboardingRequests = () =>
+  apiFetch<MasjidOnboardingRequest[]>('/api/v1/platform/masjid-onboarding-requests');
+export const reviewMasjidOnboardingRequest = (id: number, reviewNote: string) =>
+  apiFetch<MasjidOnboardingRequest>(`/api/v1/platform/masjid-onboarding-requests/${id}/review`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ reviewNote }),
+  });
+export const listNotifications = () => apiFetch<UserNotification[]>('/api/v1/notifications');
+export const getUnreadNotificationCount = () =>
+  apiFetch<{ count: number }>('/api/v1/notifications/unread-count');
+export const markNotificationRead = (id: number) =>
+  apiFetch<UserNotification>(`/api/v1/notifications/${id}/read`, { method: 'PATCH' });
+export const markAllNotificationsRead = () =>
+  apiFetch<{ updated: number }>('/api/v1/notifications/read-all', { method: 'POST' });
