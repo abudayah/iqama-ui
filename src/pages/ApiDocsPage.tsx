@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import type { ReactNode } from 'react';
 
 const API_BASE = 'https://your-engine.example.com';
 
@@ -19,7 +20,7 @@ function DocSection({
   id: string;
   title: string;
   description?: string;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   return (
     <section id={id} className="scroll-mt-6 rounded-2xl border border-gray-200 bg-white p-5 shadow-theme-xs sm:p-6">
@@ -167,7 +168,7 @@ export function ApiDocsPage() {
         note: 'This guide documents the current multi-masjid contract described by the engine and UI. Legacy public display endpoints remain bound to the initial tenant for backward compatibility. Do not treat legacy /api/v1/admin routes as a replacement for partner routes or session-based administration.',
       };
 
-  const L = ({ children }: { children: React.ReactNode }) => (
+  const L = ({ children }: { children: ReactNode }) => (
     <p className="text-sm leading-6 text-gray-600">{children}</p>
   );
 
