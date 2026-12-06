@@ -176,7 +176,11 @@ export function MasjidSettingsPage() {
           logoUrl={profile.logoUrl}
           masjidName={profile.name}
           onChange={(logoUrl, logoUpdatedAt) => {
-            const updated = { ...profile, logoUrl, logoUpdatedAt };
+            const updated: MasjidProfile = {
+              ...profile,
+              logoUrl,
+              ...(logoUpdatedAt !== undefined ? { logoUpdatedAt } : {}),
+            };
             setProfile(updated);
             window.dispatchEvent(new CustomEvent<MasjidProfile>('masjid-profile-updated', { detail: updated }));
           }}
