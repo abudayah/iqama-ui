@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { buildAgentApiDoc, type AgentDocFormat } from '../logic/api-skill-doc';
 import { getConfig } from '../store/config-store';
 
 const FALLBACK_API_BASE = 'https://your-engine.example.com';
@@ -103,11 +104,30 @@ function Endpoint({
 
 export function ApiDocsPage() {
   const { t } = useTranslation();
+  const [agentDocFormat, setAgentDocFormat] = useState<AgentDocFormat>('skill');
+  const [previewOpen, setPreviewOpen] = useState(false);
 
   const apiBase = useMemo(() => {
     const raw = getConfig().baseUrl.trim();
     return (raw || FALLBACK_API_BASE).replace(/\/+$/, '');
   }, []);
+
+  const agentDoc = useMemo(
+    () => buildAgentApiDoc(agentDocFormat, apiBase),
+    [agentDocFormat, apiBase],
+  );
+
+  function handleDownloadAgentDoc() {
+    const blob = new Blob([agentDoc.content], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = agentDoc.filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
 
   const curlExample = `curl --request GET --url "${apiBase}/api/v1/schedule/partner" --header "x-api-key: $IQAMA_PARTNER_API_KEY" --header "Accept: application/json"`;
 
@@ -132,6 +152,86 @@ export function ApiDocsPage() {
           <p className="mt-1 text-xs text-gray-500">{t('apiDocs.baseHint')}</p>
         </div>
       </header>
+
+      <DocSection
+        id="agent-skill"
+        title={t('apiDocs.agentDocTitle')}
+        description={t('apiDocs.agentDocDesc')}
+      >
+        <div className="space-y-4">
+          <div
+            role="tablist"
+            aria-label={t('apiDocs.agentDocTablistAria')}
+            className="inline-flex flex-wrap gap-1 rounded-xl border border-gray-200 bg-gray-50 p-1"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={agentDocFormat === 'skill'}
+              onClick={() => setAgentDocFormat('skill')}
+              className={[
+                'min-h-[44px] rounded-lg px-3.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500',
+                agentDocFormat === 'skill'
+                  ? 'bg-white text-brand-500 shadow-theme-xs'
+                  : 'text-gray-600 hover:text-gray-900',
+              ].join(' ')}
+            >
+              {t('apiDocs.agentDocSkillTab')}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={agentDocFormat === 'steering'}
+              onClick={() => setAgentDocFormat('steering')}
+              className={[
+                'min-h-[44px] rounded-lg px-3.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500',
+                agentDocFormat === 'steering'
+                  ? 'bg-white text-brand-500 shadow-theme-xs'
+                  : 'text-gray-600 hover:text-gray-900',
+              ].join(' ')}
+            >
+              {t('apiDocs.agentDocSteeringTab')}
+            </button>
+          </div>
+
+          <p className="text-xs leading-5 text-gray-600">
+            {agentDocFormat === 'skill'
+              ? t('apiDocs.agentDocSkillHint')
+              : t('apiDocs.agentDocSteeringHint')}
+          </p>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={handleDownloadAgentDoc}
+              className="inline-flex min-h-[44px] items-center rounded-lg bg-brand-500 px-4 text-sm font-medium text-white shadow-theme-xs transition hover:bg-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-1"
+            >
+              {t('apiDocs.agentDocDownload', { filename: agentDoc.filename })}
+            </button>
+            <CopyButton
+              value={agentDoc.content}
+              ariaLabel={t('apiDocs.agentDocCopyAria', { filename: agentDoc.filename })}
+            />
+            <button
+              type="button"
+              onClick={() => setPreviewOpen((prev) => !prev)}
+              aria-expanded={previewOpen}
+              className="inline-flex min-h-[44px] items-center rounded-lg border border-gray-200 bg-white px-3.5 text-xs font-medium text-gray-700 shadow-theme-xs transition hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+            >
+              {previewOpen ? t('apiDocs.agentDocHidePreview') : t('apiDocs.agentDocShowPreview')}
+            </button>
+          </div>
+
+          {previewOpen && (
+            <pre
+              dir="ltr"
+              className="max-h-96 overflow-auto rounded-xl bg-gray-950 p-4 text-left text-xs leading-6 text-gray-100"
+            >
+              <code>{agentDoc.content}</code>
+            </pre>
+          )}
+        </div>
+      </DocSection>
 
       <DocSection
         id="partner"
