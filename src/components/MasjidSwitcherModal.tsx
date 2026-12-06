@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import type { FormEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import type { PublicMasjid } from '../types/index';
@@ -166,7 +167,7 @@ function DialogBody({
 
   const normalizedActiveSlug = activeMasjidSlug?.trim().toLowerCase();
 
-  async function handleOnboardingSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleOnboardingSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setRequestState('submitting');
     try {
