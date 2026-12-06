@@ -18,7 +18,7 @@ export function AdminNav({ variant = 'mobile' }: AdminNavProps) {
     { to: '/admin/schedule', label: t('nav.weeklyView'), active: pathname.startsWith('/admin/schedule') },
     { to: '/admin/eid', label: t('nav.ramadanEid'), active: pathname.startsWith('/admin/eid') },
     { to: '/admin/adhan', label: t('nav.adhan'), active: pathname.startsWith('/admin/adhan') },
-    { to: '/admin/masjid', label: 'Masjid settings', active: pathname.startsWith('/admin/masjid') },
+    { to: '/admin/masjid', label: 'Masjid', active: pathname.startsWith('/admin/masjid') },
     ...(principal.role === 'PLATFORM_ADMIN'
       ? [{ to: '/admin/platform', label: 'Platform', active: pathname.startsWith('/admin/platform') }]
       : []),
@@ -44,7 +44,7 @@ export function AdminNav({ variant = 'mobile' }: AdminNavProps) {
             item.active
               ? isSidebar
                 ? 'border-s-blue-600 bg-blue-50 text-blue-700'
-                : 'border-blue-600 text-blue-700'
+                : 'border-blue-600 text-blue-600'
               : isSidebar
                 ? 'border-s-transparent text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                 : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-900',
