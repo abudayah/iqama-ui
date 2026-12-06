@@ -1,0 +1,1 @@
+var e=`/assets/claude-mcp-icon-6EJRGkXw.webp`;export{e as t};

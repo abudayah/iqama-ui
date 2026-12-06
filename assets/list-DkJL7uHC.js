@@ -1,1 +1,0 @@
-import{k as e}from"./index-BcIMsx2i.js";function t(t){return t.join(e.language===`ar`?`، `:`, `)}export{t};
