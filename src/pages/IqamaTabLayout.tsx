@@ -43,7 +43,7 @@ export function IqamaTabLayout() {
         <div
           role="tablist"
           aria-label={t('admin.iqamaTabs')}
-          className="inline-flex w-full max-w-md rounded-xl border border-slate-200 bg-white p-1 shadow-sm"
+          className="inline-flex w-full max-w-md rounded-xl border border-gray-200 bg-gray-100 p-1"
           onKeyDown={onKeyDown}
         >
           {TABS.map((tItem, i) => (
@@ -58,10 +58,10 @@ export function IqamaTabLayout() {
               aria-controls="iqama-tabpanel"
               tabIndex={active === i ? 0 : -1}
               onClick={() => go(i)}
-              className={`flex-1 min-h-[44px] rounded-lg text-sm font-medium flex items-center justify-center gap-2 ${
+              className={`flex-1 min-h-[44px] rounded-lg text-sm font-medium flex items-center justify-center gap-2 transition ${
                 active === i
-                  ? 'bg-blue-50 text-blue-700 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white text-gray-900 shadow-theme-xs'
+                  : 'text-gray-600 hover:text-gray-900'
               }`}
             >
               {t(tItem.labelKey)}
@@ -70,7 +70,7 @@ export function IqamaTabLayout() {
                   data-testid="rules-unsaved-dot"
                   role="img"
                   aria-label={t('admin.unsavedDot')}
-                  className="inline-block h-2 w-2 rounded-full bg-blue-600"
+                  className="inline-block h-2 w-2 rounded-full bg-brand-500"
                 />
               )}
             </button>

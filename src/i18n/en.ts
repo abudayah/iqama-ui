@@ -10,6 +10,8 @@ export interface I18nKeys {
     weeklyView: string;
     ramadanEid: string;
     adhan: string;
+    masjid: string;
+    platform: string;
   };
   common: {
     retry: string;
@@ -86,6 +88,11 @@ export interface I18nKeys {
     overrides: string;
     rules: string;
     unsavedDot: string;
+    menuSection: string;
+    settingsSection: string;
+    openMenu: string;
+    closeMenu: string;
+    toggleSidebar: string;
   };
   footer: {
     aria: string;
@@ -591,6 +598,8 @@ const en: I18nKeys = {
     weeklyView: 'Weekly View',
     ramadanEid: 'Ramadan & Eid',
     adhan: 'Adhan',
+    masjid: 'Masjid',
+    platform: 'Platform',
   },
   common: {
     retry: 'Retry',
@@ -667,6 +676,11 @@ const en: I18nKeys = {
     overrides: 'Overrides',
     rules: 'Rules',
     unsavedDot: 'unsaved changes',
+    menuSection: 'Menu',
+    settingsSection: 'Administration',
+    openMenu: 'Open navigation menu',
+    closeMenu: 'Close navigation menu',
+    toggleSidebar: 'Toggle sidebar',
   },
   footer: {
     aria: 'Site footer',

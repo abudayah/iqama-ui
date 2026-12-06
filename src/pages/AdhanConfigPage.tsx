@@ -260,7 +260,7 @@ export function AdhanConfigPage() {
         </div>
       )}
 
-      <div className="p-4 space-y-6">
+      <div className="space-y-6">
         {readOnly && (
           <div
             role="note"
@@ -323,7 +323,7 @@ export function AdhanConfigPage() {
                 <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
                   {t('adhanConfig.prayerOffsets')}
                 </h3>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                   {ALL_PRAYERS.map((prayer) => (
                     <PrayerCard
                       key={prayer}
@@ -349,7 +349,7 @@ export function AdhanConfigPage() {
             )}
 
             {/* General settings */}
-            <div className="bg-white rounded-xl border border-gray-200 px-4 py-3">
+            <div className="rounded-2xl border border-gray-200 bg-white p-5">
               <div className="flex items-center justify-between mb-2">
                 <h3 className="text-sm font-medium text-gray-800">
                   {t('adhanConfig.generalSettings')}

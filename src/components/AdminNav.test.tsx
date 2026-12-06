@@ -2,8 +2,9 @@
  * Unit tests for AdminNav component.
  * Validates: Requirements 10.1, 10.2
  */
-import { afterEach, beforeEach, describe, it, expect } from 'vitest';
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { AdminAuthGate } from './AdminAuthGate';
 import { AdminNav } from './AdminNav';
@@ -46,9 +47,25 @@ describe('AdminNav', () => {
       </MemoryRouter>,
     );
 
-    const link = screen.getByText('Ramadan & Eid');
-    expect(link).toHaveClass('border-b-2');
-    expect(link).toHaveClass('border-blue-600');
-    expect(link).toHaveClass('text-blue-600');
+    const link = screen.getByRole('link', { name: 'Ramadan & Eid' });
+    expect(link).toHaveAttribute('aria-current', 'page');
+    expect(link).toHaveClass('bg-brand-50');
+    expect(link).toHaveClass('text-brand-500');
+  });
+
+  it('invokes onNavigate when a navigation item is clicked', async () => {
+    const user = userEvent.setup();
+    const onNavigate = vi.fn();
+
+    render(
+      <MemoryRouter initialEntries={['/admin']}>
+        <AdminAuthGate>
+          <AdminNav onNavigate={onNavigate} />
+        </AdminAuthGate>
+      </MemoryRouter>,
+    );
+
+    await user.click(screen.getByRole('link', { name: 'Ramadan & Eid' }));
+    expect(onNavigate).toHaveBeenCalledTimes(1);
   });
 });

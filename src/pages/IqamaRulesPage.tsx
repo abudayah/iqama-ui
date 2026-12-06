@@ -263,7 +263,7 @@ export function IqamaRulesPage() {
         </div>
       )}
 
-      <div className="p-4 space-y-4">
+      <div className="space-y-4">
         <p className="text-sm text-gray-600" data-testid="public-schedule-note">
           {t('rules.publicScheduleNote')}
         </p>

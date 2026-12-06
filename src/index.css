@@ -1,6 +1,192 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-brand-25: #f2f7ff;
+  --color-brand-50: #ecf3ff;
+  --color-brand-100: #dde9ff;
+  --color-brand-200: #c2d6ff;
+  --color-brand-300: #9cb9ff;
+  --color-brand-400: #7592ff;
+  --color-brand-500: #465fff;
+  --color-brand-600: #3641f5;
+  --color-brand-700: #2a31d8;
+  --color-brand-800: #252dae;
+  --color-brand-900: #262e89;
+  --color-brand-950: #161950;
+
+  --shadow-theme-xs: 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
+  --shadow-theme-sm: 0px 1px 3px 0px rgba(16, 24, 40, 0.1), 0px 1px 2px 0px rgba(16, 24, 40, 0.06);
+  --shadow-theme-md:
+    0px 4px 8px -2px rgba(16, 24, 40, 0.1), 0px 2px 4px -2px rgba(16, 24, 40, 0.06);
+  --shadow-theme-lg:
+    0px 12px 16px -4px rgba(16, 24, 40, 0.08), 0px 4px 6px -2px rgba(16, 24, 40, 0.03);
+}
+
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentColor);
+  }
+
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* TailAdmin dark mode surface defaults for admin shell & child components */
+#admin-page.dark {
+  color-scheme: dark;
+  background-color: #101828;
+  color: #f2f4f7;
+}
+
+#admin-page.dark .bg-white {
+  background-color: #171f2f;
+}
+
+#admin-page.dark .bg-gray-50,
+#admin-page.dark .bg-gray-50\/80,
+#admin-page.dark .bg-gray-50\/60,
+#admin-page.dark .bg-slate-50 {
+  background-color: #101828;
+}
+
+#admin-page.dark .bg-gray-100,
+#admin-page.dark .bg-slate-100 {
+  background-color: #1d2939;
+}
+
+#admin-page.dark .border-gray-200,
+#admin-page.dark .border-gray-100,
+#admin-page.dark .border-slate-200,
+#admin-page.dark .border-slate-100,
+#admin-page.dark .divide-gray-100 > :not(:last-child) {
+  border-color: #243044;
+}
+
+#admin-page.dark .border-gray-300,
+#admin-page.dark .border-slate-300 {
+  border-color: #344054;
+}
+
+#admin-page.dark .text-gray-900,
+#admin-page.dark .text-gray-800,
+#admin-page.dark .text-slate-900,
+#admin-page.dark .text-slate-800 {
+  color: #f2f4f7;
+}
+
+#admin-page.dark .text-gray-700,
+#admin-page.dark .text-slate-700 {
+  color: #d0d5dd;
+}
+
+#admin-page.dark .text-gray-600,
+#admin-page.dark .text-gray-500,
+#admin-page.dark .text-slate-600,
+#admin-page.dark .text-slate-500 {
+  color: #98a2b3;
+}
+
+#admin-page.dark .text-gray-400 {
+  color: #667085;
+}
+
+#admin-page.dark .hover\:bg-gray-100:hover,
+#admin-page.dark .hover\:bg-gray-50:hover,
+#admin-page.dark .hover\:bg-gray-50\/70:hover {
+  background-color: #1d2939;
+}
+
+#admin-page.dark .hover\:text-gray-900:hover,
+#admin-page.dark .hover\:text-gray-700:hover {
+  color: #ffffff;
+}
+
+#admin-page.dark .bg-brand-50 {
+  background-color: color-mix(in srgb, var(--color-brand-500) 20%, #171f2f);
+}
+
+#admin-page.dark .bg-brand-100 {
+  background-color: color-mix(in srgb, var(--color-brand-500) 28%, #171f2f);
+}
+
+#admin-page.dark .bg-brand-25\/60 {
+  background-color: color-mix(in srgb, var(--color-brand-500) 12%, #171f2f);
+}
+
+#admin-page.dark .text-brand-500,
+#admin-page.dark .text-brand-600,
+#admin-page.dark .text-brand-700 {
+  color: var(--color-brand-300);
+}
+
+#admin-page.dark .bg-emerald-50 {
+  background-color: rgba(16, 185, 129, 0.14);
+}
+#admin-page.dark .border-emerald-200 {
+  border-color: rgba(16, 185, 129, 0.3);
+}
+#admin-page.dark .text-emerald-700,
+#admin-page.dark .text-emerald-800 {
+  color: #6ee7b7;
+}
+
+#admin-page.dark .bg-amber-50 {
+  background-color: rgba(245, 158, 11, 0.14);
+}
+#admin-page.dark .border-amber-200 {
+  border-color: rgba(245, 158, 11, 0.3);
+}
+#admin-page.dark .text-amber-700,
+#admin-page.dark .text-amber-800 {
+  color: #fcd34d;
+}
+
+#admin-page.dark .bg-rose-50,
+#admin-page.dark .bg-red-50 {
+  background-color: rgba(244, 63, 94, 0.14);
+}
+#admin-page.dark .border-rose-200,
+#admin-page.dark .border-red-200 {
+  border-color: rgba(244, 63, 94, 0.3);
+}
+#admin-page.dark .text-rose-700,
+#admin-page.dark .text-red-700 {
+  color: #fda4af;
+}
+
+#admin-page.dark .bg-blue-50 {
+  background-color: rgba(59, 130, 246, 0.14);
+}
+#admin-page.dark .border-blue-200 {
+  border-color: rgba(59, 130, 246, 0.3);
+}
+#admin-page.dark .text-blue-800,
+#admin-page.dark .text-blue-700,
+#admin-page.dark .text-blue-600 {
+  color: #93c5fd;
+}
+
+#admin-page.dark input,
+#admin-page.dark select,
+#admin-page.dark textarea {
+  background-color: #101828;
+  color: #f2f4f7;
+  border-color: #344054;
+}
+
+#admin-page.dark input[readonly] {
+  background-color: #1d2939;
+  color: #98a2b3;
+  border-color: #243044;
+}
 
 /* ─────────────────────────────────────────────────────────────────────────────
    SKY THEME — CSS custom properties per time-of-day phase.

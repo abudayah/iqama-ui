@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import type { Plugin } from 'vite';
 
@@ -20,7 +21,7 @@ function buildCsp(apiBaseUrl: string): string {
 
   return [
     "default-src 'self'",
-    `connect-src 'self' ${apiOrigin}`,
+    `connect-src 'self' ${apiOrigin} https://photon.komoot.io https://nominatim.openstreetmap.org`,
     "script-src 'self' 'unsafe-inline'",   // unsafe-inline needed for Vite HMR in dev
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
@@ -61,6 +62,7 @@ export default defineConfig(({ mode }) => {
   return {
     base: basePath,
     plugins: [
+      tailwindcss(),
       react(),
       cspPlugin(apiBaseUrl),
       VitePWA({

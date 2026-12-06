@@ -59,7 +59,9 @@ describe('Nav', () => {
 
   it.each(['/admin', '/admin/iqama'])('highlights "Iqama" on %s', (path) => {
     renderAt(path);
-    expect(screen.getByText('Iqama', { selector: 'a' })).toHaveClass('border-blue-600');
+    const link = screen.getByText('Iqama', { selector: 'a' });
+    expect(link).toHaveAttribute('aria-current', 'page');
+    expect(link).toHaveClass('bg-brand-50', 'text-brand-500');
   });
 
   it('marks only Weekly View as the current page on /admin/schedule', () => {

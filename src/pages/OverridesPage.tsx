@@ -19,20 +19,23 @@ export function OverridesPage() {
   const today = getTodayDate();
 
   return (
-    <div id="overrides-page" className="p-4">
-      <div id="overrides-page-header" className="flex items-center justify-between mb-4">
-        <h1 className="text-lg font-bold text-gray-800">{t('overrides.title')}</h1>
-        <div className="flex gap-2">
+    <div id="overrides-page" className="space-y-5">
+      <div
+        id="overrides-page-header"
+        className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+      >
+        <h1 className="text-xl font-semibold text-gray-900">{t('overrides.title')}</h1>
+        <div className="flex flex-wrap gap-2">
           <button
             onClick={() => void refetch()}
-            className="text-gray-600 text-sm px-3 py-2 border border-gray-300 rounded min-h-[44px]"
+            className="min-h-[44px] rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm font-medium text-gray-700 shadow-theme-xs transition hover:bg-gray-50"
             aria-label={t('overrides.refreshAria')}
           >
             {t('overrides.refresh')}
           </button>
           <button
             onClick={() => setShowCreateModal(true)}
-            className="bg-blue-600 text-white text-sm px-4 py-2 rounded min-h-[44px]"
+            className="min-h-[44px] rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white shadow-theme-xs transition hover:bg-brand-600"
           >
             {t('overrides.newOverride')}
           </button>
@@ -42,17 +45,17 @@ export function OverridesPage() {
       {loading && (
         <div className="animate-pulse space-y-3">
           {[...Array(3)].map((_, i) => (
-            <div key={i} className="h-16 bg-gray-200 rounded" />
+            <div key={i} className="h-16 rounded-2xl border border-gray-200 bg-white" />
           ))}
         </div>
       )}
 
       {error && !loading && (
-        <div className="bg-red-50 border border-red-200 rounded p-4 text-center" role="alert">
-          <p className="text-red-700 text-sm mb-3">{error.message}</p>
+        <div className="rounded-2xl border border-rose-200 bg-rose-50 p-5 text-center" role="alert">
+          <p className="mb-3 text-sm text-rose-700">{error.message}</p>
           <button
             onClick={() => void refetch()}
-            className="bg-red-600 text-white px-4 py-2 rounded text-sm min-h-[44px]"
+            className="min-h-[44px] rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700"
           >
             {t('common.retry')}
           </button>

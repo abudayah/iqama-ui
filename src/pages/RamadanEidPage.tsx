@@ -240,18 +240,18 @@ export function RamadanEidPage() {
   // ── Render ──
 
   return (
-    <div id="ramadan-eid-page" className="p-4 space-y-8">
+    <div id="ramadan-eid-page" className="max-w-4xl space-y-6">
       {/* ══════════════════════════════════════════════════════════════════
           Section 1: Moon Sighting — SightingCard (always visible)
       ══════════════════════════════════════════════════════════════════ */}
       <section aria-labelledby="moon-sighting-heading">
-        <h2 id="moon-sighting-heading" className="text-base font-semibold text-gray-800 mb-3">
+        <h2 id="moon-sighting-heading" className="mb-3 text-base font-semibold text-gray-900">
           {t('ramadan.moonSighting')}
         </h2>
 
         {/* SightingCard is always rendered regardless of loading/error state */}
         <div
-          className="bg-white border border-gray-200 rounded-xl p-4 space-y-4"
+          className="space-y-4 rounded-2xl border border-gray-200 bg-white p-5"
           data-testid="sighting-card"
         >
           {/* Loading skeleton */}

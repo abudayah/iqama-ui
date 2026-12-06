@@ -46,18 +46,32 @@ export function ApiKeyEntryScreen({ onAuthenticated }: ApiKeyEntryScreenProps) {
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center p-4 bg-gray-50">
-      <form onSubmit={handleSubmit} className="w-full max-w-sm bg-white rounded-lg shadow p-6">
-        <h1 className="text-xl font-bold mb-2">{t('gate.loginTitle')}</h1>
-        <p className="text-gray-600 mb-5 text-sm">
+    <main className="flex min-h-screen items-center justify-center bg-gray-50 p-4">
+      <form
+        onSubmit={handleSubmit}
+        className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-6 shadow-theme-sm sm:p-8"
+      >
+        <div className="mb-6 flex items-center gap-3">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-500 text-base font-bold text-white shadow-theme-xs">
+            I
+          </span>
+          <div>
+            <h1 className="text-xl font-semibold text-gray-900">{t('gate.loginTitle')}</h1>
+            <p className="text-xs text-gray-500">Iqama Administration</p>
+          </div>
+        </div>
+        <p className="mb-5 text-sm text-gray-500">
           Sign in with your masjid administrator account.
         </p>
         {error && (
-          <p role="alert" className="mb-4 rounded bg-red-50 p-3 text-sm text-red-700">
+          <p
+            role="alert"
+            className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700"
+          >
             {error}
           </p>
         )}
-        <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="admin-username">
+        <label className="mb-1.5 block text-sm font-medium text-gray-700" htmlFor="admin-username">
           Username
         </label>
         <input
@@ -67,9 +81,9 @@ export function ApiKeyEntryScreen({ onAuthenticated }: ApiKeyEntryScreenProps) {
           required
           value={username}
           onChange={(event) => setUsername(event.target.value)}
-          className="w-full border border-gray-300 rounded px-3 py-3 text-sm mb-4 min-h-[44px]"
+          className="mb-4 min-h-[44px] w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-800 shadow-theme-xs focus:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
         />
-        <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="admin-password">
+        <label className="mb-1.5 block text-sm font-medium text-gray-700" htmlFor="admin-password">
           {t('gate.password')}
         </label>
         <input
@@ -79,12 +93,12 @@ export function ApiKeyEntryScreen({ onAuthenticated }: ApiKeyEntryScreenProps) {
           required
           value={password}
           onChange={(event) => setPassword(event.target.value)}
-          className="w-full border border-gray-300 rounded px-3 py-3 text-sm min-h-[44px]"
+          className="min-h-[44px] w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-800 shadow-theme-xs focus:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
         />
         <button
           type="submit"
           disabled={loading || !username.trim() || !password}
-          className="mt-4 w-full bg-blue-600 text-white rounded py-3 font-medium disabled:opacity-50 min-h-[44px]"
+          className="mt-6 min-h-[44px] w-full rounded-lg bg-brand-500 py-2.5 text-sm font-medium text-white shadow-theme-xs transition hover:bg-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:opacity-50"
         >
           {loading ? 'Signing in…' : t('gate.signIn')}
         </button>

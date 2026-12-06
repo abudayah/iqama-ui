@@ -8,6 +8,7 @@ export interface PlatformMasjid {
   latitude: number;
   longitude: number;
   timezone: string;
+  themeColor?: string | null;
   isActive: boolean;
   _count?: { admins: number; apiCredentials: number };
 }
@@ -19,6 +20,7 @@ export interface MasjidProfile {
   latitude: number;
   longitude: number;
   timezone: string;
+  themeColor?: string | null;
 }
 export interface ProvisionMasjidPayload {
   name: string;
@@ -27,6 +29,7 @@ export interface ProvisionMasjidPayload {
   latitude: number;
   longitude: number;
   timezone: string;
+  themeColor?: string;
   adminUsername: string;
   adminPassword: string;
   apiKeyName?: string;
@@ -62,7 +65,10 @@ export const provisionMasjid = (payload: ProvisionMasjidPayload) =>
 export const updateMasjid = (
   id: number,
   payload: Partial<
-    Pick<PlatformMasjid, 'name' | 'address' | 'latitude' | 'longitude' | 'timezone' | 'isActive'>
+    Pick<
+      PlatformMasjid,
+      'name' | 'address' | 'latitude' | 'longitude' | 'timezone' | 'themeColor' | 'isActive'
+    >
   >,
 ) =>
   apiFetch<PlatformMasjid>(`/api/v1/platform/masjids/${id}`, {

@@ -18,6 +18,8 @@ const ar: I18nKeys = {
     weeklyView: 'الجدول الأسبوعي',
     ramadanEid: 'رمضان والعيد',
     adhan: 'الأذان',
+    masjid: 'المسجد',
+    platform: 'المنصة',
   },
   common: {
     retry: 'إعادة المحاولة',
@@ -94,6 +96,11 @@ const ar: I18nKeys = {
     overrides: 'التغييرات المؤقتة',
     rules: 'القواعد الأساسية',
     unsavedDot: 'تغييرات غير محفوظة',
+    menuSection: 'القائمة',
+    settingsSection: 'الإدارة',
+    openMenu: 'فتح قائمة التنقل',
+    closeMenu: 'إغلاق قائمة التنقل',
+    toggleSidebar: 'طي أو توسيع الشريط الجانبي',
   },
   footer: {
     aria: 'تذييل الموقع',

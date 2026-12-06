@@ -43,12 +43,17 @@ export function ScheduleRangePage() {
   }
 
   return (
-    <div id="schedule-range-page">
-      <div className="p-4 bg-white border-b border-gray-200">
-        <label className="block text-xs text-gray-500 mb-1">{t('schedule.week')}</label>
+    <div id="schedule-range-page" className="space-y-5">
+      <div className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-5">
+        <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-gray-500">
+          {t('schedule.week')}
+        </label>
         <WeekSelect start={start} end={end} onWeekChange={handleWeekChange} />
       </div>
-      <div id="schedule-range-content" className="p-4">
+      <div
+        id="schedule-range-content"
+        className="overflow-hidden rounded-2xl border border-gray-200 bg-white p-4 sm:p-5"
+      >
         <ScheduleRangeTable
           schedules={schedules}
           overrides={overrides}

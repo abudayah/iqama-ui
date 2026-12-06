@@ -1,70 +1,235 @@
+import type { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAdminAuth } from './AdminAuthGate';
 
 type AdminNavProps = {
-  variant?: 'mobile' | 'sidebar';
+  collapsed?: boolean;
+  onNavigate?: () => void;
 };
 
-export function AdminNav({ variant = 'mobile' }: AdminNavProps) {
+type NavItem = {
+  to: string;
+  label: string;
+  active: boolean;
+  icon: ReactNode;
+};
+
+function ClockIcon() {
+  return (
+    <svg
+      className="h-5 w-5 shrink-0"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </svg>
+  );
+}
+
+function CalendarIcon() {
+  return (
+    <svg
+      className="h-5 w-5 shrink-0"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="3" y="4" width="18" height="17" rx="2.5" />
+      <path d="M16 2v4M8 2v4M3 10h18" />
+    </svg>
+  );
+}
+
+function MoonIcon() {
+  return (
+    <svg
+      className="h-5 w-5 shrink-0"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z" />
+    </svg>
+  );
+}
+
+function AdhanIcon() {
+  return (
+    <svg
+      className="h-5 w-5 shrink-0"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+    </svg>
+  );
+}
+
+function MasjidIcon() {
+  return (
+    <svg
+      className="h-5 w-5 shrink-0"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M3 21h18" />
+      <path d="M5 21V11l7-5 7 5v10" />
+      <path d="M9 21v-5a3 3 0 0 1 6 0v5" />
+    </svg>
+  );
+}
+
+function PlatformIcon() {
+  return (
+    <svg
+      className="h-5 w-5 shrink-0"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="3" y="3" width="7" height="7" rx="1.5" />
+      <rect x="14" y="3" width="7" height="7" rx="1.5" />
+      <rect x="3" y="14" width="7" height="7" rx="1.5" />
+      <rect x="14" y="14" width="7" height="7" rx="1.5" />
+    </svg>
+  );
+}
+
+export function AdminNav({ collapsed = false, onNavigate }: AdminNavProps) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const { principal } = useAdminAuth();
-  const isSidebar = variant === 'sidebar';
+
   const iqamaActive =
     pathname.replace(/\/$/, '') === '/admin' || pathname.startsWith('/admin/iqama');
 
-  const items = [
-    { to: '/admin', label: t('nav.iqama'), active: iqamaActive },
+  const menuItems: NavItem[] = [
+    {
+      to: '/admin',
+      label: t('nav.iqama'),
+      active: iqamaActive,
+      icon: <ClockIcon />,
+    },
     {
       to: '/admin/schedule',
       label: t('nav.weeklyView'),
       active: pathname.startsWith('/admin/schedule'),
+      icon: <CalendarIcon />,
     },
-    { to: '/admin/eid', label: t('nav.ramadanEid'), active: pathname.startsWith('/admin/eid') },
-    { to: '/admin/adhan', label: t('nav.adhan'), active: pathname.startsWith('/admin/adhan') },
-    { to: '/admin/masjid', label: 'Masjid', active: pathname.startsWith('/admin/masjid') },
+    {
+      to: '/admin/eid',
+      label: t('nav.ramadanEid'),
+      active: pathname.startsWith('/admin/eid'),
+      icon: <MoonIcon />,
+    },
+    {
+      to: '/admin/adhan',
+      label: t('nav.adhan'),
+      active: pathname.startsWith('/admin/adhan'),
+      icon: <AdhanIcon />,
+    },
+  ];
+
+  const adminItems: NavItem[] = [
+    {
+      to: '/admin/masjid',
+      label: t('nav.masjid'),
+      active: pathname.startsWith('/admin/masjid'),
+      icon: <MasjidIcon />,
+    },
     ...(principal.role === 'PLATFORM_ADMIN'
       ? [
           {
             to: '/admin/platform',
-            label: 'Platform',
+            label: t('nav.platform'),
             active: pathname.startsWith('/admin/platform'),
+            icon: <PlatformIcon />,
           },
         ]
       : []),
   ];
 
+  const groups = [
+    { id: 'menu', title: t('admin.menuSection'), items: menuItems },
+    { id: 'settings', title: t('admin.settingsSection'), items: adminItems },
+  ];
+
   return (
-    <nav
-      id={isSidebar ? 'admin-sidebar-nav' : 'admin-nav'}
-      aria-label="Admin navigation"
-      className={
-        isSidebar ? 'flex flex-col gap-1' : 'flex min-w-max items-center gap-1 overflow-x-auto px-3'
-      }
-    >
-      {items.map((item) => (
-        <Link
-          key={item.to}
-          to={item.to}
-          aria-current={item.active ? 'page' : undefined}
-          className={[
-            'flex min-h-11 items-center rounded-lg px-3 text-sm font-medium transition-colors',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2',
-            isSidebar
-              ? 'w-full gap-3 border-s-2'
-              : 'shrink-0 justify-center whitespace-nowrap border-b-2 px-4',
-            item.active
-              ? isSidebar
-                ? 'border-s-blue-600 bg-blue-50 text-blue-700'
-                : 'border-blue-600 text-blue-600'
-              : isSidebar
-                ? 'border-s-transparent text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-900',
-          ].join(' ')}
-        >
-          {item.label}
-        </Link>
+    <nav id="admin-nav" aria-label="Admin navigation" className="flex flex-col gap-6">
+      {groups.map((group) => (
+        <div key={group.id}>
+          {collapsed ? (
+            <div
+              aria-hidden="true"
+              className="mb-3 flex justify-center text-xs tracking-widest text-gray-400"
+            >
+              •••
+            </div>
+          ) : (
+            <p className="mb-2.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+              {group.title}
+            </p>
+          )}
+          <ul className="flex flex-col gap-1">
+            {group.items.map((item) => (
+              <li key={item.to}>
+                <Link
+                  to={item.to}
+                  onClick={onNavigate}
+                  title={collapsed ? item.label : undefined}
+                  aria-current={item.active ? 'page' : undefined}
+                  className={[
+                    'group flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-1',
+                    collapsed ? 'justify-center px-2' : 'gap-3',
+                    item.active
+                      ? 'bg-brand-50 text-brand-500'
+                      : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900',
+                  ].join(' ')}
+                >
+                  <span
+                    className={
+                      item.active ? 'text-brand-500' : 'text-gray-500 group-hover:text-gray-700'
+                    }
+                  >
+                    {item.icon}
+                  </span>
+                  {!collapsed && item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       ))}
     </nav>
   );

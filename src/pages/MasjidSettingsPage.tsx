@@ -1,11 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useAdminAuth } from '../components/AdminAuthGate';
+import { useAddressGeocode } from '../hooks/useAddressGeocode';
+import { DEFAULT_THEME_COLOR, normalizeThemeColor, THEME_PRESETS } from '../logic/masjid-theme';
 import {
   fetchMasjidProfile,
   saveMasjidProfile,
   type MasjidProfile,
 } from '../services/platform-service';
+
+const INPUT_CLASS =
+  'mt-1.5 block w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10 min-h-[44px]';
 
 export function MasjidSettingsPage() {
   const { activeMasjidId } = useAdminAuth();
@@ -16,16 +21,43 @@ export function MasjidSettingsPage() {
     latitude: '',
     longitude: '',
     timezone: '',
+    themeColor: DEFAULT_THEME_COLOR,
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
+  const [addressDirty, setAddressDirty] = useState(false);
+
+  const handleGeocodeResolve = useCallback(
+    ({ latitude, longitude }: { latitude: number; longitude: number }) => {
+      setDraft((prev) => ({
+        ...prev,
+        latitude: String(latitude),
+        longitude: String(longitude),
+      }));
+    },
+    [],
+  );
+
+  const {
+    lookingUp,
+    matchedName,
+    lookupError,
+    lookupNow,
+    reset: resetGeocode,
+  } = useAddressGeocode({
+    address: draft.address,
+    dirty: addressDirty,
+    onResolve: handleGeocodeResolve,
+  });
 
   useEffect(() => {
     setLoading(true);
     setError('');
     setSuccess(false);
+    setAddressDirty(false);
+    resetGeocode();
     fetchMasjidProfile()
       .then((value) => {
         setProfile(value);
@@ -35,13 +67,32 @@ export function MasjidSettingsPage() {
           latitude: String(value.latitude),
           longitude: String(value.longitude),
           timezone: value.timezone,
+          themeColor: normalizeThemeColor(value.themeColor),
         });
       })
       .catch((err: unknown) =>
         setError(err instanceof Error ? err.message : 'Unable to load masjid settings.'),
       )
       .finally(() => setLoading(false));
-  }, [activeMasjidId]);
+  }, [activeMasjidId, resetGeocode]);
+
+  // Clear any unsaved live theme preview when leaving Masjid Settings
+  useEffect(
+    () => () => {
+      window.dispatchEvent(
+        new CustomEvent<string | null>('masjid-theme-preview', { detail: null }),
+      );
+    },
+    [],
+  );
+
+  function selectThemeColor(hex: string) {
+    const normalized = normalizeThemeColor(hex);
+    setDraft((prev) => ({ ...prev, themeColor: normalized }));
+    window.dispatchEvent(
+      new CustomEvent<string | null>('masjid-theme-preview', { detail: normalized }),
+    );
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -55,8 +106,12 @@ export function MasjidSettingsPage() {
         latitude: Number(draft.latitude),
         longitude: Number(draft.longitude),
         timezone: draft.timezone.trim(),
+        themeColor: normalizeThemeColor(draft.themeColor),
       });
       setProfile(updated);
+      window.dispatchEvent(
+        new CustomEvent<MasjidProfile>('masjid-profile-updated', { detail: updated }),
+      );
       setSuccess(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to save settings.');
@@ -65,105 +120,234 @@ export function MasjidSettingsPage() {
     }
   }
 
-  if (loading)
+  if (loading) {
     return (
-      <p className="p-6 text-gray-500" role="status">
-        Loading masjid settings…
-      </p>
+      <div className="max-w-3xl space-y-4" role="status">
+        <div className="h-8 w-48 animate-pulse rounded-lg bg-gray-200" />
+        <div className="h-80 animate-pulse rounded-2xl border border-gray-200 bg-white" />
+        <span className="sr-only">Loading masjid settings…</span>
+      </div>
     );
-  if (!profile)
+  }
+
+  if (!profile) {
     return (
-      <p className="p-6 text-red-700" role="alert">
+      <div
+        className="max-w-3xl rounded-2xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-700"
+        role="alert"
+      >
         {error || 'Masjid settings are unavailable.'}
-      </p>
+      </div>
     );
+  }
+
   return (
-    <section className="max-w-2xl p-4 sm:p-6">
-      <h1 className="text-xl font-bold text-gray-900 mb-1">Masjid settings</h1>
-      <p className="text-sm text-gray-500 mb-6">
-        Manage your masjid profile, location and timezone.
-      </p>
-      {error && (
-        <p role="alert" className="mb-4 rounded bg-red-50 p-3 text-sm text-red-700">
-          {error}
+    <section className="max-w-3xl space-y-6">
+      <div>
+        <p className="text-xs font-medium text-gray-500">Admin / Masjid</p>
+        <h1 className="mt-1 text-xl font-semibold text-gray-900 sm:text-2xl">Masjid settings</h1>
+        <p className="mt-1 text-sm text-gray-500">
+          Manage your masjid profile, coordinates, and IANA timezone.
         </p>
+      </div>
+
+      {error && (
+        <div
+          role="alert"
+          className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+        >
+          {error}
+        </div>
       )}
       {success && (
-        <p role="status" className="mb-4 rounded bg-green-50 p-3 text-sm text-green-700">
-          Masjid settings saved. The schedule cache was refreshed automatically.
-        </p>
-      )}
-      <form onSubmit={submit} className="space-y-4 rounded-lg border bg-white p-4">
-        <label className="block text-sm font-medium">
-          Name
-          <input
-            required
-            minLength={2}
-            value={draft.name}
-            onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-            className="mt-1 block w-full rounded border p-3 min-h-[44px]"
-          />
-        </label>
-        <label className="block text-sm font-medium">
-          Slug
-          <input
-            readOnly
-            value={profile.slug}
-            className="mt-1 block w-full rounded border bg-gray-50 p-3 min-h-[44px]"
-          />
-        </label>
-        <label className="block text-sm font-medium">
-          Address
-          <input
-            value={draft.address}
-            onChange={(e) => setDraft({ ...draft, address: e.target.value })}
-            className="mt-1 block w-full rounded border p-3 min-h-[44px]"
-          />
-        </label>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <label className="block text-sm font-medium">
-            Latitude
-            <input
-              required
-              type="number"
-              min="-90"
-              max="90"
-              step="any"
-              value={draft.latitude}
-              onChange={(e) => setDraft({ ...draft, latitude: e.target.value })}
-              className="mt-1 block w-full rounded border p-3 min-h-[44px]"
-            />
-          </label>
-          <label className="block text-sm font-medium">
-            Longitude
-            <input
-              required
-              type="number"
-              min="-180"
-              max="180"
-              step="any"
-              value={draft.longitude}
-              onChange={(e) => setDraft({ ...draft, longitude: e.target.value })}
-              className="mt-1 block w-full rounded border p-3 min-h-[44px]"
-            />
-          </label>
-        </div>
-        <label className="block text-sm font-medium">
-          Timezone
-          <input
-            required
-            value={draft.timezone}
-            onChange={(e) => setDraft({ ...draft, timezone: e.target.value })}
-            placeholder="America/Vancouver"
-            className="mt-1 block w-full rounded border p-3 min-h-[44px]"
-          />
-        </label>
-        <button
-          disabled={saving}
-          className="rounded bg-blue-600 px-5 py-3 text-white min-h-[44px] disabled:opacity-50"
+        <div
+          role="status"
+          className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700"
         >
-          {saving ? 'Saving…' : 'Save changes'}
-        </button>
+          Masjid settings saved. The schedule cache was refreshed automatically.
+        </div>
+      )}
+
+      <form onSubmit={submit} className="rounded-2xl border border-gray-200 bg-white">
+        <div className="border-b border-gray-200 px-5 py-4 sm:px-6">
+          <h2 className="text-base font-semibold text-gray-900">Profile & location</h2>
+          <p className="mt-0.5 text-xs text-gray-500">
+            Coordinates and timezone are used by the engine to compute daily prayer schedules.
+          </p>
+        </div>
+
+        <div className="space-y-4 p-5 sm:p-6">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <label className="block text-sm font-medium text-gray-700">
+              Name
+              <input
+                required
+                minLength={2}
+                value={draft.name}
+                onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+                className={INPUT_CLASS}
+              />
+            </label>
+            <label className="block text-sm font-medium text-gray-700">
+              Slug
+              <input
+                readOnly
+                value={profile.slug}
+                className="mt-1.5 block min-h-[44px] w-full rounded-lg border border-gray-200 bg-gray-50 px-3.5 py-2.5 font-mono text-sm text-gray-500"
+              />
+            </label>
+          </div>
+
+          <div>
+            <label htmlFor="masjid-address" className="block text-sm font-medium text-gray-700">
+              Address
+            </label>
+            <div className="mt-1.5 flex flex-col gap-2 sm:flex-row">
+              <input
+                id="masjid-address"
+                value={draft.address}
+                onChange={(e) => {
+                  setAddressDirty(true);
+                  setDraft({ ...draft, address: e.target.value });
+                }}
+                placeholder="e.g. 123 Main St, Vancouver, BC"
+                className="block min-h-[44px] flex-1 rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+              />
+              <button
+                type="button"
+                onClick={lookupNow}
+                disabled={lookingUp || draft.address.trim().length < 5}
+                className="min-h-[44px] shrink-0 rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm font-medium text-gray-700 shadow-theme-xs transition hover:bg-gray-50 disabled:opacity-50"
+              >
+                {lookingUp ? 'Looking up…' : 'Find coordinates'}
+              </button>
+            </div>
+            {lookingUp && (
+              <p className="mt-1.5 text-xs text-gray-500" role="status">
+                Looking up latitude and longitude…
+              </p>
+            )}
+            {matchedName && !lookingUp && (
+              <p className="mt-1.5 text-xs text-emerald-700" role="status">
+                Coordinates updated from: {matchedName}
+              </p>
+            )}
+            {lookupError && !lookingUp && (
+              <p className="mt-1.5 text-xs text-amber-700" role="status">
+                {lookupError}
+              </p>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <label className="block text-sm font-medium text-gray-700">
+              Latitude
+              <input
+                required
+                type="number"
+                min="-90"
+                max="90"
+                step="any"
+                value={draft.latitude}
+                onChange={(e) => setDraft({ ...draft, latitude: e.target.value })}
+                className={INPUT_CLASS}
+              />
+            </label>
+            <label className="block text-sm font-medium text-gray-700">
+              Longitude
+              <input
+                required
+                type="number"
+                min="-180"
+                max="180"
+                step="any"
+                value={draft.longitude}
+                onChange={(e) => setDraft({ ...draft, longitude: e.target.value })}
+                className={INPUT_CLASS}
+              />
+            </label>
+          </div>
+
+          <label className="block text-sm font-medium text-gray-700">
+            Timezone
+            <input
+              required
+              value={draft.timezone}
+              onChange={(e) => setDraft({ ...draft, timezone: e.target.value })}
+              placeholder="America/Vancouver"
+              className={INPUT_CLASS}
+            />
+          </label>
+
+          {/* Theme Color Picker */}
+          <div className="border-t border-gray-100 pt-4">
+            <div className="flex items-center justify-between">
+              <span className="block text-sm font-medium text-gray-700">Theme color</span>
+              <span className="font-mono text-xs text-gray-500">{draft.themeColor}</span>
+            </div>
+            <p className="mt-0.5 text-xs text-gray-500">
+              Accent color used across this masjid&apos;s admin interface.
+            </p>
+            <div className="mt-3 flex flex-wrap items-center gap-2.5">
+              {THEME_PRESETS.map((preset) => {
+                const selected = draft.themeColor === preset.hex;
+                return (
+                  <button
+                    key={preset.hex}
+                    type="button"
+                    onClick={() => selectThemeColor(preset.hex)}
+                    aria-label={`${preset.name} (${preset.hex})`}
+                    aria-pressed={selected}
+                    title={preset.name}
+                    style={{ backgroundColor: preset.hex }}
+                    className={[
+                      'flex h-11 w-11 items-center justify-center rounded-xl text-white shadow-theme-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-900 focus-visible:ring-offset-2',
+                      selected ? 'ring-2 ring-gray-900 ring-offset-2' : 'hover:scale-105',
+                    ].join(' ')}
+                  >
+                    {selected && (
+                      <svg
+                        className="h-5 w-5"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M20 6 9 17l-5-5" />
+                      </svg>
+                    )}
+                  </button>
+                );
+              })}
+
+              <label
+                className="flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border border-gray-300 bg-white px-3 text-xs font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50"
+                title="Pick custom color"
+              >
+                <input
+                  type="color"
+                  aria-label="Custom theme color"
+                  value={draft.themeColor}
+                  onChange={(e) => selectThemeColor(e.target.value)}
+                  className="h-6 w-6 cursor-pointer rounded border-0 bg-transparent p-0"
+                />
+                <span>Custom</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex justify-end border-t border-gray-200 px-5 py-4 sm:px-6">
+          <button
+            disabled={saving}
+            className="min-h-[44px] w-full rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white shadow-theme-xs transition hover:bg-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:opacity-50 sm:w-auto"
+          >
+            {saving ? 'Saving…' : 'Save changes'}
+          </button>
+        </div>
       </form>
     </section>
   );
