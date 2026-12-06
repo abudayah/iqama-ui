@@ -12,6 +12,7 @@ import {
   type PlatformMasjid,
 } from '../services/platform-service';
 import { buildBrandThemeVars } from '../logic/masjid-theme';
+import { getConfig } from '../store/config-store';
 
 const COLOR_MODES: { value: AdminColorMode; label: string }[] = [
   { value: 'light', label: 'Light theme' },
@@ -191,7 +192,8 @@ export function AdminPage() {
     previewThemeColor ??
     (principal.role === 'PLATFORM_ADMIN' ? selectedMasjid?.themeColor : activeProfile?.themeColor);
   const themeStyle = buildBrandThemeVars(currentThemeColor);
-  const currentLogoUrl = principal.role === 'PLATFORM_ADMIN' ? selectedMasjid?.logoUrl : activeProfile?.logoUrl;
+  const rawLogoUrl = principal.role === 'PLATFORM_ADMIN' ? selectedMasjid?.logoUrl : activeProfile?.logoUrl;
+  const currentLogoUrl = rawLogoUrl ? (rawLogoUrl.startsWith('http') ? rawLogoUrl : new URL(rawLogoUrl, getConfig().baseUrl).toString()) : null;
   const currentMasjidStatus = principal.role === 'PLATFORM_ADMIN' ? selectedMasjid?.status : (activeProfile?.status ?? principal.masjidStatus);
   const masjidInitial = (currentMasjidName.trim().slice(0, 1) || 'I').toUpperCase();
 
