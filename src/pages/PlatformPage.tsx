@@ -1,4 +1,5 @@
-import { FormEvent, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { FormEvent } from 'react';
 import { useAdminAuth } from '../components/AdminAuthGate';
 import { listMasjids, provisionMasjid, updateMasjid, listMasjidAdmins, listApiCredentials, createMasjidAdmin, issueApiCredential, revokeApiCredential, type PlatformMasjid, type PlatformAdminRecord, type ApiCredentialRecord } from '../services/platform-service';
 

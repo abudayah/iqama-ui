@@ -5,49 +5,41 @@ export async function fetchHijriStatus(): Promise<HijriCalendarStatus> {
   return apiFetch<HijriCalendarStatus>('/api/v1/hijri-calendar/status');
 }
 
+// Moon-sighting governance remains on the legacy platform-controlled route.
 export async function submitOverride(payload: SubmitOverridePayload): Promise<void> {
   return apiFetch<void>('/api/v1/hijri-calendar/override', {
-    method: 'POST',
-    requiresAuth: true,
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
+    method: 'POST', requiresAuth: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
   });
 }
-
 export async function deleteOverride(): Promise<void> {
-  return apiFetch<void>('/api/v1/hijri-calendar/override', {
-    method: 'DELETE',
-    requiresAuth: true,
-  });
+  return apiFetch<void>('/api/v1/hijri-calendar/override', { method: 'DELETE', requiresAuth: true });
 }
 
 export async function fetchEidPrayers(date?: string, admin?: boolean): Promise<EidPrayerRecord[]> {
   const params = new URLSearchParams();
   if (date) params.set('date', date);
-  if (admin) params.set('admin', 'true');
   const query = params.toString();
-  const path = query
-    ? `/api/v1/hijri-calendar/eid-prayers?${query}`
-    : '/api/v1/hijri-calendar/eid-prayers';
-  return apiFetch<EidPrayerRecord[]>(path);
-  // No requiresAuth — public endpoint
+  const base = admin ? '/api/v1/partner/admin/eid-prayers' : '/api/v1/hijri-calendar/eid-prayers';
+  return apiFetch<EidPrayerRecord[]>(query ? `${base}?${query}` : base);
 }
 
-export async function fetchQiyamConfig(): Promise<{
-  hijri_year: number;
-  start_time: string;
-} | null> {
-  return apiFetch<{ hijri_year: number; start_time: string } | null>(
-    '/api/v1/hijri-calendar/qiyam-config',
-  );
-  // No requiresAuth — public endpoint
+export async function saveEidPrayers(payload: {
+  type: 'EID_AL_FITR' | 'EID_AL_ADHA'; hijriYear: number; date: string;
+  prayers: { label: string; time: string }[];
+}): Promise<void> {
+  return apiFetch<void>('/api/v1/partner/admin/eid-prayers', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+  });
 }
 
-export async function saveQiyamConfig(startTime: string): Promise<void> {
-  return apiFetch<void>('/api/v1/hijri-calendar/qiyam-config', {
-    method: 'POST',
-    requiresAuth: true,
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ start_time: startTime }),
+export async function fetchQiyamConfig(admin = false): Promise<{ hijri_year: number; start_time: string } | null> {
+  const path = admin ? '/api/v1/partner/admin/qiyam-config' : '/api/v1/hijri-calendar/qiyam-config';
+  return apiFetch<{ hijri_year: number; start_time: string } | null>(path);
+}
+
+export async function saveQiyamConfig(startTime: string, hijriYear?: number): Promise<void> {
+  return apiFetch<void>('/api/v1/partner/admin/qiyam-config', {
+    method: 'PUT', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ hijriYear, start_time: startTime }),
   });
 }

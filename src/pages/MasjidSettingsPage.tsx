@@ -1,4 +1,5 @@
-import { FormEvent, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { FormEvent } from 'react';
 import { fetchMasjidProfile, saveMasjidProfile, type MasjidProfile } from '../services/platform-service';
 
 export function MasjidSettingsPage() {
