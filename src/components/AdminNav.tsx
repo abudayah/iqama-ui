@@ -207,7 +207,7 @@ export function AdminNav({ collapsed = false, onNavigate }: AdminNavProps) {
       ? [
           {
             to: '/admin/staff',
-            label: 'Users & Roles',
+            label: t('nav.staff'),
             active: pathname.startsWith('/admin/staff'),
             icon: <UsersIcon />,
           },

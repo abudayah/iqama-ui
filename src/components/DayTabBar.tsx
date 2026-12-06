@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 interface DayTabBarProps {
@@ -6,16 +7,17 @@ interface DayTabBarProps {
 }
 
 export function DayTabBar({ activeTab, onTabChange }: DayTabBarProps) {
-  const { t } = useTranslation();
-  // Support swipe gesture via touchstart/touchend
-  let touchStartX = 0;
+  const { t, i18n } = useTranslation();
+  const touchStartX = useRef(0);
   const handleTouchStart = (e: React.TouchEvent) => {
-    touchStartX = e.touches[0]?.clientX ?? 0;
+    touchStartX.current = e.touches[0]?.clientX ?? 0;
   };
   const handleTouchEnd = (e: React.TouchEvent) => {
-    const dx = (e.changedTouches[0]?.clientX ?? 0) - touchStartX;
+    const dx = (e.changedTouches[0]?.clientX ?? 0) - touchStartX.current;
     if (Math.abs(dx) > 50) {
-      onTabChange(dx < 0 ? 'tomorrow' : 'today');
+      const isRtl = i18n.dir() === 'rtl';
+      const swipedForward = isRtl ? dx > 0 : dx < 0;
+      onTabChange(swipedForward ? 'tomorrow' : 'today');
     }
   };
 

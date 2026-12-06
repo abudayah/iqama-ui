@@ -121,7 +121,7 @@ export function MasjidLogoUploader({
               accept="image/png,image/jpeg,image/webp"
               onChange={(e) => choose(e.target.files?.[0])}
               aria-label={t('logo.choose')}
-              className="block min-h-[44px] max-w-full text-sm text-gray-600 file:mr-3 file:min-h-[40px] file:rounded-lg file:border-0 file:bg-gray-100 file:px-3 file:text-sm file:font-medium file:text-gray-700 hover:file:bg-gray-200"
+              className="block min-h-[44px] max-w-full text-sm text-gray-600 file:me-3 file:min-h-[40px] file:rounded-lg file:border-0 file:bg-gray-100 file:px-3 file:text-sm file:font-medium file:text-gray-700 hover:file:bg-gray-200"
             />
             {file && (
               <button

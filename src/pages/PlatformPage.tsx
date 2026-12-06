@@ -237,6 +237,14 @@ export function PlatformPage() {
   }
 
   async function handleSetMasjidStatus(m: PlatformMasjid, status: 'ACTIVE' | 'SUSPENDED') {
+    if (
+      status === 'SUSPENDED' &&
+      !window.confirm(
+        `Suspend ${m.name}? Public schedules, API keys, and active admin sessions will be blocked immediately.`,
+      )
+    ) {
+      return;
+    }
     setError('');
     setStatusMessage('');
     try {
@@ -249,6 +257,12 @@ export function PlatformPage() {
   }
 
   async function handleToggleAdminStatus(masjidId: number, admin: PlatformAdminRecord) {
+    if (
+      admin.isActive &&
+      !window.confirm(`Deactivate ${admin.email}? Their active sessions will be revoked.`)
+    ) {
+      return;
+    }
     setError('');
     setStatusMessage('');
     try {
@@ -585,7 +599,7 @@ export function PlatformPage() {
 
             {/* Desktop Data Table (md+) */}
             <div className="hidden overflow-x-auto md:block">
-              <table className="w-full text-left text-sm">
+              <table className="w-full text-start text-sm">
                 <thead>
                   <tr className="border-b border-gray-100 bg-gray-50/60">
                     {['Masjid', 'Timezone', 'Status', 'Admins', 'API keys', 'Actions'].map(
@@ -594,7 +608,7 @@ export function PlatformPage() {
                           key={col}
                           className={[
                             'px-5 py-3.5 text-xs font-medium uppercase tracking-wider text-gray-500',
-                            idx === 5 ? 'text-right' : '',
+                            idx === 5 ? 'text-end' : '',
                           ].join(' ')}
                         >
                           {col}
@@ -629,7 +643,7 @@ export function PlatformPage() {
                       </td>
                       <td className="px-5 py-4 text-gray-600">{m.timezone}</td>
                       <td className="px-5 py-4">
-                        <StatusBadge active={m.isActive} />
+                        <StatusBadge status={m.status} active={m.isActive} />
                       </td>
                       <td className="px-5 py-4 font-medium text-gray-700">
                         {m._count?.admins ?? '—'}

@@ -8,6 +8,7 @@ interface EidPrayerModalProps {
   eidType: 'EID_AL_FITR' | 'EID_AL_ADHA';
   eidDate: Date;
   sunriseTime: string; // HH:mm
+  initialPrayers?: { label: string; time: string }[] | undefined;
   hijriYear: number;
   hijriMonth: number;
   length: 29 | 30;
@@ -46,6 +47,7 @@ export function EidPrayerModal({
   eidType,
   eidDate,
   sunriseTime,
+  initialPrayers,
   hijriYear,
   hijriMonth,
   length,
@@ -53,8 +55,8 @@ export function EidPrayerModal({
   onClose,
 }: EidPrayerModalProps) {
   const { t, i18n } = useTranslation();
-  const defaultFirst = computeDefaultFirstPrayer(sunriseTime, eidType);
-  const defaultSecond = computeDefaultSecondPrayer(defaultFirst);
+  const defaultFirst = initialPrayers?.[0]?.time ?? computeDefaultFirstPrayer(sunriseTime, eidType);
+  const defaultSecond = initialPrayers?.[1]?.time ?? computeDefaultSecondPrayer(defaultFirst);
 
   const [firstPrayerTime, setFirstPrayerTime] = useState(defaultFirst);
   const [secondPrayerTime, setSecondPrayerTime] = useState(defaultSecond);
