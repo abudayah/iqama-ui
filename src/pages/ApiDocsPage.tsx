@@ -203,7 +203,7 @@ export function ApiDocsPage() {
             <Endpoint method="GET" path="/api/v1/schedule/partner" description="Partner schedule read; requires x-api-key with schedule:read." />
           </div>
           <h3 className="pt-2 text-sm font-semibold text-gray-900">{copy.example}</h3>
-          <CodeSample>{`curl --request GET \\\n  --url "${API_BASE}/api/v1/schedule/partner" \\\n  --header "x-api-key: $IQAMA_PARTNER_API_KEY" \\\n  --header "Accept: application/json"`}</CodeSample>
+          <CodeSample>{`curl --request GET --url "${API_BASE}/api/v1/schedule/partner" --header "x-api-key: $IQAMA_PARTNER_API_KEY" --header "Accept: application/json"`}</CodeSample>
         </div>
       </DocSection>
 
