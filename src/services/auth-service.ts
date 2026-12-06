@@ -90,3 +90,47 @@ export async function logout(): Promise<void> {
 export async function fetchMe(): Promise<AuthPrincipal> {
   return apiFetch<AuthPrincipal>('/api/v1/auth/me');
 }
+
+export interface OnboardingMasjidOption {
+  id: number;
+  name: string;
+  slug: string;
+  address: string | null;
+}
+
+export interface AccessRequestRecord {
+  id: number;
+  status: 'PENDING' | 'APPROVED' | 'REJECTED';
+  message: string;
+  requestedMasjidId: number | null;
+  requestedMasjidName: string | null;
+  requestedMasjid: { id: number; name: string; slug: string } | null;
+  reviewNote: string | null;
+  reviewedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AccessRequestPayload {
+  masjidId?: number;
+  requestedMasjidName?: string;
+  message: string;
+}
+
+export async function fetchOnboardingMasjids(): Promise<OnboardingMasjidOption[]> {
+  return apiFetch<OnboardingMasjidOption[]>('/api/v1/onboarding/masjids');
+}
+
+export async function fetchMyAccessRequest(): Promise<{ request: AccessRequestRecord | null }> {
+  return apiFetch<{ request: AccessRequestRecord | null }>('/api/v1/onboarding/access-request');
+}
+
+export async function submitAccessRequest(
+  payload: AccessRequestPayload,
+): Promise<{ request: AccessRequestRecord }> {
+  return apiFetch<{ request: AccessRequestRecord }>('/api/v1/onboarding/access-request', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+}

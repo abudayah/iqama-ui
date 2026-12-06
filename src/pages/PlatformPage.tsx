@@ -15,10 +15,14 @@ import {
   updateMasjidAdmin,
   issueApiCredential,
   revokeApiCredential,
+  listAccessRequests,
+  approveAccessRequest,
+  rejectAccessRequest,
   type PlatformMasjid,
   type MasjidStaffRole,
   type PlatformAdminRecord,
   type ApiCredentialRecord,
+  type PlatformAccessRequest,
 } from '../services/platform-service';
 
 const INPUT_CLASS =
@@ -85,6 +89,11 @@ export function PlatformPage() {
   const { t } = useTranslation();
   const { principal, setActiveMasjidId } = useAdminAuth();
   const [masjids, setMasjids] = useState<PlatformMasjid[]>([]);
+  const [accessRequests, setAccessRequests] = useState<PlatformAccessRequest[]>([]);
+  const [requestChoices, setRequestChoices] = useState<
+    Record<number, { masjidId: string; role: MasjidStaffRole; reviewNote: string }>
+  >({});
+  const [processingRequestId, setProcessingRequestId] = useState<number | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<
     'ALL' | 'ACTIVE' | 'PENDING_APPROVAL' | 'SUSPENDED'
@@ -144,8 +153,30 @@ export function PlatformPage() {
     setLoading(true);
     setError('');
     try {
-      const items = await listMasjids();
+      const [items, pendingRequests] = await Promise.all([
+        listMasjids(),
+        listAccessRequests('PENDING').catch(() => [] as PlatformAccessRequest[]),
+      ]);
       setMasjids(items);
+      setAccessRequests(pendingRequests);
+      const defaultMasjidId =
+        items.find((m) => (m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) !== 'SUSPENDED')
+          ?.id ?? items[0]?.id;
+      setRequestChoices((prev) => {
+        const next: Record<
+          number,
+          { masjidId: string; role: MasjidStaffRole; reviewNote: string }
+        > = {};
+        for (const req of pendingRequests) {
+          const existing = prev[req.id];
+          next[req.id] = existing ?? {
+            masjidId: String(req.requestedMasjidId ?? defaultMasjidId ?? ''),
+            role: 'MASJID_ADMIN',
+            reviewNote: '',
+          };
+        }
+        return next;
+      });
       window.dispatchEvent(
         new CustomEvent<PlatformMasjid[]>('platform-masjids-updated', { detail: items }),
       );
@@ -153,6 +184,54 @@ export function PlatformPage() {
       setError(e instanceof Error ? e.message : 'Unable to load masjids.');
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleApproveRequest(req: PlatformAccessRequest) {
+    const choice = requestChoices[req.id];
+    const targetMasjidId = Number(choice?.masjidId || req.requestedMasjidId || 0);
+    if (!targetMasjidId) {
+      setError('Select a masjid to assign this applicant to.');
+      return;
+    }
+    const targetRole: MasjidStaffRole = choice?.role ?? 'MASJID_ADMIN';
+    setProcessingRequestId(req.id);
+    setError('');
+    setStatusMessage('');
+    try {
+      await approveAccessRequest(req.id, {
+        masjidId: targetMasjidId,
+        role: targetRole,
+        ...(choice?.reviewNote.trim() ? { reviewNote: choice.reviewNote.trim() } : {}),
+      });
+      const masjidName =
+        masjids.find((m) => m.id === targetMasjidId)?.name ?? `Masjid #${targetMasjidId}`;
+      setStatusMessage(
+        `Approved ${req.applicant.email} and assigned to ${masjidName} as ${targetRole.replace('MASJID_', '').toLowerCase()}.`,
+      );
+      await refresh();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Unable to approve access request.');
+    } finally {
+      setProcessingRequestId(null);
+    }
+  }
+
+  async function handleRejectRequest(req: PlatformAccessRequest) {
+    const choice = requestChoices[req.id];
+    setProcessingRequestId(req.id);
+    setError('');
+    setStatusMessage('');
+    try {
+      await rejectAccessRequest(req.id, {
+        ...(choice?.reviewNote.trim() ? { reviewNote: choice.reviewNote.trim() } : {}),
+      });
+      setStatusMessage(`Rejected access request from ${req.applicant.email}.`);
+      await refresh();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Unable to reject access request.');
+    } finally {
+      setProcessingRequestId(null);
     }
   }
 
@@ -461,6 +540,150 @@ export function PlatformPage() {
           {statusMessage}
         </div>
       )}
+
+      {/* Pending Access Requests */}
+      <div className="rounded-2xl border border-gray-200 bg-white">
+        <div className="flex items-center justify-between border-b border-gray-200 px-5 py-4">
+          <div className="flex items-center gap-2.5">
+            <h2 className="text-base font-semibold text-gray-900">Access requests</h2>
+            <span
+              className={[
+                'rounded-full px-2.5 py-0.5 text-xs font-medium',
+                accessRequests.length > 0
+                  ? 'bg-amber-50 text-amber-800'
+                  : 'bg-gray-100 text-gray-600',
+              ].join(' ')}
+            >
+              {accessRequests.length} pending
+            </span>
+          </div>
+        </div>
+        {accessRequests.length === 0 ? (
+          <p className="px-5 py-5 text-sm text-gray-500">No pending signup requests right now.</p>
+        ) : (
+          <div className="divide-y divide-gray-100">
+            {accessRequests.map((req) => {
+              const assignableMasjids = masjids.filter(
+                (m) => (m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) !== 'SUSPENDED',
+              );
+              const choice = requestChoices[req.id] ?? {
+                masjidId: String(req.requestedMasjidId ?? assignableMasjids[0]?.id ?? ''),
+                role: 'MASJID_ADMIN' as MasjidStaffRole,
+                reviewNote: '',
+              };
+              const busy = processingRequestId === req.id;
+              return (
+                <div key={req.id} className="space-y-4 p-5">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-sm font-semibold text-gray-900">
+                          {req.applicant.displayName || req.applicant.email}
+                        </p>
+                        <span className="text-xs text-gray-500">{req.applicant.email}</span>
+                      </div>
+                      <p className="text-xs text-gray-500">
+                        Requested masjid:{' '}
+                        <span className="font-medium text-gray-800">
+                          {req.requestedMasjid?.name ??
+                            (req.requestedMasjidName
+                              ? `${req.requestedMasjidName} (not listed)`
+                              : 'Not specified')}
+                        </span>
+                      </p>
+                      <p className="mt-2 rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm whitespace-pre-wrap text-gray-700">
+                        {req.message}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-12 sm:items-end">
+                    <label className="block text-xs font-medium text-gray-600 sm:col-span-4">
+                      Assign masjid
+                      <select
+                        value={choice.masjidId}
+                        disabled={busy}
+                        onChange={(e) =>
+                          setRequestChoices((prev) => ({
+                            ...prev,
+                            [req.id]: { ...choice, masjidId: e.target.value },
+                          }))
+                        }
+                        className={INPUT_CLASS}
+                      >
+                        <option value="" disabled>
+                          Select masjid…
+                        </option>
+                        {assignableMasjids.map((m) => (
+                          <option key={m.id} value={String(m.id)}>
+                            {m.name}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="block text-xs font-medium text-gray-600 sm:col-span-3">
+                      Role
+                      <select
+                        value={choice.role}
+                        disabled={busy}
+                        onChange={(e) =>
+                          setRequestChoices((prev) => ({
+                            ...prev,
+                            [req.id]: {
+                              ...choice,
+                              role: e.target.value as MasjidStaffRole,
+                            },
+                          }))
+                        }
+                        className={INPUT_CLASS}
+                      >
+                        <option value="MASJID_EDITOR">Editor</option>
+                        <option value="MASJID_ADMIN">Admin</option>
+                        <option value="MASJID_OWNER">Owner</option>
+                      </select>
+                    </label>
+                    <label className="block text-xs font-medium text-gray-600 sm:col-span-3">
+                      Note (optional)
+                      <input
+                        type="text"
+                        maxLength={300}
+                        disabled={busy}
+                        value={choice.reviewNote}
+                        placeholder="Optional note…"
+                        onChange={(e) =>
+                          setRequestChoices((prev) => ({
+                            ...prev,
+                            [req.id]: { ...choice, reviewNote: e.target.value },
+                          }))
+                        }
+                        className={INPUT_CLASS}
+                      />
+                    </label>
+                    <div className="flex gap-2 sm:col-span-2">
+                      <button
+                        type="button"
+                        disabled={busy || !choice.masjidId}
+                        onClick={() => void handleApproveRequest(req)}
+                        className="min-h-[44px] flex-1 rounded-lg bg-brand-500 px-3 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-50"
+                      >
+                        Approve
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => void handleRejectRequest(req)}
+                        className="min-h-[44px] rounded-lg border border-rose-200 px-3 text-sm font-medium text-rose-700 hover:bg-rose-50 disabled:opacity-50"
+                      >
+                        Reject
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
 
       {/* Masjids Table / Cards Container */}
       <div className="rounded-2xl border border-gray-200 bg-white">

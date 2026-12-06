@@ -81,7 +81,22 @@ describe('AdminAuthGate session authentication', () => {
     await user.click(screen.getByRole('button', { name: 'Fetch' }));
     await waitFor(() => expect(screen.getByLabelText('Email')).toBeInTheDocument());
   });
-  it('routes a new Google account to masjid onboarding', async () => {
+  it('routes a new Google account to masjid access request onboarding', async () => {
+    server.use(
+      http.get(`${BASE_URL}/api/v1/onboarding/masjids`, () =>
+        HttpResponse.json([
+          {
+            id: 1,
+            name: 'Masjid Al-Hidayah',
+            slug: 'masjid-al-hidayah',
+            address: 'Port Coquitlam',
+          },
+        ]),
+      ),
+      http.get(`${BASE_URL}/api/v1/onboarding/access-request`, () =>
+        HttpResponse.json({ request: null }),
+      ),
+    );
     setSessionState({
       actorId: 12,
       email: 'new@example.com',
@@ -91,7 +106,10 @@ describe('AdminAuthGate session authentication', () => {
       scopes: [],
     });
     renderGate();
-    expect(await screen.findByRole('heading', { name: 'Set up your masjid' })).toBeInTheDocument();
-    expect(screen.getByLabelText('Masjid name')).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Request masjid access' }),
+    ).toBeInTheDocument();
+    expect(await screen.findByLabelText('Choose a masjid')).toBeInTheDocument();
+    expect(screen.getByLabelText('Short message — who are you?')).toBeInTheDocument();
   });
 });
