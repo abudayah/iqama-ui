@@ -10,7 +10,7 @@ describe('MasjidLogoUploader', () => {
   });
 
   it('rejects unsupported file formats before uploading', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ applyAccept: false });
     render(<MasjidLogoUploader masjidName="Central Masjid" onChange={() => undefined} />);
     const file = new File(['<svg/>'], 'logo.svg', { type: 'image/svg+xml' });
     await user.upload(screen.getByLabelText('Choose image'), file);
