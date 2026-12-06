@@ -603,6 +603,7 @@ export interface I18nKeys {
     pendingTitle: string; pendingDescription: string; suspendedTitle: string;
     suspendedDescription: string; active: string; pending: string; suspended: string;
     approve: string; suspend: string;
+    activate: string;
     filterLabel: string; filterAll: string;
   };
   logo: {
@@ -1277,6 +1278,7 @@ const en: I18nKeys = {
     suspended: 'Suspended',
     approve: 'Approve',
     suspend: 'Suspend',
+    activate: 'Activate',
     filterLabel: 'Filter by status',
     filterAll: 'All statuses',
   },
