@@ -30,7 +30,7 @@ A React-based display app for the Iqama Engine. Shows live prayer times, countdo
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 22.12+
 - A running [Iqama Engine](https://github.com/abudayah/iqama-engine) instance
 
 ### Setup
