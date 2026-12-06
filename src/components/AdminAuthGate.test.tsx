@@ -3,7 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useSearchParams } from 'react-router-dom';
 import { AdminAuthGate } from './AdminAuthGate';
 import { apiFetch } from '../api/api-client';
 import { CONFIG_KEYS } from '../types/index';
@@ -111,5 +111,57 @@ describe('AdminAuthGate session authentication', () => {
     ).toBeInTheDocument();
     expect(await screen.findByLabelText('Choose a masjid')).toBeInTheDocument();
     expect(screen.getByLabelText('Short message — who are you?')).toBeInTheDocument();
+  });
+
+  it('preserves OAuth query params on /admin/mcp-authorize across login', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get(`${BASE_URL}/api/v1/auth/me`, () =>
+        HttpResponse.json({ message: 'Unauthorized' }, { status: 401 }),
+      ),
+      http.post(`${BASE_URL}/api/v1/auth/login`, () =>
+        HttpResponse.json({
+          account: {
+            id: 1,
+            email: 'admin@example.com',
+            role: 'MASJID_ADMIN',
+            masjidId: 3,
+            masjid: null,
+          },
+          expiresAt: '2026-12-31T00:00:00.000Z',
+        }),
+      ),
+    );
+
+    function OAuthParamsProbe() {
+      const [params] = useSearchParams();
+      return (
+        <div data-testid="oauth-probe">
+          {params.get('client_id')}|{params.get('redirect_uri')}|{params.get('code_challenge')}|
+          {params.get('code_challenge_method')}|{params.get('state')}|{params.get('scope')}|
+          {params.get('resource')}
+        </div>
+      );
+    }
+
+    render(
+      <MemoryRouter
+        initialEntries={[
+          '/admin/mcp-authorize?client_id=mcp_123&redirect_uri=https%3A%2F%2Fclaude.ai%2Fapi%2Fmcp%2Fauth_callback&code_challenge=challenge_abc&code_challenge_method=S256&state=st_1&scope=mcp%3Apartner&resource=https%3A%2F%2Fapi.example.com%2Fmcp',
+        ]}
+      >
+        <AdminAuthGate>
+          <OAuthParamsProbe />
+        </AdminAuthGate>
+      </MemoryRouter>,
+    );
+
+    await user.type(await screen.findByLabelText('Email'), 'admin@example.com');
+    await user.type(screen.getByLabelText('Password'), 'secret-pw');
+    await user.click(screen.getByRole('button', { name: 'Sign In' }));
+
+    expect(await screen.findByTestId('oauth-probe')).toHaveTextContent(
+      'mcp_123|https://claude.ai/api/mcp/auth_callback|challenge_abc|S256|st_1|mcp:partner|https://api.example.com/mcp',
+    );
   });
 });

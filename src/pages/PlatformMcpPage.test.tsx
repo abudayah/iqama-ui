@@ -3,10 +3,16 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { PlatformMcpPage } from './PlatformMcpPage';
 import { fetchMcpSetup, type McpSetupInfo } from '../services/platform-service';
+import { fetchMcpConnections, revokeMcpConnection } from '../services/mcp-service';
 import { setBaseUrl } from '../store/config-store';
 
 vi.mock('../services/platform-service', () => ({
   fetchMcpSetup: vi.fn(),
+}));
+
+vi.mock('../services/mcp-service', () => ({
+  fetchMcpConnections: vi.fn(),
+  revokeMcpConnection: vi.fn(),
 }));
 
 const mockSetupReady: McpSetupInfo = {
@@ -67,6 +73,8 @@ describe('PlatformMcpPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     setBaseUrl('https://api.masjid.example.com');
+    vi.mocked(fetchMcpConnections).mockResolvedValue({ connections: [] });
+    vi.mocked(revokeMcpConnection).mockResolvedValue(undefined);
   });
 
   it('shows simplified Imam guide by default and collapses advanced technical setup', async () => {
@@ -91,9 +99,7 @@ describe('PlatformMcpPage', () => {
     expect(screen.queryByText('get_schedule')).not.toBeInTheDocument();
 
     // Expanding advanced setup reveals token status, endpoint, configs, and tools
-    await user.click(
-      screen.getByRole('button', { name: /Advanced \/ Technical setup/i }),
-    );
+    await user.click(screen.getByRole('button', { name: /Advanced \/ Technical setup/i }));
     expect(screen.getByText('Token configured & ready')).toBeInTheDocument();
     expect(
       screen.getAllByText('https://api.masjid.example.com/api/v1/mcp').length,
@@ -141,5 +147,37 @@ describe('PlatformMcpPage', () => {
     await waitFor(() => {
       expect(screen.getByText('How to use Claude with Iqama')).toBeInTheDocument();
     });
+  });
+
+  it('lists connected MCP sessions and revokes a session on click', async () => {
+    vi.mocked(fetchMcpSetup).mockResolvedValue(mockSetupReady);
+    vi.mocked(fetchMcpConnections)
+      .mockResolvedValueOnce({
+        connections: [
+          {
+            id: 'conn_1',
+            clientId: 'mcp_client_1',
+            clientName: 'Claude Desktop',
+            scope: 'mcp:superadmin',
+            createdAt: '2026-12-01T10:00:00.000Z',
+            lastUsedAt: '2026-12-06T12:00:00.000Z',
+            refreshExpiresAt: '2027-01-01T00:00:00.000Z',
+          },
+        ],
+      })
+      .mockResolvedValueOnce({ connections: [] });
+
+    const user = userEvent.setup();
+    render(<PlatformMcpPage />);
+
+    expect(await screen.findByText('Claude Desktop')).toBeInTheDocument();
+    expect(screen.getByText('mcp:superadmin')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Disconnect / Revoke' }));
+
+    await waitFor(() => {
+      expect(revokeMcpConnection).toHaveBeenCalledWith('conn_1');
+    });
+    expect(await screen.findByText('No active Claude MCP sessions connected.')).toBeInTheDocument();
   });
 });

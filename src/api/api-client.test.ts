@@ -59,6 +59,25 @@ describe('apiFetch', () => {
     });
   });
 
+  it('preserves server error message on 403 response when provided', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValue(
+          makeResponse(403, JSON.stringify({ message: 'Masjid is currently suspended.' })),
+        ),
+    );
+
+    await expect(apiFetch('/api/v1/mcp/oauth/authorize/info')).rejects.toSatisfy((err: unknown) => {
+      return (
+        err instanceof AuthError &&
+        err.status === 403 &&
+        err.message === 'Masjid is currently suspended.'
+      );
+    });
+  });
+
   // ── 3. HTTP 404 → ApiError ───────────────────────────────────────────────
   it('throws ApiError with status 404 on a 404 response', async () => {
     vi.stubGlobal(

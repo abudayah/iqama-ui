@@ -55,7 +55,14 @@ export async function apiFetch<T>(
       path.startsWith('/api/v1/onboarding/') ||
       path.startsWith('/api/v1/mcp/oauth/');
     if (response.status === 401 && isAdminRoute) setSessionState(null);
-    throw new AuthError(response.status, `Authentication failed: ${response.status}`);
+    let message = `Authentication failed: ${response.status}`;
+    try {
+      const body = (await response.json()) as { message?: string };
+      if (body.message) message = body.message;
+    } catch {
+      /* ignore parse errors on error responses */
+    }
+    throw new AuthError(response.status, message);
   }
   if (!response.ok) {
     let message = `API error: ${response.status}`;

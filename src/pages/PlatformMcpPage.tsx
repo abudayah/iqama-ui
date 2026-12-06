@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import claudeMcpIcon from '../assets/claude-mcp-icon.webp';
+import { CopyButton } from '../components/CopyButton';
+import { McpConnectionsCard } from '../components/McpConnectionsCard';
 import {
   fetchMcpSetup,
   type McpSetupInfo,
@@ -9,32 +11,6 @@ import {
 import { getConfig } from '../store/config-store';
 
 type ClientTab = 'claude-desktop' | 'claude-code';
-
-function CopyButton({ value, label }: { value: string; label: string }) {
-  const { t } = useTranslation();
-  const [copied, setCopied] = useState(false);
-
-  async function handleCopy() {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    } catch {
-      // Ignore clipboard failures in restricted browser contexts
-    }
-  }
-
-  return (
-    <button
-      type="button"
-      onClick={() => void handleCopy()}
-      aria-label={label}
-      className="inline-flex min-h-[36px] shrink-0 items-center rounded-lg border border-gray-200 bg-white px-3 text-xs font-medium text-gray-700 shadow-theme-xs transition hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-    >
-      {copied ? t('mcpSetup.copied') : t('mcpSetup.copy')}
-    </button>
-  );
-}
 
 function TokenStatusBanner({ status, minLength }: { status: McpTokenStatus; minLength: number }) {
   const { t } = useTranslation();
@@ -212,8 +188,8 @@ export function PlatformMcpPage() {
           <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-theme-xs sm:p-6">
             <h2 className="text-base font-semibold text-gray-900">How to use Claude with Iqama</h2>
             <p className="mt-1 text-sm text-gray-600">
-              Manage prayer schedules, overrides, Ramadan Qiyam, and Eid times in plain language
-              for <span className="font-medium text-gray-900">{info.writeTenantScope.name}</span>.
+              Manage prayer schedules, overrides, Ramadan Qiyam, and Eid times in plain language for{' '}
+              <span className="font-medium text-gray-900">{info.writeTenantScope.name}</span>.
             </p>
 
             <ol className="mt-4 space-y-3 text-sm text-gray-700">
@@ -229,10 +205,14 @@ export function PlatformMcpPage() {
                   <span className="font-medium text-gray-900">
                     Settings → Connectors → Add custom connector
                   </span>
-                  , paste this link, click <span className="font-medium text-gray-900">Connect</span>
-                  , and sign in with your Super Admin Google account:
+                  , paste this link, click{' '}
+                  <span className="font-medium text-gray-900">Connect</span>, and sign in with your
+                  Super Admin Google account:
                   <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5">
-                    <code dir="ltr" className="break-all font-mono text-xs font-medium text-gray-900">
+                    <code
+                      dir="ltr"
+                      className="break-all font-mono text-xs font-medium text-gray-900"
+                    >
                       {resolvedEndpoint}
                     </code>
                     <CopyButton value={resolvedEndpoint} label="Copy Claude connector link" />
@@ -398,7 +378,9 @@ export function PlatformMcpPage() {
 
                 {/* Server Token Setup */}
                 <div>
-                  <h3 className="text-sm font-semibold text-gray-900">{t('mcpSetup.step1Title')}</h3>
+                  <h3 className="text-sm font-semibold text-gray-900">
+                    {t('mcpSetup.step1Title')}
+                  </h3>
                   <p className="mt-1 text-xs text-gray-600">
                     {t('mcpSetup.step1Body', { envVar: info.setupGuides.envVarName })}
                   </p>
@@ -411,7 +393,10 @@ export function PlatformMcpPage() {
                           label="Copy token generator command"
                         />
                       </div>
-                      <pre dir="ltr" className="mt-2 overflow-x-auto font-mono text-xs text-gray-900">
+                      <pre
+                        dir="ltr"
+                        className="mt-2 overflow-x-auto font-mono text-xs text-gray-900"
+                      >
                         <code>{info.setupGuides.tokenGenerationCommand}</code>
                       </pre>
                     </div>
@@ -420,7 +405,10 @@ export function PlatformMcpPage() {
                         <span className="text-xs font-medium text-gray-500">.env</span>
                         <CopyButton value={envSnippet} label="Copy env variable line" />
                       </div>
-                      <pre dir="ltr" className="mt-2 overflow-x-auto font-mono text-xs text-gray-900">
+                      <pre
+                        dir="ltr"
+                        className="mt-2 overflow-x-auto font-mono text-xs text-gray-900"
+                      >
                         <code>{envSnippet}</code>
                       </pre>
                     </div>
@@ -554,6 +542,8 @@ export function PlatformMcpPage() {
           </section>
         </>
       )}
+
+      <McpConnectionsCard />
     </div>
   );
 }
