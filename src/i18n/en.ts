@@ -593,7 +593,7 @@ export interface I18nKeys {
   onboarding: {
     eyebrow: string; title: string; description: string; name: string; slug: string; slugHint: string;
     address: string; lookingUp: string; findCoordinates: string; latitude: string; longitude: string;
-    timezone: string; themeColor: string; submitting: string; submit: string; submitFailed: string;
+    timezone: string; themeColor: string; submitting: string; submit: string; submitFailed: string; signOut: string;
   };
   auth: {
     googleSignupDisabled: string; googleFallback: string; googleCredentialMissing: string;
@@ -1259,6 +1259,7 @@ const en: I18nKeys = {
     submitting: 'Creating workspace…',
     submit: 'Create masjid workspace',
     submitFailed: 'Unable to create the masjid workspace.',
+        signOut: 'Sign out',
   },
   auth: {
     googleSignupDisabled: 'Google sign-up is not enabled for new accounts. Ask your platform administrator for access.',
