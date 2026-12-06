@@ -35,6 +35,8 @@ describe('apiFetch', () => {
   });
 
   afterEach(() => {
+    setSessionState(null);
+    document.cookie = 'iqama_csrf=; path=/; max-age=0';
     localStorage.clear();
     vi.restoreAllMocks();
   });
