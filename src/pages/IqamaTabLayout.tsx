@@ -39,11 +39,11 @@ export function IqamaTabLayout() {
 
   return (
     <div>
-      <div className="px-4 pt-3 bg-gray-50">
+      <div className="mb-6">
         <div
           role="tablist"
           aria-label={t('admin.iqamaTabs')}
-          className="flex bg-gray-200 rounded-xl p-1"
+          className="inline-flex w-full max-w-md rounded-xl border border-slate-200 bg-white p-1 shadow-sm"
           onKeyDown={onKeyDown}
         >
           {TABS.map((tItem, i) => (
@@ -59,7 +59,7 @@ export function IqamaTabLayout() {
               tabIndex={active === i ? 0 : -1}
               onClick={() => go(i)}
               className={`flex-1 min-h-[44px] rounded-lg text-sm font-medium flex items-center justify-center gap-2 ${
-                active === i ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-600'
+                active === i ? 'bg-blue-50 text-blue-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               {t(tItem.labelKey)}
