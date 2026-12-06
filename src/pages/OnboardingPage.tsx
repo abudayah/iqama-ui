@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAddressGeocode } from '../hooks/useAddressGeocode';
 import { DEFAULT_THEME_COLOR, normalizeThemeColor, THEME_PRESETS } from '../logic/masjid-theme';
-import { completeMasjidOnboarding, fetchMe } from '../services/auth-service';
+import { completeMasjidOnboarding, fetchMe, logout } from '../services/auth-service';
 import { setSessionState } from '../store/session-store';
 
 const INPUT_CLASS =
@@ -43,6 +43,14 @@ export function OnboardingPage() {
     if (!slugEdited) setSlug(slugify(value));
   }
 
+  async function signOut() {
+    try {
+      await logout();
+    } finally {
+      setSessionState(null);
+    }
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSaving(true);
@@ -69,10 +77,13 @@ export function OnboardingPage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-gray-50 p-4">
       <section className="w-full max-w-2xl rounded-2xl border border-gray-200 bg-white p-5 shadow-theme-sm sm:p-8">
-        <div className="mb-6">
+        <div className="mb-6 flex items-start justify-between gap-4">
+          <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-brand-600">{t('onboarding.eyebrow')}</p>
           <h1 className="mt-2 text-2xl font-semibold text-gray-900">{t('onboarding.title')}</h1>
           <p className="mt-2 text-sm leading-6 text-gray-600">{t('onboarding.description')}</p>
+          </div>
+          <button type="button" onClick={() => void signOut()} className="min-h-[44px] shrink-0 rounded-lg border border-gray-200 px-3 text-sm font-medium text-gray-700 hover:bg-gray-50">{t('onboarding.signOut')}</button>
         </div>
         {error && <div role="alert" className="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</div>}
         <form onSubmit={submit} className="space-y-5">
