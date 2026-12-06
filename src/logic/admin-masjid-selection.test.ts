@@ -28,7 +28,15 @@ describe('resolveInitialAdminMasjidId', () => {
     expect(resolveInitialAdminMasjidId(masjids, 'masjid-al-noor')).toBe(2);
   });
 
-  it('defaults to Masjid Al-Hidayah when no selection is saved', () => {
+  it('prefers the saved masjid over an existing in-memory selection', () => {
+    expect(resolveInitialAdminMasjidId(masjids, 'masjid-al-noor', 1)).toBe(2);
+  });
+
+  it('preserves a valid current selection when no saved selection exists', () => {
+    expect(resolveInitialAdminMasjidId(masjids, null, 2)).toBe(2);
+  });
+
+  it('defaults to Masjid Al-Hidayah when no selection exists', () => {
     expect(resolveInitialAdminMasjidId(masjids, null)).toBe(1);
   });
 
