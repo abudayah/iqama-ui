@@ -31,33 +31,16 @@ function slugifyMasjidName(name: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
-function StatusBadge({
-  active,
-  activeLabel = 'Active',
-  inactiveLabel = 'Inactive',
-}: {
-  active: boolean;
-  activeLabel?: string;
-  inactiveLabel?: string;
-}) {
-  return (
-    <span
-      className={[
-        'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium',
-        active ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-600',
-      ].join(' ')}
-    >
-      <span
-        aria-hidden="true"
-        className={['h-1.5 w-1.5 rounded-full', active ? 'bg-emerald-500' : 'bg-gray-400'].join(
-          ' ',
-        )}
-      />
-      {active ? activeLabel : inactiveLabel}
-    </span>
-  );
+function StatusBadge({ status, active }: { status?: PlatformMasjid['status']; active: boolean }) {
+  const value = status ?? (active ? 'ACTIVE' : 'SUSPENDED');
+  const styles = value === 'ACTIVE' ? 'bg-emerald-50 text-emerald-700' : value === 'PENDING_APPROVAL' ? 'bg-amber-50 text-amber-800' : 'bg-rose-50 text-rose-700';
+  const label = value === 'ACTIVE' ? 'Active' : value === 'PENDING_APPROVAL' ? 'Pending approval' : 'Suspended';
+  const dot = value === 'ACTIVE' ? 'bg-emerald-500' : value === 'PENDING_APPROVAL' ? 'bg-amber-500' : 'bg-rose-500';
+  return <span className={['inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium', styles].join(' ')}>
+    <span aria-hidden="true" className={['h-1.5 w-1.5 rounded-full', dot].join(' ')} />
+    {label}
+  </span>;
 }
-
 export function PlatformPage() {
   const navigate = useNavigate();
   const { principal, setActiveMasjidId } = useAdminAuth();
@@ -196,15 +179,15 @@ export function PlatformPage() {
     }
   }
 
-  async function handleToggleMasjidStatus(m: PlatformMasjid) {
+  async function handleSetMasjidStatus(m: PlatformMasjid, status: 'ACTIVE' | 'SUSPENDED') {
     setError('');
     setStatusMessage('');
     try {
-      await updateMasjid(m.id, { isActive: !m.isActive });
-      setStatusMessage(`${m.name} ${m.isActive ? 'deactivated' : 'activated'}.`);
+      await updateMasjid(m.id, { status });
+      setStatusMessage(m.name + (status === 'ACTIVE' ? ' approved / activated.' : ' suspended.'));
       await refresh();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Unable to update masjid.');
+      setError(e instanceof Error ? e.message : 'Unable to update masjid status.');
     }
   }
 
@@ -250,7 +233,7 @@ export function PlatformPage() {
     );
   }
 
-  const activeMasjidCount = masjids.filter((m) => m.isActive).length;
+  const activeMasjidCount = masjids.filter((m) => (m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE').length;
   const totalAdmins = masjids.reduce((sum, m) => sum + (m._count?.admins ?? 0), 0);
   const totalApiKeys = masjids.reduce((sum, m) => sum + (m._count?.apiCredentials ?? 0), 0);
   const selectedMasjid = masjids.find((m) => m.id === selected) ?? null;
@@ -443,7 +426,7 @@ export function PlatformPage() {
                         <p className="truncate font-mono text-xs text-gray-500">{m.slug}</p>
                       </div>
                     </div>
-                    <StatusBadge active={m.isActive} />
+                    <StatusBadge status={m.status} active={m.isActive} />
                   </div>
 
                   <dl className="grid grid-cols-3 gap-2 rounded-xl bg-gray-50 p-3 text-xs">
@@ -465,7 +448,7 @@ export function PlatformPage() {
                     </div>
                   </dl>
 
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                     <button
                       type="button"
                       onClick={() => {
@@ -483,9 +466,12 @@ export function PlatformPage() {
                     >
                       Details
                     </button>
+                    {m.status === 'PENDING_APPROVAL' && (
+                      <button type="button" onClick={() => void handleSetMasjidStatus(m, 'ACTIVE')} className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-emerald-50 px-2.5 text-xs font-medium text-emerald-700 hover:bg-emerald-100">Approve</button>
+                    )}
                     <button
                       type="button"
-                      onClick={() => void handleToggleMasjidStatus(m)}
+                      onClick={() => void handleSetMasjidStatus(m, (m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE')}
                       className={[
                         'inline-flex min-h-[44px] items-center justify-center rounded-lg border px-2.5 text-xs font-medium transition',
                         m.isActive
@@ -493,7 +479,7 @@ export function PlatformPage() {
                           : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100',
                       ].join(' ')}
                     >
-                      {m.isActive ? 'Deactivate' : 'Activate'}
+                      {(m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE' ? 'Suspend' : 'Activate'}
                     </button>
                   </div>
                 </div>
