@@ -35,7 +35,7 @@ export function AdminAuthGate({ children }: AdminAuthGateProps) {
       setPrincipal(getSessionState().principal);
       setActiveMasjidIdState(getSessionState().activeMasjidId);
     });
-    if (!principal) {
+    if (!getSessionState().principal) {
       fetchMe()
         .then((session) => setSessionState(session, session.masjidId))
         .catch((error: unknown) => {

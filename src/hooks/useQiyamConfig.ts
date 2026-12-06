@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { fetchQiyamConfig, saveQiyamConfig } from '../services/hijri-calendar-service';
+import { subscribeSession } from '../store/session-store';
 
 export interface UseQiyamConfigResult {
   config: { hijri_year: number; start_time: string } | null;
@@ -46,6 +47,10 @@ export function useQiyamConfig(): UseQiyamConfigResult {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => subscribeSession(() => {
+    fetchQiyamConfig(true).then(setConfig).catch((err: unknown) => setError(err instanceof Error ? err : new Error(String(err))));
+  }), []);
 
   async function save(startTime: string): Promise<void> {
     setSaving(true);

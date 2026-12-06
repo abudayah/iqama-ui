@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { fetchEidPrayers } from '../services/hijri-calendar-service';
 import type { EidPrayerRecord } from '../types/index';
+import { subscribeSession } from '../store/session-store';
 
 export function useEidPrayers(
   date?: string,
@@ -47,6 +48,11 @@ export function useEidPrayers(
       cancelled = true;
     };
   }, [refetchCounter, date, admin]);
+
+  useEffect(() => {
+    if (!admin) return;
+    return subscribeSession(() => setRefetchCounter((count) => count + 1));
+  }, [admin]);
 
   return { records, loading, error, refetch };
 }

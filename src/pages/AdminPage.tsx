@@ -12,8 +12,13 @@ export function AdminPage() {
   const navigate = useNavigate();
   const [masjids, setMasjids] = useState<PlatformMasjid[]>([]);
   useEffect(() => {
-    if (principal.role === 'PLATFORM_ADMIN') listMasjids().then(setMasjids).catch(() => setMasjids([]));
-  }, [principal.role]);
+    if (principal.role === 'PLATFORM_ADMIN') {
+      listMasjids().then((items) => {
+        setMasjids(items);
+        if (activeMasjidId === null && items.length > 0) setActiveMasjidId(items[0]!.id);
+      }).catch(() => setMasjids([]));
+    }
+  }, [principal.role, activeMasjidId, setActiveMasjidId]);
   const selectedMasjid = masjids.find((m) => m.id === activeMasjidId);
   async function handleSignOut() {
     await signOut();
