@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAdminAuth } from '../components/AdminAuthGate';
 import { useAddressGeocode } from '../hooks/useAddressGeocode';
 import { normalizeThemeColor } from '../logic/masjid-theme';
@@ -43,9 +44,11 @@ function StatusBadge({ status, active }: { status?: PlatformMasjid['status']; ac
 }
 export function PlatformPage() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const { principal, setActiveMasjidId } = useAdminAuth();
   const [masjids, setMasjids] = useState<PlatformMasjid[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'ALL' | 'ACTIVE' | 'PENDING_APPROVAL' | 'SUSPENDED'>('ALL');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [statusMessage, setStatusMessage] = useState('');
@@ -239,14 +242,14 @@ export function PlatformPage() {
   const selectedMasjid = masjids.find((m) => m.id === selected) ?? null;
 
   const trimmedSearch = searchQuery.trim().toLowerCase();
-  const filteredMasjids = trimmedSearch
-    ? masjids.filter(
-        (m) =>
-          m.name.toLowerCase().includes(trimmedSearch) ||
-          m.slug.toLowerCase().includes(trimmedSearch) ||
-          m.timezone.toLowerCase().includes(trimmedSearch),
-      )
-    : masjids;
+  const filteredMasjids = masjids.filter((m) => {
+    const matchesSearch = !trimmedSearch ||
+      m.name.toLowerCase().includes(trimmedSearch) ||
+      m.slug.toLowerCase().includes(trimmedSearch) ||
+      m.timezone.toLowerCase().includes(trimmedSearch);
+    const status = m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED');
+    return matchesSearch && (statusFilter === 'ALL' || status === statusFilter);
+  });
 
   return (
     <section className="space-y-6">
@@ -381,16 +384,29 @@ export function PlatformPage() {
               {filteredMasjids.length}
             </span>
           </div>
-          {masjids.length > 1 && (
-            <div className="relative w-full sm:w-64">
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search masjids…"
-                aria-label="Search masjids"
-                className="min-h-[40px] w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
-              />
+          {masjids.length > 0 && (
+            <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+              {masjids.length > 1 && (
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search masjids…"
+                  aria-label="Search masjids"
+                  className="min-h-[40px] w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10 sm:w-64"
+                />
+              )}
+              <select
+                aria-label={t('masjidStatus.filterLabel')}
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
+                className="min-h-[40px] w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-800 shadow-theme-xs sm:w-48"
+              >
+                <option value="ALL">{t('masjidStatus.filterAll')}</option>
+                <option value="PENDING_APPROVAL">{t('masjidStatus.pending')}</option>
+                <option value="ACTIVE">{t('masjidStatus.active')}</option>
+                <option value="SUSPENDED">{t('masjidStatus.suspended')}</option>
+              </select>
             </div>
           )}
         </div>
