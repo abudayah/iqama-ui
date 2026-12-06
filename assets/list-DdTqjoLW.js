@@ -1,0 +1,1 @@
+import{O as e}from"./index-BZzhWwvC.js";function t(t){return t.join(e.language===`ar`?`، `:`, `)}export{t};

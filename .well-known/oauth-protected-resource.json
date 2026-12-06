@@ -1,0 +1,12 @@
+{
+  "resource": "https://iqama.theisbc.ca/api/v1/mcp",
+  "authorization_servers": [
+    "https://iqama.theisbc.ca/api/v1/mcp/oauth"
+  ],
+  "bearer_methods_supported": [
+    "header"
+  ],
+  "scopes_supported": [
+    "mcp:superadmin"
+  ]
+}

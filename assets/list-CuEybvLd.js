@@ -1,1 +1,0 @@
-import{D as e}from"./index-JUmOs7TE.js";function t(t){return t.join(e.language===`ar`?`، `:`, `)}export{t};
