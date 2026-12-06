@@ -1,4 +1,4 @@
-import{A as e,M as t,j as n,v as r,y as i}from"./index-BZzhWwvC.js";var a=t(n(),1),o=`https://your-engine.example.com`;function s(e){return((e?.trim()??``)||o).replace(/\/+$/,``)}function c(e){return`# Iqama Engine API Guide
+import{M as e,N as t,P as n,b as r,x as i}from"./index-DJaS-2Ph.js";var a=n(t(),1),o=`https://your-engine.example.com`;function s(e){return((e?.trim()??``)||o).replace(/\/+$/,``)}function c(e){return`# Iqama Engine API Guide
 
 Use this reference when building integrations or administration tooling against the Iqama Engine.
 
