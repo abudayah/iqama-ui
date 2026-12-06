@@ -13,7 +13,10 @@ export interface PrayerEntry {
 
 export interface DailySchedule {
   date: string; // YYYY-MM-DD
+  timezone?: string; // IANA timezone for the masjid, e.g. "America/Vancouver"
   hijri_date: string; // e.g. "Dhul Hijjah 25, 1446"
+  hijri_day?: number; // 1–30
+  hijri_month?: number; // 1–12
   day_of_week: string; // e.g. "Friday"
   is_dst: boolean;
   /** Day-level conflict flag, if the engine sends one. */
@@ -22,6 +25,7 @@ export interface DailySchedule {
   sunrise: string; // HH:mm
   dhuhr: PrayerEntry;
   asr: PrayerEntry;
+  asr_hanafi?: string;
   maghrib: PrayerEntry;
   isha: PrayerEntry;
   /** Eid prayer times — present only on Eid days */

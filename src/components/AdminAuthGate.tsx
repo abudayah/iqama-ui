@@ -42,6 +42,26 @@ export function AdminAuthGate({ children }: AdminAuthGateProps) {
   );
   const { resolvedDark } = useAdminColorMode();
   const [checking, setChecking] = useState(!principal);
+  const [connectionError, setConnectionError] = useState<string | null>(null);
+
+  const verifySession = () => {
+    setChecking(true);
+    setConnectionError(null);
+    fetchMe()
+      .then((session) => setSessionState(session, session.masjidId))
+      .catch((error: unknown) => {
+        if (error instanceof AuthError && (error.status === 401 || error.status === 403)) {
+          setSessionState(null);
+        } else {
+          setConnectionError(
+            error instanceof Error
+              ? error.message
+              : 'Unable to reach the server. Please check your connection and try again.',
+          );
+        }
+      })
+      .finally(() => setChecking(false));
+  };
 
   useEffect(() => {
     const unsubscribe = subscribeSession(() => {
@@ -49,13 +69,7 @@ export function AdminAuthGate({ children }: AdminAuthGateProps) {
       setActiveMasjidIdState(getSessionState().activeMasjidId);
     });
     if (!getSessionState().principal) {
-      fetchMe()
-        .then((session) => setSessionState(session, session.masjidId))
-        .catch((error: unknown) => {
-          if (error instanceof AuthError && error.status === 401) setSessionState(null);
-          else setSessionState(null);
-        })
-        .finally(() => setChecking(false));
+      verifySession();
     }
     return unsubscribe;
   }, []);
@@ -88,6 +102,25 @@ export function AdminAuthGate({ children }: AdminAuthGateProps) {
         role="status"
       >
         Checking administrator session…
+      </div>
+    );
+  if (connectionError && !principal)
+    return (
+      <div
+        className={[
+          'min-h-screen flex flex-col items-center justify-center gap-4 px-4 text-center',
+          resolvedDark ? 'bg-[#101828] text-gray-200' : 'bg-gray-50 text-gray-800',
+        ].join(' ')}
+        role="alert"
+      >
+        <p className="text-sm max-w-md">{connectionError}</p>
+        <button
+          type="button"
+          onClick={verifySession}
+          className="px-4 py-2 rounded-lg bg-[#465fff] text-white text-sm font-medium hover:bg-[#3641f5]"
+        >
+          Retry
+        </button>
       </div>
     );
   if (!principal)

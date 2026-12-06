@@ -1,5 +1,5 @@
 import { apiFetch } from '../api/api-client';
-import type { AuthPrincipal, AdminRole, MasjidStatus } from '../store/session-store';
+import type { AuthPrincipal, AdminRole, MasjidStatus, Permission } from '../store/session-store';
 
 export interface LoginResponse {
   account: {
@@ -9,6 +9,7 @@ export interface LoginResponse {
     avatarUrl?: string | null;
     role: AdminRole;
     masjidId: number | null;
+    permissions?: Permission[];
     masjid: { id: number; slug: string; name: string; status?: MasjidStatus } | null;
   };
   expiresAt: string;
@@ -52,6 +53,7 @@ export function principalFromLogin(response: LoginResponse): AuthPrincipal {
     masjidStatus: account.masjid?.status ?? null,
     authType: 'session',
     scopes: [],
+    ...(account.permissions ? { permissions: account.permissions } : {}),
   };
 }
 

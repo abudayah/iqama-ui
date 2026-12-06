@@ -47,7 +47,7 @@ const PRAYER_LABEL_KEYS: Record<string, string> = {
   'eid-prayer-2': 'prayers.secondPrayer',
 };
 
-/* ─── Time helpers ───────────────────────────────────────────────────────────── */
+import { getMasjidMinutesOfDay, parseMasjidTime } from '../logic/masjid-time';
 
 /** Parse "HH:mm" into minutes-since-midnight */
 function hhmm(s: string): number {
@@ -55,9 +55,9 @@ function hhmm(s: string): number {
   return h! * 60 + m!;
 }
 
-/** Current time as minutes-since-midnight (local) */
-function nowMinutes(now: Date): number {
-  return now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+/** Current time as minutes-since-midnight in the masjid's timezone */
+function nowMinutes(now: Date, timeZone?: string): number {
+  return getMasjidMinutesOfDay(now, timeZone);
 }
 
 /** Linear interpolation */
@@ -451,7 +451,7 @@ export function HeroBanner({
 }: HeroBannerProps) {
   const { t } = useTranslation();
   const now = simulatedNow ?? new Date();
-  const nowMin = nowMinutes(now);
+  const nowMin = nowMinutes(now, todaySchedule?.timezone ?? schedule?.timezone);
 
   /* ── Peek mode: override display with the peeked target's countdown ── */
   const isPeeking = !!peekPrayer && !!peekSchedule;
@@ -500,9 +500,7 @@ export function HeroBanner({
   const displayCountdown: CountdownState =
     isPeeking && peekSchedule && peekTimeStr
       ? (() => {
-          const [h, m] = peekTimeStr.split(':').map(Number);
-          const [y, mo, d] = peekSchedule.date.split('-').map(Number);
-          const targetDate = new Date(y!, mo! - 1, d!, h!, m!, 0, 0);
+          const targetDate = parseMasjidTime(peekSchedule.date, peekTimeStr, peekSchedule.timezone);
           const diffMs = targetDate.getTime() - now.getTime();
           if (diffMs <= 0) return { phase: 'done' as const, display: t('hero.allComplete') };
           const total = Math.floor(diffMs / 1000);

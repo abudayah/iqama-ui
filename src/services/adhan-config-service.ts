@@ -25,15 +25,7 @@ export function fetchAdhanConfig(): Promise<AdhanConfigResponse> {
 }
 
 export function fetchAdhanCatalog(): Promise<AdhanCatalogResponse> {
-  return Promise.resolve({
-    methods: [],
-    madhabValues: [],
-    highLatitudeRuleValues: [],
-    roundingValues: [],
-    shafaqValues: [],
-    polarCircleResolutionValues: [],
-    recommendedHighLatitudeRule: 'MiddleOfTheNight',
-  } as unknown as AdhanCatalogResponse);
+  return apiFetch<AdhanCatalogResponse>(`${BASE}/catalog`);
 }
 
 export function fetchTodaySchedule(today: string): Promise<DailySchedule> {
@@ -64,7 +56,6 @@ export function previewPeriod(
 ): Promise<PreviewResponse> {
   return apiFetch<PreviewResponse>(`${BASE}/preview`, {
     method: 'POST',
-    requiresAuth: true,
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       settings: JSON.stringify(settings),
@@ -85,7 +76,6 @@ export function applyBaseVersion(
 ): Promise<AdhanConfigVersion> {
   return apiFetch<AdhanConfigVersion>(`${BASE}/base`, {
     method: 'PUT',
-    requiresAuth: true,
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       settings: JSON.stringify(settings),
@@ -106,7 +96,6 @@ export function createPeriod(
 ): Promise<AdhanConfigPeriod> {
   return apiFetch<AdhanConfigPeriod>(`${BASE}/periods`, {
     method: 'POST',
-    requiresAuth: true,
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       label,

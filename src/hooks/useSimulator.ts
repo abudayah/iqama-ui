@@ -14,7 +14,8 @@
  *   - simTomorrowStr: YYYY-MM-DD for "tomorrow" in the simulation
  *   - isSimulating: true when any sim param is active
  */
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { getMasjidDateStr, getMasjidMinutesOfDay, parseMasjidTime } from '../logic/masjid-time';
 
 export interface SimulatorState {
   simNow: Date;
@@ -28,23 +29,14 @@ const TIME_RE = /^([01]\d|2[0-3]):([0-5]\d)$/;
 
 function addDays(dateStr: string, days: number): string {
   const [y, m, d] = dateStr.split('-').map(Number);
-  const dt = new Date(y!, m! - 1, d!);
-  dt.setDate(dt.getDate() + days);
-  const ny = dt.getFullYear();
-  const nm = String(dt.getMonth() + 1).padStart(2, '0');
-  const nd = String(dt.getDate()).padStart(2, '0');
+  const dt = new Date(Date.UTC(y!, m! - 1, d! + days));
+  const ny = dt.getUTCFullYear();
+  const nm = String(dt.getUTCMonth() + 1).padStart(2, '0');
+  const nd = String(dt.getUTCDate()).padStart(2, '0');
   return `${ny}-${nm}-${nd}`;
 }
 
-function todayLocalStr(): string {
-  const d = new Date();
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
-}
-
-export function useSimulator(): SimulatorState {
+export function useSimulator(timeZone?: string): SimulatorState {
   const params = new URLSearchParams(window.location.search);
   const rawDate = params.get('sim_date') ?? '';
   const rawTime = params.get('sim_time') ?? '';
@@ -53,22 +45,34 @@ export function useSimulator(): SimulatorState {
   const hasTime = TIME_RE.test(rawTime);
   const isSimulating = hasDate || hasTime;
 
-  const simDateStr = hasDate ? rawDate : todayLocalStr();
+  const [todayStr, setTodayStr] = useState(() => getMasjidDateStr(new Date(), timeZone));
+
+  // Keep todayStr accurate across masjid midnight on long-running displays
+  useEffect(() => {
+    if (hasDate) return;
+    setTodayStr(getMasjidDateStr(new Date(), timeZone));
+    const id = window.setInterval(() => {
+      const next = getMasjidDateStr(new Date(), timeZone);
+      setTodayStr((prev) => (prev === next ? prev : next));
+    }, 30_000);
+    return () => window.clearInterval(id);
+  }, [hasDate, timeZone]);
+
+  const simDateStr = hasDate ? rawDate : todayStr;
   const simTomorrowStr = addDays(simDateStr, 1);
 
-  // Memoize simNow so it's a stable Date reference for the same URL params.
-  // Without this, a new Date is created on every render, causing infinite
-  // re-render loops in hooks that depend on simulatedNow.
   const simNow = useMemo(() => {
-    const [y, mo, d] = simDateStr.split('-').map(Number);
-    const real = new Date();
-    const hours = hasTime ? parseInt(rawTime.slice(0, 2), 10) : real.getHours();
-    const minutes = hasTime ? parseInt(rawTime.slice(3, 5), 10) : real.getMinutes();
-    const seconds = hasTime ? 0 : real.getSeconds();
-    return new Date(y!, mo! - 1, d!, hours, minutes, seconds, 0);
-    // rawDate and rawTime are primitives — stable as long as the URL doesn't change
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rawDate, rawTime]);
+    if (hasTime) {
+      return parseMasjidTime(simDateStr, rawTime, timeZone);
+    }
+    if (hasDate) {
+      const mins = Math.floor(getMasjidMinutesOfDay(new Date(), timeZone));
+      const hh = String(Math.floor(mins / 60) % 24).padStart(2, '0');
+      const mm = String(mins % 60).padStart(2, '0');
+      return parseMasjidTime(simDateStr, `${hh}:${mm}`, timeZone);
+    }
+    return new Date();
+  }, [hasDate, hasTime, rawTime, simDateStr, timeZone]);
 
   return { simNow, simDateStr, simTomorrowStr, isSimulating };
 }

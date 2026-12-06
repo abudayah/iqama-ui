@@ -220,10 +220,18 @@ export function RamadanEidPage() {
   const handleModalSubmit = useCallback(
     async (payload: SubmitOverridePayload) => {
       if (!payload.eidConfig) throw new Error('Eid prayer details are required.');
+      if (pendingChoice !== null && pendingChoice !== 'astronomical') {
+        await submitOverride(payload);
+        setPendingChoice(null);
+        setSightingSuccess(true);
+        refetchStatus();
+        refetch();
+        return;
+      }
       await saveEidPrayers({ ...payload.eidConfig, hijriYear: payload.hijriYear });
       refetch();
     },
-    [refetch],
+    [pendingChoice, refetch, refetchStatus],
   );
 
   const handleModalClose = useCallback(() => {
