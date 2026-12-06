@@ -52,7 +52,8 @@ export async function apiFetch<T>(
       path.startsWith('/api/v1/auth/') ||
       path.startsWith('/api/v1/partner/admin/') ||
       path.startsWith('/api/v1/platform/') ||
-      path.startsWith('/api/v1/onboarding/');
+      path.startsWith('/api/v1/onboarding/') ||
+      path.startsWith('/api/v1/mcp/oauth/');
     if (response.status === 401 && isAdminRoute) setSessionState(null);
     throw new AuthError(response.status, `Authentication failed: ${response.status}`);
   }

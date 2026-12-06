@@ -39,6 +39,9 @@ const PlatformPage = lazy(() =>
 const PlatformMcpPage = lazy(() =>
   import('./pages/PlatformMcpPage').then((m) => ({ default: m.PlatformMcpPage })),
 );
+const McpAuthorizePage = lazy(() =>
+  import('./pages/McpAuthorizePage').then((m) => ({ default: m.McpAuthorizePage })),
+);
 const StaffPage = lazy(() => import('./pages/StaffPage').then((m) => ({ default: m.StaffPage })));
 const ApiDocsPage = lazy(() =>
   import('./pages/ApiDocsPage').then((m) => ({ default: m.ApiDocsPage })),
@@ -61,6 +64,14 @@ function AppRoutes() {
           <Route path="/" element={<PrayerViewerPage />} />
           <Route path="/widget" element={<WidgetPage />} />
           <Route path="/widget/:masjidSlug" element={<WidgetPage />} />
+          <Route
+            path="/admin/mcp-authorize"
+            element={
+              <AdminAuthGate>
+                <McpAuthorizePage />
+              </AdminAuthGate>
+            }
+          />
           <Route
             path="/admin"
             element={

@@ -221,12 +221,22 @@ export function PlatformMcpPage() {
                 <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-50 text-xs font-semibold text-brand-600">
                   1
                 </span>
-                <div>
-                  <span className="font-medium text-gray-900">Open Claude Desktop</span> on Mac or
-                  Windows (connected once by your masjid engineer).{' '}
-                  <span className="text-gray-500">
-                    Claude.ai in the browser does not yet accept bearer-token connectors.
+                <div className="min-w-0 flex-1">
+                  <span className="font-medium text-gray-900">
+                    Connect in Claude.ai (Web &amp; Mobile)
+                  </span>{' '}
+                  — open <span className="font-medium text-gray-900">claude.ai</span> →{' '}
+                  <span className="font-medium text-gray-900">
+                    Settings → Connectors → Add custom connector
                   </span>
+                  , paste this link, click <span className="font-medium text-gray-900">Connect</span>
+                  , and sign in with your Super Admin Google account:
+                  <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5">
+                    <code dir="ltr" className="break-all font-mono text-xs font-medium text-gray-900">
+                      {resolvedEndpoint}
+                    </code>
+                    <CopyButton value={resolvedEndpoint} label="Copy Claude connector link" />
+                  </div>
                 </div>
               </li>
               <li className="flex gap-3">

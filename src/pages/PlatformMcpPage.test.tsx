@@ -95,7 +95,9 @@ describe('PlatformMcpPage', () => {
       screen.getByRole('button', { name: /Advanced \/ Technical setup/i }),
     );
     expect(screen.getByText('Token configured & ready')).toBeInTheDocument();
-    expect(screen.getByText('https://api.masjid.example.com/api/v1/mcp')).toBeInTheDocument();
+    expect(
+      screen.getAllByText('https://api.masjid.example.com/api/v1/mcp').length,
+    ).toBeGreaterThanOrEqual(2);
     expect(screen.getByText('openssl rand -hex 32')).toBeInTheDocument();
     expect(screen.getByText(/"mcp-remote"/)).toBeInTheDocument();
     expect(screen.getByText('get_schedule')).toBeInTheDocument();
