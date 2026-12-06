@@ -700,6 +700,7 @@ const ar: I18nKeys = {
     suspended: 'معلّق',
     approve: 'موافقة',
     suspend: 'تعليق',
+    activate: 'تفعيل',
     filterLabel: 'تصفية حسب الحالة',
     filterAll: 'كل الحالات',
   },
