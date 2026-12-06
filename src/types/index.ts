@@ -51,6 +51,19 @@ export interface Override {
 // Payload used when creating or updating an override (id excluded)
 export type OverridePayload = Omit<Override, 'id'>;
 
+export interface PublicMasjid {
+  id: number;
+  name: string;
+  slug: string;
+  address?: string | null;
+  latitude: number;
+  longitude: number;
+  timezone: string;
+  logoUrl?: string | null;
+  themeColor?: string | null;
+  isDefault?: boolean;
+}
+
 export interface AppConfig {
   baseUrl: string;
   apiKey: string;
@@ -59,6 +72,7 @@ export interface AppConfig {
 export const CONFIG_KEYS = {
   BASE_URL: 'iqama_ui_base_url',
   API_KEY: 'iqama_ui_api_key',
+  SELECTED_MASJID_SLUG: 'iqama_ui_selected_masjid_slug',
 } as const;
 
 export type CountdownPhase = 'to_azan' | 'to_iqama' | 'done';

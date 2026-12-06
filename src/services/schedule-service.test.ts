@@ -48,6 +48,20 @@ describe('fetchScheduleForDate', () => {
     expect(result).toEqual(fixtureSchedule);
   });
 
+  it('passes masjid query param when masjidSlug is provided', async () => {
+    let seenMasjid: string | null = null;
+    server.use(
+      http.get(`${BASE_URL}/api/v1/schedule`, ({ request }) => {
+        seenMasjid = new URL(request.url).searchParams.get('masjid');
+        return HttpResponse.json(fixtureSchedule);
+      }),
+    );
+
+    await fetchScheduleForDate('2025-01-15', undefined, 'masjid-al-noor');
+
+    expect(seenMasjid).toBe('masjid-al-noor');
+  });
+
   it('throws an error on non-2xx response (500)', async () => {
     server.use(
       http.get(`${BASE_URL}/api/v1/schedule`, () => {

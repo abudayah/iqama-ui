@@ -4,8 +4,16 @@ import { apiFetch } from '../api/api-client';
 export async function fetchScheduleForDate(
   date: string,
   signal?: AbortSignal,
+  masjidSlug?: string,
 ): Promise<DailySchedule> {
-  return apiFetch<DailySchedule>(`/api/v1/schedule?date=${date}`, signal ? { signal } : undefined);
+  const params = new URLSearchParams({ date });
+  if (masjidSlug) {
+    params.set('masjid', masjidSlug);
+  }
+  return apiFetch<DailySchedule>(
+    `/api/v1/schedule?${params.toString()}`,
+    signal ? { signal } : undefined,
+  );
 }
 
 export async function fetchScheduleForRange(

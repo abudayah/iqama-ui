@@ -102,8 +102,10 @@ export interface I18nKeys {
   footer: {
     aria: string;
     masjidName: string;
+    switchMasjidAria: string;
     directions: string;
     directionsAria: string;
+    directionsToAria: string;
     install: string;
     installAria: string;
     adminAria: string;
@@ -783,6 +785,25 @@ export interface I18nKeys {
     agentDocShowPreview: string;
     agentDocHidePreview: string;
   };
+  masjidSwitcher: {
+    title: string;
+    closeAria: string;
+    searchPlaceholder: string;
+    searchAria: string;
+    nearest: string;
+    selected: string;
+    locating: string;
+    locationDenied: string;
+    distanceKm: string;
+    distanceM: string;
+    loading: string;
+    loadFailed: string;
+    empty: string;
+    notFoundTitle: string;
+    notFoundBody: string;
+    chooseAnother: string;
+    goToDefault: string;
+  };
 }
 
 const en: I18nKeys = {
@@ -883,8 +904,10 @@ const en: I18nKeys = {
   footer: {
     aria: 'Site footer',
     masjidName: 'Masjid Al-Hidayah',
+    switchMasjidAria: 'Change masjid (currently {{masjid}})',
     directions: 'Directions',
     directionsAria: 'Get directions to Masjid Al-Hidayah',
+    directionsToAria: 'Get directions to {{masjid}}',
     install: 'Install',
     installAria: 'Install this app on your device',
     adminAria: 'Admin panel',
@@ -1643,6 +1666,25 @@ const en: I18nKeys = {
     agentDocCopyAria: 'Copy {{filename}}',
     agentDocShowPreview: 'Preview Markdown',
     agentDocHidePreview: 'Hide preview',
+  },
+  masjidSwitcher: {
+    title: 'Select Masjid',
+    closeAria: 'Close masjid selector',
+    searchPlaceholder: 'Search by masjid name or location…',
+    searchAria: 'Search masjids',
+    nearest: 'Nearest',
+    selected: 'Selected',
+    locating: 'Finding nearest masjid…',
+    locationDenied: 'Location access off — showing all masjids.',
+    distanceKm: '{{value}} km',
+    distanceM: '{{value}} m',
+    loading: 'Loading masjids…',
+    loadFailed: 'Could not load the masjid list.',
+    empty: 'No masjids match your search.',
+    notFoundTitle: 'Masjid not found',
+    notFoundBody: 'We could not find an active masjid for "{{slug}}".',
+    chooseAnother: 'Choose a masjid',
+    goToDefault: 'Go to default masjid',
   },
 };
 

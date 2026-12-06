@@ -60,6 +60,7 @@ function AppRoutes() {
         <Routes>
           <Route path="/" element={<PrayerViewerPage />} />
           <Route path="/widget" element={<WidgetPage />} />
+          <Route path="/widget/:masjidSlug" element={<WidgetPage />} />
           <Route
             path="/admin"
             element={
@@ -137,6 +138,7 @@ function AppRoutes() {
               }
             />
           </Route>
+          <Route path="/:masjidSlug" element={<PrayerViewerPage />} />
         </Routes>
       </Suspense>
     </ConfigGate>

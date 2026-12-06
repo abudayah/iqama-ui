@@ -13,11 +13,12 @@ function isAbortError(err: unknown): boolean {
   );
 }
 
-export function useSchedule(date: string) {
+export function useSchedule(date: string, masjidSlug?: string) {
   const [data, setData] = useState<DailySchedule | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const prevSlugRef = useRef<string | undefined>(masjidSlug);
 
   const load = useCallback(
     async (silent = false) => {
@@ -30,7 +31,7 @@ export function useSchedule(date: string) {
         setError(null);
       }
       try {
-        const result = await fetchScheduleForDate(date, controller.signal);
+        const result = await fetchScheduleForDate(date, controller.signal, masjidSlug);
         if (controller.signal.aborted) return;
         setData(result);
         setError(null);
@@ -45,10 +46,14 @@ export function useSchedule(date: string) {
         }
       }
     },
-    [date],
+    [date, masjidSlug],
   );
 
   useEffect(() => {
+    if (prevSlugRef.current !== masjidSlug) {
+      prevSlugRef.current = masjidSlug;
+      setData(null);
+    }
     void load(false);
     const onVisible = () => {
       if (document.visibilityState === 'visible') void load(true);

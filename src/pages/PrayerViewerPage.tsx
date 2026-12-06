@@ -1,7 +1,10 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
+import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { ApiError } from '../api/errors';
 import type { DailySchedule } from '../types/index';
 import type { PeekTarget } from '../components/HeroBanner';
+import { useActiveMasjid } from '../hooks/useActiveMasjid';
 import { useSchedule } from '../hooks/useSchedule';
 import { usePrayerContext } from '../hooks/usePrayerContext';
 import { useSimulator } from '../hooks/useSimulator';
@@ -10,12 +13,31 @@ import { PrayerTable } from '../components/PrayerTable';
 import { HeroBanner } from '../components/HeroBanner';
 import { SimulatorBanner } from '../components/SimulatorBanner';
 import { PublicFooter } from '../components/PublicFooter';
+import { MasjidSwitcherModal } from '../components/MasjidSwitcherModal';
 
 const PEEK_DURATION_MS = 4_000;
 
 export function PrayerViewerPage() {
   const { t } = useTranslation();
+  const { masjidSlug } = useParams<{ masjidSlug?: string }>();
   const [activeTab, setActiveTab] = useState<'today' | 'tomorrow'>('today');
+  const [switcherOpen, setSwitcherOpen] = useState(false);
+
+  const {
+    masjids,
+    masjidsLoading,
+    masjidsError,
+    refetchMasjids,
+    activeMasjid,
+    effectiveSlug,
+    notFound,
+    selectMasjid,
+    goToDefault,
+  } = useActiveMasjid(masjidSlug, { useSavedDefault: true });
+
+  useEffect(() => {
+    document.title = activeMasjid?.name ? `${activeMasjid.name} — Iqama` : 'Iqama';
+  }, [activeMasjid?.name]);
 
   /* ── Peek state ── */
   const [peekedPrayer, setPeekedPrayer] = useState<PeekTarget | null>(null);
@@ -67,26 +89,30 @@ export function PrayerViewerPage() {
     [peekedPrayer],
   );
 
-  const { simNow, simDateStr, simTomorrowStr, isSimulating } = useSimulator();
+  const { simNow, simDateStr, simTomorrowStr, isSimulating } = useSimulator(activeMasjid?.timezone);
 
   const {
     data: todaySchedule,
     loading: todayLoading,
     error: todayError,
     refetch: refetchToday,
-  } = useSchedule(simDateStr);
+  } = useSchedule(simDateStr, effectiveSlug);
 
   const {
     data: tomorrowSchedule,
     error: tomorrowError,
     refetch: refetchTomorrow,
-  } = useSchedule(simTomorrowStr);
+  } = useSchedule(simTomorrowStr, effectiveSlug);
+
+  const isMasjidNotFound =
+    notFound ||
+    (Boolean(masjidSlug) && todayError instanceof ApiError && todayError.status === 404);
 
   /* Single source of truth for all time-aware state */
   const { countdownMode, nextPrayer, nextSchedule, countdown, hijriDay, hijriMonth, tick } =
     usePrayerContext(todaySchedule, tomorrowSchedule, isSimulating ? simNow : undefined);
 
-  const isLoading = todayLoading;
+  const isLoading = todayLoading && !isMasjidNotFound;
   const error = activeTab === 'today' ? todayError : tomorrowError;
   const refetch = activeTab === 'today' ? refetchToday : refetchTomorrow;
 
@@ -131,8 +157,41 @@ export function PrayerViewerPage() {
           </div>
         )}
 
+        {/* Not found state for unknown/inactive masjid slug */}
+        {isMasjidNotFound && (
+          <div className="bg-white rounded-t-3xl px-6 pt-6 pb-6">
+            <div
+              className="bg-amber-50 border border-amber-200 rounded-xl p-5 text-center space-y-3"
+              role="alert"
+            >
+              <h2 className="text-base font-semibold text-gray-900">
+                {t('masjidSwitcher.notFoundTitle')}
+              </h2>
+              <p className="text-sm text-gray-600">
+                {t('masjidSwitcher.notFoundBody', { slug: masjidSlug ?? '' })}
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setSwitcherOpen(true)}
+                  className="bg-teal-600 text-white px-4 py-2 rounded-xl text-sm font-medium min-h-[44px] cursor-pointer"
+                >
+                  {t('masjidSwitcher.chooseAnother')}
+                </button>
+                <button
+                  type="button"
+                  onClick={goToDefault}
+                  className="bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-xl text-sm font-medium min-h-[44px] cursor-pointer"
+                >
+                  {t('masjidSwitcher.goToDefault')}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Error state */}
-        {error && !isLoading && (
+        {error && !isLoading && !isMasjidNotFound && (
           <div className="bg-white rounded-t-3xl px-6 pt-6">
             <div
               className="bg-red-50 border border-red-200 rounded-xl p-4 text-center"
@@ -150,7 +209,7 @@ export function PrayerViewerPage() {
         )}
 
         {/* Prayer table — rendered once today's data is ready */}
-        {todaySchedule && !isLoading && (
+        {todaySchedule && !isLoading && !isMasjidNotFound && (
           <PrayerTable
             todaySchedule={todaySchedule}
             tomorrowSchedule={tomorrowSchedule ?? null}
@@ -167,7 +226,22 @@ export function PrayerViewerPage() {
         )}
       </div>
 
-      <PublicFooter />
+      <PublicFooter
+        activeMasjid={activeMasjid}
+        onOpenSwitcher={() => setSwitcherOpen(true)}
+        switcherOpen={switcherOpen}
+      />
+
+      <MasjidSwitcherModal
+        open={switcherOpen}
+        masjids={masjids}
+        loading={masjidsLoading}
+        error={masjidsError}
+        activeMasjidSlug={activeMasjid?.slug}
+        onSelect={selectMasjid}
+        onRetry={() => void refetchMasjids()}
+        onClose={() => setSwitcherOpen(false)}
+      />
     </div>
   );
 }

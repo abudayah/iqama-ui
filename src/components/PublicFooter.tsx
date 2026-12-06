@@ -2,8 +2,33 @@ import { useInstallPrompt } from '../hooks/useInstallPrompt';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { LangToggle } from './LangToggle';
+import type { PublicMasjid } from '../types/index';
+import { buildMasjidDirectionsUrl } from '../logic/masjid-distance';
 
-const DIRECTIONS_URL = 'https://maps.app.goo.gl/UFtWUajt1Q4Xib3B8';
+function ChevronIcon() {
+  return (
+    <svg
+      width="12"
+      height="12"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="shrink-0"
+    >
+      <polyline points="6 9 12 15 18 9" />
+    </svg>
+  );
+}
+
+export interface PublicFooterProps {
+  activeMasjid?: PublicMasjid | null | undefined;
+  onOpenSwitcher?: (() => void) | undefined;
+  switcherOpen?: boolean | undefined;
+}
 
 function DirectionsIcon() {
   return (
@@ -62,9 +87,18 @@ function GearIcon() {
   );
 }
 
-export function PublicFooter() {
+export function PublicFooter({
+  activeMasjid,
+  onOpenSwitcher,
+  switcherOpen = false,
+}: PublicFooterProps = {}) {
   const { t } = useTranslation();
   const { canInstall, triggerInstall } = useInstallPrompt();
+  const masjidLabel = activeMasjid?.name ?? t('footer.masjidName');
+  const directionsUrl = buildMasjidDirectionsUrl(activeMasjid);
+  const directionsAria = activeMasjid?.name
+    ? t('footer.directionsToAria', { masjid: activeMasjid.name })
+    : t('footer.directionsAria');
 
   return (
     <footer
@@ -73,18 +107,36 @@ export function PublicFooter() {
       aria-label={t('footer.aria')}
       style={{ background: '#ffffff', borderTop: '1px solid #f0f0f0' }}
     >
-      <div className="max-w-lg mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
-        <span style={{ fontSize: '11px', color: '#999', letterSpacing: '0.02em' }}>
-          {t('footer.masjidName')}
-        </span>
+      <div className="max-w-lg mx-auto px-4 py-1 flex items-center justify-between gap-2">
+        {onOpenSwitcher ? (
+          <button
+            type="button"
+            onClick={onOpenSwitcher}
+            aria-haspopup="dialog"
+            aria-expanded={switcherOpen}
+            aria-label={t('footer.switchMasjidAria', { masjid: masjidLabel })}
+            className="min-h-[44px] flex items-center gap-1 min-w-0 max-w-[46%] text-start transition-colors hover:text-gray-700 cursor-pointer bg-transparent border-0 p-0"
+            style={{ fontSize: '12px', color: '#666', letterSpacing: '0.01em' }}
+          >
+            <span className="truncate font-medium">{masjidLabel}</span>
+            <ChevronIcon />
+          </button>
+        ) : (
+          <span
+            className="py-1.5 truncate"
+            style={{ fontSize: '11px', color: '#999', letterSpacing: '0.02em' }}
+          >
+            {masjidLabel}
+          </span>
+        )}
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5 shrink-0">
           <a
-            href={DIRECTIONS_URL}
+            href={directionsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={t('footer.directionsAria')}
-            className="flex items-center gap-1 transition-colors hover:text-gray-600"
+            aria-label={directionsAria}
+            className="min-h-[44px] flex items-center gap-1 transition-colors hover:text-gray-600"
             style={{
               fontSize: '11px',
               color: '#888',
