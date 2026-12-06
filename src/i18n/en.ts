@@ -603,6 +603,7 @@ export interface I18nKeys {
     pendingTitle: string; pendingDescription: string; suspendedTitle: string;
     suspendedDescription: string; active: string; pending: string; suspended: string;
     approve: string; suspend: string;
+    filterLabel: string; filterAll: string;
   };
   logo: {
     title: string; description: string; choose: string; upload: string; remove: string;
@@ -1276,6 +1277,8 @@ const en: I18nKeys = {
     suspended: 'Suspended',
     approve: 'Approve',
     suspend: 'Suspend',
+    filterLabel: 'Filter by status',
+    filterAll: 'All statuses',
   },
   logo: {
     title: 'Masjid logo',
