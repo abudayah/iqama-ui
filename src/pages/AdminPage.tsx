@@ -193,7 +193,9 @@ export function AdminPage() {
     (principal.role === 'PLATFORM_ADMIN' ? selectedMasjid?.themeColor : activeProfile?.themeColor);
   const themeStyle = buildBrandThemeVars(currentThemeColor);
   const rawLogoUrl = principal.role === 'PLATFORM_ADMIN' ? selectedMasjid?.logoUrl : activeProfile?.logoUrl;
-  const currentLogoUrl = rawLogoUrl ? (rawLogoUrl.startsWith('http') ? rawLogoUrl : new URL(rawLogoUrl, getConfig().baseUrl).toString()) : null;
+  const currentLogoUrl = rawLogoUrl && currentMasjidStatus !== 'PENDING_APPROVAL' && currentMasjidStatus !== 'SUSPENDED'
+    ? (rawLogoUrl.startsWith('http') ? rawLogoUrl : new URL(rawLogoUrl, getConfig().baseUrl).toString())
+    : null;
   const currentMasjidStatus = principal.role === 'PLATFORM_ADMIN' ? selectedMasjid?.status : (activeProfile?.status ?? principal.masjidStatus);
   const masjidInitial = (currentMasjidName.trim().slice(0, 1) || 'I').toUpperCase();
 
