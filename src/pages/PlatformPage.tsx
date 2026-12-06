@@ -482,9 +482,6 @@ export function PlatformPage() {
                     >
                       Details
                     </button>
-                    {m.status === 'PENDING_APPROVAL' && (
-                      <button type="button" onClick={() => void handleSetMasjidStatus(m, 'ACTIVE')} className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-emerald-50 px-2.5 text-xs font-medium text-emerald-700 hover:bg-emerald-100">Approve</button>
-                    )}
                     <button
                       type="button"
                       onClick={() => void handleSetMasjidStatus(m, (m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE')}
@@ -495,7 +492,7 @@ export function PlatformPage() {
                           : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100',
                       ].join(' ')}
                     >
-                      {(m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE' ? 'Suspend' : 'Activate'}
+                      {(m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE' ? 'Suspend' : m.status === 'PENDING_APPROVAL' ? 'Approve' : 'Activate'}
                     </button>
                   </div>
                 </div>
@@ -575,9 +572,6 @@ export function PlatformPage() {
                           >
                             Details
                           </button>
-                          {m.status === 'PENDING_APPROVAL' && (
-                            <button type="button" onClick={() => void handleSetMasjidStatus(m, 'ACTIVE')} className="inline-flex min-h-[36px] items-center rounded-lg bg-emerald-50 px-3 text-xs font-medium text-emerald-700 hover:bg-emerald-100">Approve</button>
-                          )}
                           <button
                             type="button"
                             onClick={() => void handleSetMasjidStatus(m, (m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE')}
