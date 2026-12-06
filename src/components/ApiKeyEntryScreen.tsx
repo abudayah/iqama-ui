@@ -2,7 +2,8 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AuthError, ApiError } from '../api/errors';
-import { login } from '../services/auth-service';
+import { login, loginWithGoogle, principalFromLogin } from '../services/auth-service';
+import { GoogleSignInButton } from './GoogleSignInButton';
 import type { AuthPrincipal } from '../store/session-store';
 
 interface ApiKeyEntryScreenProps {
@@ -23,15 +24,7 @@ export function ApiKeyEntryScreen({ onAuthenticated }: ApiKeyEntryScreenProps) {
     setError('');
     try {
       const response = await login(username.trim(), password);
-      const account = response.account;
-      onAuthenticated({
-        actorId: account.id,
-        username: account.username,
-        role: account.role,
-        masjidId: account.masjidId,
-        authType: 'session',
-        scopes: [],
-      });
+      onAuthenticated(principalFromLogin(response));
     } catch (err) {
       if (err instanceof AuthError && err.status === 401) {
         setError('Incorrect username or password.');
@@ -39,6 +32,25 @@ export function ApiKeyEntryScreen({ onAuthenticated }: ApiKeyEntryScreenProps) {
         setError(t('api.tooManyRequests'));
       } else {
         setError(err instanceof Error ? err.message : 'Unable to sign in. Please try again.');
+      }
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleGoogleCredential(idToken: string) {
+    setLoading(true);
+    setError('');
+    try {
+      const response = await loginWithGoogle(idToken);
+      onAuthenticated(principalFromLogin(response));
+    } catch (err) {
+      if (err instanceof AuthError && err.status === 403) {
+        setError('Google sign-up is not enabled for new accounts. Ask your platform administrator for access.');
+      } else if (err instanceof ApiError && err.status === 429) {
+        setError(t('api.tooManyRequests'));
+      } else {
+        setError(err instanceof Error ? err.message : 'Unable to sign in with Google.');
       }
     } finally {
       setLoading(false);
@@ -70,6 +82,14 @@ export function ApiKeyEntryScreen({ onAuthenticated }: ApiKeyEntryScreenProps) {
           >
             {error}
           </p>
+        )}
+        <GoogleSignInButton onCredential={(token) => void handleGoogleCredential(token)} disabled={loading} />
+        {import.meta.env.VITE_GOOGLE_CLIENT_ID && (
+          <div className="mt-5 flex items-center gap-3 text-xs text-gray-400" aria-hidden="true">
+            <span className="h-px flex-1 bg-gray-200" />
+            <span>or sign in with your account</span>
+            <span className="h-px flex-1 bg-gray-200" />
+          </div>
         )}
         <label className="mb-1.5 block text-sm font-medium text-gray-700" htmlFor="admin-username">
           Username
