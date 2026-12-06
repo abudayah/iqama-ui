@@ -102,6 +102,18 @@ function DayRows({
 
   return (
     <div className="px-3 pb-4 space-y-1">
+      {/* Column labels for Azan / Iqama clarity */}
+      <div
+        className="flex items-center justify-between px-4 pb-1 text-[11px] font-semibold uppercase tracking-wider text-gray-400"
+        aria-hidden="true"
+      >
+        <span />
+        <div className="flex items-center gap-4">
+          <span className="w-16 text-end">{t('common.azan')}</span>
+          <span className="w-16 text-end">{t('common.iqama')}</span>
+        </div>
+      </div>
+
       {/* Fajr */}
       <PrayerRow
         name="fajr"

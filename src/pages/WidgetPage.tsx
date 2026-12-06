@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSchedule } from '../hooks/useSchedule';
 import { usePrayerContext } from '../hooks/usePrayerContext';
@@ -9,9 +10,21 @@ export function WidgetPage() {
   const { t } = useTranslation();
   const { simNow, simDateStr, simTomorrowStr, isSimulating } = useSimulator();
 
-  const { data: todaySchedule, loading: todayLoading, error: todayError } = useSchedule(simDateStr);
+  const {
+    data: todaySchedule,
+    loading: todayLoading,
+    error: todayError,
+    refetch: refetchToday,
+  } = useSchedule(simDateStr);
 
   const { data: tomorrowSchedule } = useSchedule(simTomorrowStr);
+
+  // Auto-retry on transient errors so unattended masjid TVs/embeds self-heal
+  useEffect(() => {
+    if (!todayError) return;
+    const id = window.setInterval(() => void refetchToday(), 30_000);
+    return () => window.clearInterval(id);
+  }, [todayError, refetchToday]);
 
   const { nextPrayer, nextSchedule, countdown, countdownMode, hijriDay, hijriMonth, tick } =
     usePrayerContext(
@@ -32,7 +45,7 @@ export function WidgetPage() {
         <HeroBanner
           nextPrayer={nextPrayer}
           countdown={countdown}
-          schedule={todaySchedule ?? null}
+          schedule={nextSchedule ?? todaySchedule ?? null}
           todaySchedule={todaySchedule ?? null}
           countdownMode={countdownMode}
           hijriDay={hijriDay}

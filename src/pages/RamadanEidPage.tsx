@@ -6,6 +6,7 @@ import { useQiyamConfig } from '../hooks/useQiyamConfig';
 import { EidPrayerModal } from '../components/EidPrayerModal';
 import { submitOverride, deleteOverride, saveEidPrayers } from '../services/hijri-calendar-service';
 import { useAdminAuth } from '../components/AdminAuthGate';
+import { hasPermission } from '../logic/permissions';
 import { calculateEidDate } from '../logic/calculate-eid-date';
 import i18n from '../i18n';
 import type { EidType, EidPrayerRecord, SubmitOverridePayload } from '../types/index';
@@ -79,7 +80,7 @@ export function computeConsequenceText(
 export function RamadanEidPage() {
   const { t, i18n } = useTranslation();
   const { principal } = useAdminAuth();
-  const moonSightingReadOnly = principal.role === 'MASJID_ADMIN';
+  const moonSightingReadOnly = !hasPermission(principal, 'platform:governance:write');
 
   // ── Hooks ──
   const {
@@ -631,7 +632,8 @@ export function RamadanEidPage() {
             );
           })()}
           sunriseTime="06:00"
-          hijriYear={status?.hijriYear ?? new Date().getFullYear()}
+          initialPrayers={records.find((r) => r.type === editingEidType)?.prayers}
+          hijriYear={status?.hijriYear ?? 1447}
           hijriMonth={editingEidType === 'EID_AL_FITR' ? 9 : 11}
           length={typeof pendingChoice === 'number' ? pendingChoice : 29}
           onSubmit={handleModalSubmit}

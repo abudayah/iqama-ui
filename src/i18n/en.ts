@@ -11,6 +11,7 @@ export interface I18nKeys {
     ramadanEid: string;
     adhan: string;
     masjid: string;
+    staff: string;
     platform: string;
   };
   common: {
@@ -24,6 +25,8 @@ export interface I18nKeys {
     details: string;
     save: string;
     confirm: string;
+    azan: string;
+    iqama: string;
   };
   hijriMonths: {
     muharram: string;
@@ -656,6 +659,7 @@ const en: I18nKeys = {
     ramadanEid: 'Ramadan & Eid',
     adhan: 'Adhan',
     masjid: 'Masjid',
+    staff: 'Users & Roles',
     platform: 'Platform',
   },
   common: {
@@ -669,6 +673,8 @@ const en: I18nKeys = {
     details: 'Details',
     save: 'Save',
     confirm: 'Confirm',
+    azan: 'Azan',
+    iqama: 'Iqama',
   },
   hijriMonths: {
     muharram: 'Muharram',

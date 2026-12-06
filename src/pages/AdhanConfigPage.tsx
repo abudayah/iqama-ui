@@ -292,7 +292,7 @@ export function AdhanConfigPage() {
                       {currentVersion?.createdAt && (
                         <span className="text-blue-600">
                           {' · '}
-                          <bdi dir="ltr">
+                          <bdi dir="auto">
                             {t('adhanConfig.lastUpdated', {
                               date: new Date(currentVersion.createdAt).toLocaleString(
                                 getIntlLocale(i18n.language),
