@@ -13,6 +13,7 @@ import { WidgetPage } from './pages/WidgetPage';
 import { MasjidSettingsPage } from './pages/MasjidSettingsPage';
 import { PlatformPage } from './pages/PlatformPage';
 import { useFavicon } from './hooks/useFavicon';
+import { PermissionGate } from './components/PermissionGate';
 
 function AppRoutes() {
   useFavicon();
@@ -30,14 +31,14 @@ function AppRoutes() {
           }
         >
           <Route element={<IqamaTabLayout />}>
-            <Route index element={<OverridesPage />} />
-            <Route path="iqama" element={<IqamaRulesPage />} />
+            <Route index element={<PermissionGate permission="masjid:overrides:write"><OverridesPage /></PermissionGate>} />
+            <Route path="iqama" element={<PermissionGate permission="masjid:iqama:write"><IqamaRulesPage /></PermissionGate>} />
           </Route>
           <Route path="schedule" element={<ScheduleRangePage />} />
-          <Route path="eid" element={<RamadanEidPage />} />
-          <Route path="adhan" element={<AdhanConfigPage />} />
-          <Route path="masjid" element={<MasjidSettingsPage />} />
-          <Route path="platform" element={<PlatformPage />} />
+          <Route path="eid" element={<PermissionGate permission="masjid:overrides:write"><RamadanEidPage /></PermissionGate>} />
+          <Route path="adhan" element={<PermissionGate permission="platform:governance:read"><AdhanConfigPage /></PermissionGate>} />
+          <Route path="masjid" element={<PermissionGate permission="masjid:profile:write"><MasjidSettingsPage /></PermissionGate>} />
+          <Route path="platform" element={<PermissionGate permission="platform:masjids:manage"><PlatformPage /></PermissionGate>} />
         </Route>
       </Routes>
     </ConfigGate>
