@@ -9,6 +9,8 @@ import { useRef } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useIqamaRulesDraft } from '../hooks/useIqamaRulesDraft';
+import { useAdminAuth } from '../components/AdminAuthGate';
+import { hasPermission } from '../logic/permissions';
 
 const TABS = [
   { id: 'overrides', labelKey: 'admin.overrides', path: '/admin' },
@@ -17,22 +19,24 @@ const TABS = [
 
 export function IqamaTabLayout() {
   const { t } = useTranslation();
+  const { principal } = useAdminAuth();
+  const visibleTabs = TABS.filter((item) => item.id === 'overrides' || hasPermission(principal, 'masjid:iqama:write'));
   const draft = useIqamaRulesDraft();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
-  const active = pathname.startsWith('/admin/iqama') ? 1 : 0;
+  const active = Math.max(0, visibleTabs.findIndex((item) => item.id === (pathname.startsWith('/admin/iqama') ? 'rules' : 'overrides')));
 
   const go = (i: number) => {
-    navigate(TABS[i]!.path);
+    navigate(visibleTabs[i]!.path);
     refs.current[i]?.focus();
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'ArrowRight') go((active + 1) % TABS.length);
-    else if (e.key === 'ArrowLeft') go((active + TABS.length - 1) % TABS.length);
+    if (e.key === 'ArrowRight') go((active + 1) % visibleTabs.length);
+    else if (e.key === 'ArrowLeft') go((active + visibleTabs.length - 1) % visibleTabs.length);
     else if (e.key === 'Home') go(0);
-    else if (e.key === 'End') go(TABS.length - 1);
+    else if (e.key === 'End') go(visibleTabs.length - 1);
     else return;
     e.preventDefault();
   };
@@ -46,7 +50,7 @@ export function IqamaTabLayout() {
           className="inline-flex w-full max-w-md rounded-xl border border-gray-200 bg-gray-100 p-1"
           onKeyDown={onKeyDown}
         >
-          {TABS.map((tItem, i) => (
+          {visibleTabs.map((tItem, i) => (
             <button
               key={tItem.id}
               ref={(el) => {
@@ -77,7 +81,7 @@ export function IqamaTabLayout() {
           ))}
         </div>
       </div>
-      <div role="tabpanel" id="iqama-tabpanel" aria-labelledby={`iqama-tab-${TABS[active]!.id}`}>
+      <div role="tabpanel" id="iqama-tabpanel" aria-labelledby={`iqama-tab-${visibleTabs[active]!.id}`}>
         <Outlet context={draft} />
       </div>
     </div>

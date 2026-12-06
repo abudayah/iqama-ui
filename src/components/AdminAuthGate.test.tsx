@@ -22,9 +22,7 @@ function Child() {
   return (
     <div>
       <p>Admin content</p>
-      <button
-        onClick={() => void apiFetch('/api/v1/partner/admin/overrides').catch(() => undefined)}
-      >
+      <button onClick={() => void apiFetch('/api/v1/partner/admin/overrides').catch(() => undefined)}>
         Fetch
       </button>
     </div>
@@ -80,5 +78,19 @@ describe('AdminAuthGate session authentication', () => {
     await screen.findByText('Admin content');
     await user.click(screen.getByRole('button', { name: 'Fetch' }));
     await waitFor(() => expect(screen.getByLabelText('Username')).toBeInTheDocument());
+  });
+  it('routes a new Google account to masjid onboarding', async () => {
+    setSessionState({
+      actorId: 12,
+      username: 'new-user',
+      email: 'new@example.com',
+      role: 'PENDING_USER',
+      masjidId: null,
+      authType: 'session',
+      scopes: [],
+    });
+    renderGate();
+    expect(await screen.findByRole('heading', { name: 'Set up your masjid' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Masjid name')).toBeInTheDocument();
   });
 });

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useAdminAuth } from '../components/AdminAuthGate';
+import { MasjidLogoUploader } from '../components/MasjidLogoUploader';
+import { hasPermission } from '../logic/permissions';
 import { useAddressGeocode } from '../hooks/useAddressGeocode';
 import { DEFAULT_THEME_COLOR, normalizeThemeColor, THEME_PRESETS } from '../logic/masjid-theme';
 import {
@@ -13,7 +15,8 @@ const INPUT_CLASS =
   'mt-1.5 block w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10 min-h-[44px]';
 
 export function MasjidSettingsPage() {
-  const { activeMasjidId } = useAdminAuth();
+  const { activeMasjidId, principal } = useAdminAuth();
+  const canEditProfile = hasPermission(principal, 'masjid:profile:write');
   const [profile, setProfile] = useState<MasjidProfile | null>(null);
   const [draft, setDraft] = useState({
     name: '',
@@ -166,6 +169,23 @@ export function MasjidSettingsPage() {
         >
           Masjid settings saved. The schedule cache was refreshed automatically.
         </div>
+      )}
+
+      {canEditProfile && (
+        <MasjidLogoUploader
+          logoUrl={profile.logoUrl}
+          masjidName={profile.name}
+          status={profile.status}
+          onChange={(logoUrl, logoUpdatedAt) => {
+            const updated: MasjidProfile = {
+              ...profile,
+              logoUrl,
+              ...(logoUpdatedAt !== undefined ? { logoUpdatedAt } : {}),
+            };
+            setProfile(updated);
+            window.dispatchEvent(new CustomEvent<MasjidProfile>('masjid-profile-updated', { detail: updated }));
+          }}
+        />
       )}
 
       <form onSubmit={submit} className="rounded-2xl border border-gray-200 bg-white">
@@ -340,14 +360,14 @@ export function MasjidSettingsPage() {
           </div>
         </div>
 
-        <div className="flex justify-end border-t border-gray-200 px-5 py-4 sm:px-6">
+        {canEditProfile && <div className="flex justify-end border-t border-gray-200 px-5 py-4 sm:px-6">
           <button
             disabled={saving}
             className="min-h-[44px] w-full rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white shadow-theme-xs transition hover:bg-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:opacity-50 sm:w-auto"
           >
             {saving ? 'Saving…' : 'Save changes'}
           </button>
-        </div>
+        </div>}
       </form>
     </section>
   );

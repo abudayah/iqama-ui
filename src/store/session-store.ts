@@ -1,12 +1,34 @@
-export type AdminRole = 'PLATFORM_ADMIN' | 'MASJID_ADMIN';
+export type AdminRole =
+  | 'PLATFORM_ADMIN'
+  | 'MASJID_OWNER'
+  | 'MASJID_ADMIN'
+  | 'MASJID_EDITOR'
+  | 'PENDING_USER';
+
+export type Permission =
+  | 'platform:masjids:manage'
+  | 'platform:governance:write'
+  | 'platform:governance:read'
+  | 'masjid:profile:write'
+  | 'masjid:iqama:write'
+  | 'masjid:overrides:write'
+  | 'masjid:staff:manage'
+  | 'masjid:apikeys:manage';
+
+export type MasjidStatus = 'PENDING_APPROVAL' | 'ACTIVE' | 'SUSPENDED';
 
 export interface AuthPrincipal {
   actorId: number;
   username: string;
+  email?: string | null;
+  displayName?: string | null;
+  avatarUrl?: string | null;
   role: AdminRole;
   masjidId: number | null;
+  masjidStatus?: MasjidStatus | null;
   authType: 'session';
   scopes: string[];
+  permissions?: Permission[];
 }
 
 export interface MasjidSummary {
@@ -14,6 +36,9 @@ export interface MasjidSummary {
   name: string;
   slug: string;
   timezone: string;
+  status?: MasjidStatus;
+  logoUrl?: string | null;
+  logoUpdatedAt?: string | null;
 }
 
 interface SessionState {

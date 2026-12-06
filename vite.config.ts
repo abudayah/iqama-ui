@@ -8,7 +8,7 @@ import { VitePWA } from 'vite-plugin-pwa';
  * Builds a Content-Security-Policy string scoped to the configured API host.
  * Falls back to 'self' only when no API URL is set.
  */
-function buildCsp(apiBaseUrl: string): string {
+function buildCsp(apiBaseUrl: string, googleEnabled = false, logoCdnOrigin = ''): string {
   let apiOrigin = "'self'";
   if (apiBaseUrl) {
     try {
@@ -18,12 +18,26 @@ function buildCsp(apiBaseUrl: string): string {
     }
   }
 
+  const googleOrigin = googleEnabled ? ' https://accounts.google.com' : '';
+  const googleConnect = googleEnabled ? ' https://accounts.google.com/gsi/' : '';
+  let logoOrigin = '';
+  if (logoCdnOrigin) {
+    try {
+      const parsedLogoOrigin = new URL(logoCdnOrigin);
+      if (parsedLogoOrigin.protocol === 'https:' || parsedLogoOrigin.protocol === 'http:') {
+        logoOrigin = ' ' + parsedLogoOrigin.origin;
+      }
+    } catch {
+      // Ignore an invalid optional CDN origin; same-origin and engine logos still work.
+    }
+  }
   return [
     "default-src 'self'",
-    `connect-src 'self' ${apiOrigin} https://photon.komoot.io https://nominatim.openstreetmap.org`,
-    "script-src 'self' 'unsafe-inline'",
-    "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data:",
+    `connect-src 'self' ${apiOrigin} https://photon.komoot.io https://nominatim.openstreetmap.org${googleConnect}`,
+    `script-src 'self' 'unsafe-inline'${googleOrigin}`,
+    `style-src 'self' 'unsafe-inline'${googleEnabled ? ' https://accounts.google.com/gsi/style' : ''}`,
+    `img-src 'self' data: blob: ${apiOrigin}${logoOrigin}${googleEnabled ? ' https://lh3.googleusercontent.com' : ''}`,
+    ...(googleEnabled ? ["frame-src 'self' https://accounts.google.com/gsi/"] : []),
     "font-src 'self'",
     "worker-src 'self' blob:",
     "manifest-src 'self'",
@@ -31,8 +45,8 @@ function buildCsp(apiBaseUrl: string): string {
 }
 
 /** Injects a <meta http-equiv="Content-Security-Policy"> into the built HTML. */
-function cspPlugin(apiBaseUrl: string): Plugin {
-  const csp = buildCsp(apiBaseUrl);
+function cspPlugin(apiBaseUrl: string, googleEnabled: boolean, logoCdnOrigin: string): Plugin {
+  const csp = buildCsp(apiBaseUrl, googleEnabled, logoCdnOrigin);
   return {
     name: 'inject-csp',
     configureServer(server) {
@@ -54,13 +68,15 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   const apiBaseUrl = env['VITE_API_BASE_URL'] ?? '';
   const basePath = env['VITE_BASE_PATH'] ?? '/';
+  const googleEnabled = Boolean(env['VITE_GOOGLE_CLIENT_ID']);
+  const logoCdnOrigin = env['VITE_LOGO_CDN_ORIGIN'] ?? '';
 
   return {
     base: basePath,
     plugins: [
       tailwindcss(),
       react(),
-      cspPlugin(apiBaseUrl),
+      cspPlugin(apiBaseUrl, googleEnabled, logoCdnOrigin),
       VitePWA({
         registerType: 'autoUpdate',
         strategies: 'generateSW',

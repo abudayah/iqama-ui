@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { AuthError } from '../api/errors';
 import { fetchMe, logout } from '../services/auth-service';
 import { ApiKeyEntryScreen } from './ApiKeyEntryScreen';
+import { OnboardingPage } from '../pages/OnboardingPage';
 import {
   getSessionState,
   setSessionState,
@@ -87,6 +88,7 @@ export function AdminAuthGate({ children }: AdminAuthGateProps) {
         onAuthenticated={(session) => setSessionState(session, session.masjidId)}
       />
     );
+  if (principal.role === 'PENDING_USER' && principal.masjidId === null) return <OnboardingPage />;
   return (
     <AdminAuthContext.Provider value={context!}>
       <AuthErrorContext.Provider value={() => setSessionState(null)}>

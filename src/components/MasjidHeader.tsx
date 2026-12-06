@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { getConfig } from '../store/config-store';
 
 const MAPS_URL =
   'https://www.google.com/maps/search/?api=1&query=Masjid+Al-Hidayah+2626+Kingsway+Ave+Port+Coquitlam+BC';
@@ -17,16 +18,17 @@ function MapPinIcon() {
   );
 }
 
-export function MasjidHeader() {
+export function MasjidHeader({ logoUrl, masjidName }: { logoUrl?: string | null; masjidName?: string }) {
   const { t } = useTranslation();
+  const resolvedLogoUrl = logoUrl ? (logoUrl.startsWith('http') ? logoUrl : new URL(logoUrl, getConfig().baseUrl).toString()) : '/isbc-logo.png';
 
   return (
     <header id="masjid-header" className="bg-white border-b border-gray-100">
       <div className="max-w-lg mx-auto px-4 flex items-center justify-between gap-3">
         {/* Logo — full header height */}
         <img
-          src="/isbc-logo.png"
-          alt={t('footer.masjidName')}
+          src={resolvedLogoUrl}
+          alt={masjidName ?? t('footer.masjidName')}
           className="h-14 w-auto object-contain py-1"
         />
 
