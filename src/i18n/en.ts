@@ -13,6 +13,7 @@ export interface I18nKeys {
     masjid: string;
     staff: string;
     platform: string;
+    mcp: string;
   };
   common: {
     retry: string;
@@ -650,6 +651,44 @@ export interface I18nKeys {
     uploaded: string;
     removed: string;
   };
+  mcpSetup: {
+    title: string;
+    subtitle: string;
+    statusReady: string;
+    statusUnconfigured: string;
+    statusTooShort: string;
+    statusMatchesAdmin: string;
+    statusHelpUnconfigured: string;
+    statusHelpTooShort: string;
+    statusHelpMatchesAdmin: string;
+    statusHelpReady: string;
+    endpointLabel: string;
+    transportLabel: string;
+    rateLimitLabel: string;
+    rateLimitValue: string;
+    writeScopeLabel: string;
+    copy: string;
+    copied: string;
+    step1Title: string;
+    step1Body: string;
+    step2Title: string;
+    step2Body: string;
+    claudeCodeTab: string;
+    claudeDesktopTab: string;
+    step3Title: string;
+    step3Body: string;
+    step4Title: string;
+    safetyBullets: {
+      preview: string;
+      confirm: string;
+      scope: string;
+      audit: string;
+    };
+    promptsTitle: string;
+    readToolsTitle: string;
+    writeToolsTitle: string;
+    loadFailed: string;
+  };
 }
 
 const en: I18nKeys = {
@@ -661,6 +700,7 @@ const en: I18nKeys = {
     masjid: 'Masjid',
     staff: 'Users & Roles',
     platform: 'Platform',
+    mcp: 'Claude MCP',
   },
   common: {
     retry: 'Retry',
@@ -1344,6 +1384,56 @@ const en: I18nKeys = {
     removeConfirm: 'Remove the current masjid logo?',
     uploaded: 'Logo updated.',
     removed: 'Logo removed.',
+  },
+  mcpSetup: {
+    title: 'Claude Remote MCP',
+    subtitle:
+      'Connect Claude Code or Claude Desktop to inspect schedules and manage Masjid al-Hidayah rules, overrides, Qiyam, and Eid times.',
+    statusReady: 'Token configured & ready',
+    statusUnconfigured: 'Token not configured',
+    statusTooShort: 'Token too short (min {{min}} chars)',
+    statusMatchesAdmin: 'Token must differ from ADMIN_PASSWORD',
+    statusHelpUnconfigured:
+      'Set MCP_SUPERADMIN_TOKEN in the iqama-engine server environment and restart the server before connecting Claude.',
+    statusHelpTooShort:
+      'Update MCP_SUPERADMIN_TOKEN on the server to at least {{min}} characters and restart.',
+    statusHelpMatchesAdmin:
+      'MCP_SUPERADMIN_TOKEN currently matches ADMIN_PASSWORD. Set a separate secret token and restart the server.',
+    statusHelpReady:
+      'The Remote MCP endpoint is active. Use your server MCP_SUPERADMIN_TOKEN value when adding the connector in Claude.',
+    endpointLabel: 'MCP Endpoint URL',
+    transportLabel: 'Transport',
+    rateLimitLabel: 'Admin rate limit',
+    rateLimitValue: '{{limit}} req/min',
+    writeScopeLabel: 'Write scope',
+    copy: 'Copy',
+    copied: 'Copied',
+    step1Title: '1. Generate & set the server token',
+    step1Body:
+      'Run this command to generate a 64-character token, set it as {{envVar}} in iqama-engine, and restart the API server. Never reuse ADMIN_PASSWORD or share this token outside superadmin devices.',
+    step2Title: '2. Connect Claude',
+    step2Body:
+      'Choose either Claude Code (native HTTP transport) or Claude Desktop (via mcp-remote bridge). Replace <MCP_SUPERADMIN_TOKEN> with the secret configured on the server.',
+    claudeCodeTab: 'Claude Code CLI',
+    claudeDesktopTab: 'Claude Desktop (claude_desktop_config.json)',
+    step3Title: '3. Create the Claude Project instructions',
+    step3Body:
+      'Create a Claude Project named "{{name}}" and paste these instructions so chats stay focused on Masjid al-Hidayah conventions.',
+    step4Title: '4. How to use it safely',
+    safetyBullets: {
+      preview:
+        'Claude always inspects current live times and shows a Proposed Change Markdown table with 12-hour times before changing anything.',
+      confirm:
+        'Every write requires your explicit "Yes" or "Confirm" reply in chat, then immediately displays a Published & Verified live schedule table.',
+      scope:
+        'Read tools can inspect any masjid; all write tools are strictly pinned to Masjid al-Hidayah (ID 1), except platform-wide Hijri moon-sighting overrides.',
+      audit:
+        'Every MCP mutation is recorded in the AuditLog under MCP_SUPERADMIN and clears the affected schedule cache automatically.',
+    },
+    promptsTitle: 'Built-in starter prompts',
+    readToolsTitle: 'Read & preview tools ({{count}})',
+    writeToolsTitle: 'Guarded write tools ({{count}})',
+    loadFailed: 'Unable to load MCP setup status from the engine.',
   },
 };
 

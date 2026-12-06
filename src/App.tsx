@@ -36,6 +36,9 @@ const MasjidSettingsPage = lazy(() =>
 const PlatformPage = lazy(() =>
   import('./pages/PlatformPage').then((m) => ({ default: m.PlatformPage })),
 );
+const PlatformMcpPage = lazy(() =>
+  import('./pages/PlatformMcpPage').then((m) => ({ default: m.PlatformMcpPage })),
+);
 const StaffPage = lazy(() => import('./pages/StaffPage').then((m) => ({ default: m.StaffPage })));
 
 function RouteFallback() {
@@ -118,6 +121,14 @@ function AppRoutes() {
               element={
                 <PermissionGate permission="platform:masjids:manage">
                   <PlatformPage />
+                </PermissionGate>
+              }
+            />
+            <Route
+              path="mcp"
+              element={
+                <PermissionGate permission="platform:masjids:manage">
+                  <PlatformMcpPage />
                 </PermissionGate>
               }
             />

@@ -68,4 +68,36 @@ describe('AdminNav', () => {
     await user.click(screen.getByRole('link', { name: 'Ramadan & Eid' }));
     expect(onNavigate).toHaveBeenCalledTimes(1);
   });
+
+  it('hides Claude MCP link for MASJID_ADMIN', () => {
+    render(
+      <MemoryRouter initialEntries={['/admin']}>
+        <AdminAuthGate>
+          <AdminNav />
+        </AdminAuthGate>
+      </MemoryRouter>,
+    );
+    expect(screen.queryByRole('link', { name: 'Claude MCP' })).not.toBeInTheDocument();
+  });
+
+  it('shows Claude MCP link for PLATFORM_ADMIN and marks it active on /admin/mcp', () => {
+    setSessionState({
+      actorId: 1,
+      email: 'super@example.com',
+      role: 'PLATFORM_ADMIN',
+      masjidId: null,
+      authType: 'session',
+      scopes: ['admin:read', 'admin:write'],
+    });
+    render(
+      <MemoryRouter initialEntries={['/admin/mcp']}>
+        <AdminAuthGate>
+          <AdminNav />
+        </AdminAuthGate>
+      </MemoryRouter>,
+    );
+    const mcpLink = screen.getByRole('link', { name: 'Claude MCP' });
+    expect(mcpLink).toHaveAttribute('href', '/admin/mcp');
+    expect(mcpLink).toHaveAttribute('aria-current', 'page');
+  });
 });
