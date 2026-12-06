@@ -13,6 +13,8 @@ import {
 } from '../services/platform-service';
 import { buildBrandThemeVars } from '../logic/masjid-theme';
 import { getConfig } from '../store/config-store';
+import { getSavedMasjidSlug, setSavedMasjidSlug } from '../store/masjid-store';
+import { resolveInitialAdminMasjidId } from '../logic/admin-masjid-selection';
 
 const COLOR_MODES: { value: AdminColorMode; label: string }[] = [
   { value: 'light', label: 'Light theme' },
@@ -123,7 +125,18 @@ export function AdminPage() {
       listMasjids()
         .then((items) => {
           setMasjids(items);
-          if (activeMasjidId === null && items.length > 0) setActiveMasjidId(items[0]!.id);
+          if (items.length > 0) {
+            const initialMasjidId = resolveInitialAdminMasjidId(
+              items,
+              getSavedMasjidSlug(),
+              activeMasjidId,
+            );
+            const initialMasjid = items.find((masjid) => masjid.id === initialMasjidId);
+            if (initialMasjid) {
+              if (initialMasjid.id !== activeMasjidId) setActiveMasjidId(initialMasjid.id);
+              setSavedMasjidSlug(initialMasjid.slug);
+            }
+          }
         })
         .catch(() => setMasjids([]))
         .finally(() => setMasjidsLoaded(true));
@@ -470,9 +483,12 @@ export function AdminPage() {
                   <select
                     aria-label="Active masjid"
                     value={activeMasjidId ?? ''}
-                    onChange={(event) =>
-                      setActiveMasjidId(event.target.value ? Number(event.target.value) : null)
-                    }
+                    onChange={(event) => {
+                      const masjidId = event.target.value ? Number(event.target.value) : null;
+                      setActiveMasjidId(masjidId);
+                      const masjid = masjids.find((item) => item.id === masjidId);
+                      if (masjid) setSavedMasjidSlug(masjid.slug);
+                    }}
                     className="min-h-[40px] max-w-[220px] rounded-lg border border-gray-300 bg-white px-3 text-sm font-medium text-gray-800 shadow-theme-xs outline-none transition focus:border-brand-300 focus:ring-4 focus:ring-brand-500/10"
                   >
                     {masjids.map((masjid) => (
@@ -589,9 +605,12 @@ export function AdminPage() {
                 id="mobile-active-masjid"
                 aria-label="Active masjid"
                 value={activeMasjidId ?? ''}
-                onChange={(event) =>
-                  setActiveMasjidId(event.target.value ? Number(event.target.value) : null)
-                }
+                onChange={(event) => {
+                  const masjidId = event.target.value ? Number(event.target.value) : null;
+                  setActiveMasjidId(masjidId);
+                  const masjid = masjids.find((item) => item.id === masjidId);
+                  if (masjid) setSavedMasjidSlug(masjid.slug);
+                }}
                 className="min-h-[40px] min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-3 text-sm font-medium text-gray-800 shadow-theme-xs outline-none focus:border-brand-300 focus:ring-4 focus:ring-brand-500/10"
               >
                 {masjids.map((masjid) => (
