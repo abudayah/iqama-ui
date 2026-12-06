@@ -700,6 +700,8 @@ const ar: I18nKeys = {
     suspended: 'معلّق',
     approve: 'موافقة',
     suspend: 'تعليق',
+    filterLabel: 'تصفية حسب الحالة',
+    filterAll: 'كل الحالات',
   },
   logo: {
     title: 'شعار المسجد',
