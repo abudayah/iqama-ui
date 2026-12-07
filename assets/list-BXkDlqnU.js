@@ -1,0 +1,1 @@
+import{rt as e}from"./index-BeV2Rewr.js";function t(t){return t.join(e.language===`ar`?`، `:`, `)}export{t};
