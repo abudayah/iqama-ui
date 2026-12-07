@@ -81,6 +81,22 @@ export function AdminHelpPage() {
         <p className="mt-1 text-sm text-gray-500">{t('adminHelp.subtitle')}</p>
       </div>
 
+      {/* Visual How-To Guide banner */}
+      <div className="flex flex-col gap-3 rounded-2xl border border-brand-200 bg-brand-50/70 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-brand-900">{t('adminHelp.howToBannerTitle')}</p>
+          <p className="mt-0.5 text-xs leading-5 text-brand-800">
+            {t('adminHelp.howToBannerBody')}
+          </p>
+        </div>
+        <Link
+          to="/how-to"
+          className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-lg bg-brand-500 px-4 text-xs font-medium text-white shadow-theme-xs transition hover:bg-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+        >
+          {t('adminHelp.howToBannerLink')} →
+        </Link>
+      </div>
+
       {/* Quick start */}
       <section className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6">
         <h2 className="text-base font-semibold text-gray-900">{t('adminHelp.quickStartTitle')}</h2>

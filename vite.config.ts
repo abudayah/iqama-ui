@@ -85,7 +85,7 @@ export default defineConfig(({ mode }) => {
           runtimeCaching: [],
           skipWaiting: true,
           clientsClaim: true,
-          navigateFallbackDenylist: [/^\/api\//, /^\/\.well-known\//],
+          navigateFallbackDenylist: [/^\/api\//, /^\/\.well-known\//, /\.pdf$/i],
         },
       }),
     ],

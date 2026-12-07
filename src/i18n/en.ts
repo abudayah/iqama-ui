@@ -59,6 +59,7 @@ export interface I18nKeys {
     configureSubtitle: string;
     baseUrl: string;
     invalidUrl: string;
+    howToLink: string;
   };
   simulator: {
     activeAria: string;
@@ -639,6 +640,7 @@ export interface I18nKeys {
     stillPending: string;
     editRequest: string;
     loadingMasjids: string;
+    howToLink: string;
   };
   auth: {
     googleSignupDisabled: string;
@@ -961,6 +963,9 @@ export interface I18nKeys {
     embedBody: string;
     wrongTimesTitle: string;
     wrongTimesBody: string;
+    howToBannerTitle: string;
+    howToBannerBody: string;
+    howToBannerLink: string;
   };
 }
 
@@ -1019,6 +1024,7 @@ const en: I18nKeys = {
     configureSubtitle: 'Enter the backend API base URL to get started.',
     baseUrl: 'API Base URL',
     invalidUrl: 'Invalid URL',
+    howToLink: 'Need help getting started? View the Admin How-To Guide',
   },
   simulator: {
     activeAria: 'Simulator mode active',
@@ -1646,6 +1652,7 @@ const en: I18nKeys = {
     stillPending: 'Your request is still awaiting administrator approval.',
     editRequest: 'Update request',
     loadingMasjids: 'Loading masjids…',
+    howToLink: 'Need help getting started? View the Admin How-To Guide',
   },
   auth: {
     googleSignupDisabled:
@@ -2026,6 +2033,9 @@ const en: I18nKeys = {
     wrongTimesTitle: 'Prayer times look off?',
     wrongTimesBody:
       'Check Latitude, Longitude, and IANA Timezone (e.g. America/Vancouver) in Masjid settings.',
+    howToBannerTitle: 'New partner masjid?',
+    howToBannerBody: 'View the step-by-step visual guide with screenshots and a printable PDF.',
+    howToBannerLink: 'Open Admin How-To Guide',
   },
 };
 

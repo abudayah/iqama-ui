@@ -52,6 +52,7 @@ const ApiDocsPage = lazy(() =>
 const AdminHelpPage = lazy(() =>
   import('./pages/AdminHelpPage').then((m) => ({ default: m.AdminHelpPage })),
 );
+const HowToPage = lazy(() => import('./pages/HowToPage').then((m) => ({ default: m.HowToPage })));
 
 function RouteFallback() {
   return (
@@ -164,6 +165,7 @@ function AppRoutes() {
               }
             />
           </Route>
+          <Route path="/how-to" element={<HowToPage />} />
           <Route path="/:masjidSlug" element={<PrayerViewerPage />} />
         </Routes>
       </Suspense>

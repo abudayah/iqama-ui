@@ -67,6 +67,7 @@ const ar: I18nKeys = {
     configureSubtitle: 'أدخل عنوان الخادم للبدء.',
     baseUrl: 'عنوان الخادم',
     invalidUrl: 'عنوان غير صالح',
+    howToLink: 'هل تحتاج إلى مساعدة للبدء؟ اعرض دليل المشرف المصوّر (بالإنجليزية)',
   },
   simulator: {
     activeAria: 'وضع المحاكاة مُفعّل',
@@ -717,6 +718,7 @@ const ar: I18nKeys = {
     stillPending: 'طلبك لا يزال بانتظار موافقة مسؤول المنصة.',
     editRequest: 'تعديل الطلب',
     loadingMasjids: 'جارٍ تحميل المساجد…',
+    howToLink: 'هل تحتاج إلى مساعدة للبدء؟ اعرض دليل المشرف المصوّر (بالإنجليزية)',
   },
   auth: {
     googleSignupDisabled:
@@ -1080,6 +1082,9 @@ const ar: I18nKeys = {
     wrongTimesTitle: 'مواقيت الصلاة غير دقيقة؟',
     wrongTimesBody:
       'تحقق من خط العرض وخط الطول والمنطقة الزمنية (مثل America/Vancouver) في إعدادات المسجد.',
+    howToBannerTitle: 'مسجد شريك جديد؟',
+    howToBannerBody: 'استعرض الدليل المصوّر خطوة بخطوة مع نسخة PDF قابلة للطباعة (بالإنجليزية).',
+    howToBannerLink: 'فتح دليل المشرف المصوّر',
   },
 };
 

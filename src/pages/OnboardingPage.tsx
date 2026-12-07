@@ -327,6 +327,14 @@ export function OnboardingPage() {
             </div>
           </form>
         )}
+        <p className="mt-6 border-t border-gray-100 pt-4 text-center text-xs text-gray-500">
+          <a
+            href="/how-to"
+            className="inline-flex min-h-[44px] items-center font-medium text-brand-600 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+          >
+            {t('onboarding.howToLink')}
+          </a>
+        </p>
       </section>
     </main>
   );

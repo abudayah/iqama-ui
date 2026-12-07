@@ -5,6 +5,7 @@ import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { PrayerViewerPage } from './PrayerViewerPage';
 import { WidgetPage } from './WidgetPage';
+import { HowToPage } from './HowToPage';
 import { resetMasjidsCache } from '../hooks/useMasjids';
 import { resetUserLocationCache } from '../hooks/useUserLocation';
 import { CONFIG_KEYS, type DailySchedule, type PublicMasjid } from '../types/index';
@@ -89,6 +90,7 @@ function renderAt(initialEntry: string) {
         <Route path="/" element={<PrayerViewerPage />} />
         <Route path="/widget" element={<WidgetPage />} />
         <Route path="/widget/:masjidSlug" element={<WidgetPage />} />
+        <Route path="/how-to" element={<HowToPage />} />
         <Route path="/:masjidSlug" element={<PrayerViewerPage />} />
       </Routes>
     </MemoryRouter>,
@@ -200,5 +202,15 @@ describe('Multi-masjid routing & persistence', () => {
     renderAt('/unknown-masjid');
 
     await screen.findByText('Masjid not found');
+  });
+
+  it('matches /how-to before /:masjidSlug and does not trigger masjid-not-found', async () => {
+    renderAt('/how-to');
+
+    await screen.findByRole('heading', {
+      level: 1,
+      name: /^Welcome$/i,
+    });
+    expect(screen.queryByText('Masjid not found')).not.toBeInTheDocument();
   });
 });
