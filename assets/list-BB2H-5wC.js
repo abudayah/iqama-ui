@@ -1,1 +1,0 @@
-import{A as e}from"./index-DJaS-2Ph.js";function t(t){return t.join(e.language===`ar`?`، `:`, `)}export{t};
