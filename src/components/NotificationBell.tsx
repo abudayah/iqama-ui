@@ -9,6 +9,8 @@ import {
   type UserNotification,
 } from '../services/platform-service';
 
+const POLL_INTERVAL_MS = 60_000;
+
 export function NotificationBell() {
   const { t } = useTranslation();
   const [count, setCount] = useState(0);
@@ -26,6 +28,20 @@ export function NotificationBell() {
 
   useEffect(() => {
     refreshCount();
+    const onFocus = () => refreshCount();
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') refreshCount();
+    };
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState !== 'hidden') refreshCount();
+    }, POLL_INTERVAL_MS);
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
   }, [refreshCount]);
 
   useEffect(() => {

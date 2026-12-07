@@ -63,4 +63,22 @@ describe('NotificationBell', () => {
 
     expect(platformService.markAllNotificationsRead).toHaveBeenCalledTimes(1);
   });
+
+  it('refreshes unread count on window focus', async () => {
+    render(
+      <MemoryRouter>
+        <NotificationBell />
+      </MemoryRouter>,
+    );
+
+    await screen.findByRole('button', { name: /Notifications, 1 unread/i });
+    expect(platformService.getUnreadNotificationCount).toHaveBeenCalledTimes(1);
+
+    vi.mocked(platformService.getUnreadNotificationCount).mockResolvedValueOnce({ count: 3 });
+    window.dispatchEvent(new Event('focus'));
+
+    expect(
+      await screen.findByRole('button', { name: /Notifications, 3 unread/i }),
+    ).toBeInTheDocument();
+  });
 });

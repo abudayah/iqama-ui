@@ -117,7 +117,7 @@ export function PartnerMcpPage() {
           <button
             type="button"
             onClick={() => void loadSetup()}
-            className="inline-flex min-h-[36px] items-center rounded-lg border border-rose-300 bg-white px-3 text-xs font-medium text-rose-700 hover:bg-rose-50"
+            className="inline-flex min-h-[44px] items-center rounded-lg border border-rose-300 bg-white px-3 text-xs font-medium text-rose-700 hover:bg-rose-50"
           >
             {t('common.retry')}
           </button>
