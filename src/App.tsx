@@ -39,6 +39,9 @@ const PlatformPage = lazy(() =>
 const PlatformMcpPage = lazy(() =>
   import('./pages/PlatformMcpPage').then((m) => ({ default: m.PlatformMcpPage })),
 );
+const PartnerMcpPage = lazy(() =>
+  import('./pages/PartnerMcpPage').then((m) => ({ default: m.PartnerMcpPage })),
+);
 const McpAuthorizePage = lazy(() =>
   import('./pages/McpAuthorizePage').then((m) => ({ default: m.McpAuthorizePage })),
 );
@@ -145,6 +148,14 @@ function AppRoutes() {
               element={
                 <PermissionGate permission="platform:masjids:manage">
                   <PlatformMcpPage />
+                </PermissionGate>
+              }
+            />
+            <Route
+              path="partner-mcp"
+              element={
+                <PermissionGate permission="masjid:overrides:write">
+                  <PartnerMcpPage />
                 </PermissionGate>
               }
             />

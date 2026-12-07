@@ -835,6 +835,78 @@ export interface I18nKeys {
     loading: string;
     empty: string;
   };
+  mcpAuthorize: {
+    eyebrow: string;
+    title: string;
+    verifying: string;
+    pendingTitle: string;
+    pendingBody: string;
+    forbiddenError: string;
+    invalidRequest: string;
+    approveFailed: string;
+    partnerConsentIntro: string;
+    superadminConsentIntro: string;
+    partnerScopeTitle: string;
+    partnerScopeBullets: {
+      masjidOnly: string;
+      prayerSettings: string;
+      previewConfirm: string;
+      excluded: string;
+    };
+    superadminScopeTitle: string;
+    superadminScopeBullets: {
+      read: string;
+      preview: string;
+      publish: string;
+    };
+    approveButton: string;
+    approvingButton: string;
+    cancelButton: string;
+  };
+  partnerMcp: {
+    title: string;
+    subtitle: string;
+    pendingApprovalTitle: string;
+    pendingApprovalBody: string;
+    connectorTitle: string;
+    connectorBody: string;
+    connectorSteps: {
+      webMobile: string;
+      desktop: string;
+      oauthNote: string;
+    };
+    copyConnectorAria: string;
+    claudeCodeTitle: string;
+    claudeCodeBody: string;
+    copyClaudeCodeAria: string;
+    projectTitle: string;
+    projectBody: string;
+    projectNameLabel: string;
+    copyProjectPromptAria: string;
+    promptsTitle: string;
+    toolsTitle: string;
+    readToolsTitle: string;
+    writeToolsTitle: string;
+    noWriteTools: string;
+    loadFailed: string;
+    scopeLabel: string;
+    authMethodLabel: string;
+    rateLimitLabel: string;
+  };
+  mcpConnections: {
+    title: string;
+    subtitle: string;
+    loading: string;
+    empty: string;
+    loadFailed: string;
+    revokeButton: string;
+    revokingButton: string;
+    revokeFailed: string;
+    createdLabel: string;
+    lastUsedLabel: string;
+    lastUsedNever: string;
+    expiresLabel: string;
+  };
 }
 
 const en: I18nKeys = {
@@ -1748,6 +1820,91 @@ const en: I18nKeys = {
     markAllRead: 'Mark all read',
     loading: 'Loading notifications…',
     empty: "You're all caught up.",
+  },
+  mcpAuthorize: {
+    eyebrow: 'Claude Remote MCP',
+    title: 'Connect Claude to Iqama',
+    verifying: 'Verifying connection request…',
+    pendingTitle: 'Account approval required',
+    pendingBody:
+      'You are signed in as {{email}}, which is currently pending administrator approval and cannot authorize Claude MCP yet.',
+    forbiddenError:
+      'You do not have permission to authorize this connection. Your masjid may be suspended or your account is not eligible.',
+    invalidRequest: 'This Claude connection request is invalid or has expired.',
+    approveFailed: 'Unable to approve Claude connection.',
+    partnerConsentIntro:
+      'Authorize {{clientName}} ({{origin}}) to view and adjust non-destructive prayer settings for {{masjidName}} using your account {{email}}.',
+    superadminConsentIntro:
+      '{{clientName}} ({{origin}}) is requesting permission to connect using your Super Admin account {{email}}.',
+    partnerScopeTitle: 'Scope & permissions for {{masjidName}}:',
+    partnerScopeBullets: {
+      masjidOnly: 'Scoped strictly to {{masjidName}} only.',
+      prayerSettings:
+        'View and adjust non-destructive prayer settings (schedules, rules, overrides, Qiyam, and Eid times).',
+      previewConfirm: 'Preview proposed changes and wait for your confirmation before saving.',
+      excluded:
+        'No access to other masjids, staff or invites, API keys, logos, or moon-sighting overrides.',
+    },
+    superadminScopeTitle: 'This allows Claude to:',
+    superadminScopeBullets: {
+      read: 'Read live Azan and Iqama schedules, rules, overrides, Qiyam, and Eid times.',
+      preview: 'Preview proposed prayer-time changes before anything is published.',
+      publish: 'Publish schedule updates for {{masjidName}} after you confirm in chat.',
+    },
+    approveButton: 'Approve & Connect Claude',
+    approvingButton: 'Connecting…',
+    cancelButton: 'Cancel',
+  },
+  partnerMcp: {
+    title: 'Claude Remote MCP',
+    subtitle:
+      'Connect Claude to {{masjidName}} using OAuth 2.1 to inspect schedules and manage prayer settings in plain language.',
+    pendingApprovalTitle: 'Masjid awaiting approval',
+    pendingApprovalBody:
+      'Your masjid is currently pending approval. You can still connect Claude now to configure draft prayer schedules while awaiting approval.',
+    connectorTitle: '1. Connect with OAuth 2.1 Connector URL',
+    connectorBody:
+      'No static token is required. Claude signs you in securely with your masjid admin account.',
+    connectorSteps: {
+      webMobile:
+        'Claude.ai (Web & Mobile): Open Settings → Connectors → Add custom connector, paste this URL, and sign in.',
+      desktop:
+        'Claude Desktop: Open Settings → Connectors → Add custom connector, paste this URL, and complete the browser sign-in.',
+      oauthNote: 'Auth method: {{authMethod}} · Scope: {{scope}}',
+    },
+    copyConnectorAria: 'Copy OAuth 2.1 Connector URL',
+    claudeCodeTitle: '2. Connect with Claude Code CLI',
+    claudeCodeBody:
+      'Run this command in your terminal to add the remote MCP server to Claude Code:',
+    copyClaudeCodeAria: 'Copy Claude Code command',
+    projectTitle: '3. Claude Project Instructions',
+    projectBody:
+      'Create a Claude Project named "{{name}}" and paste these instructions so Claude follows {{masjidName}} conventions.',
+    projectNameLabel: 'Project name: {{name}}',
+    copyProjectPromptAria: 'Copy Claude Project system prompt',
+    promptsTitle: 'Starter prompts',
+    toolsTitle: 'Available tools for your role',
+    readToolsTitle: 'Read & preview tools ({{count}})',
+    writeToolsTitle: 'Write tools ({{count}})',
+    noWriteTools: 'Your role has read-only MCP access (no write tools available).',
+    loadFailed: 'Unable to load Partner MCP setup from the engine.',
+    scopeLabel: 'Scope',
+    authMethodLabel: 'Authentication',
+    rateLimitLabel: 'Rate limit',
+  },
+  mcpConnections: {
+    title: 'Connected MCP Sessions',
+    subtitle: 'Active Claude OAuth 2.1 sessions authorized under your account.',
+    loading: 'Loading connected sessions…',
+    empty: 'No active Claude MCP sessions connected.',
+    loadFailed: 'Unable to load connected MCP sessions.',
+    revokeButton: 'Disconnect / Revoke',
+    revokingButton: 'Disconnecting…',
+    revokeFailed: 'Unable to disconnect MCP session.',
+    createdLabel: 'Connected',
+    lastUsedLabel: 'Last used',
+    lastUsedNever: 'Never',
+    expiresLabel: 'Expires',
   },
 };
 

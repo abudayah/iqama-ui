@@ -69,7 +69,53 @@ describe('AdminNav', () => {
     expect(onNavigate).toHaveBeenCalledTimes(1);
   });
 
-  it('hides Claude MCP link for MASJID_ADMIN', () => {
+  it('shows Partner Claude MCP link for MASJID_ADMIN and marks it active on /admin/partner-mcp', () => {
+    render(
+      <MemoryRouter initialEntries={['/admin/partner-mcp']}>
+        <AdminAuthGate>
+          <AdminNav />
+        </AdminAuthGate>
+      </MemoryRouter>,
+    );
+    const mcpLink = screen.getByRole('link', { name: 'Claude MCP' });
+    expect(mcpLink).toHaveAttribute('href', '/admin/partner-mcp');
+    expect(mcpLink).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('shows Partner Claude MCP link for MASJID_OWNER and MASJID_EDITOR', () => {
+    for (const role of ['MASJID_OWNER', 'MASJID_EDITOR'] as const) {
+      setSessionState({
+        actorId: 2,
+        email: `${role.toLowerCase()}@example.com`,
+        role,
+        masjidId: 1,
+        authType: 'session',
+        scopes: [],
+      });
+      const { unmount } = render(
+        <MemoryRouter initialEntries={['/admin']}>
+          <AdminAuthGate>
+            <AdminNav />
+          </AdminAuthGate>
+        </MemoryRouter>,
+      );
+      expect(screen.getByRole('link', { name: 'Claude MCP' })).toHaveAttribute(
+        'href',
+        '/admin/partner-mcp',
+      );
+      unmount();
+    }
+  });
+
+  it('hides Claude MCP link for PENDING_USER', () => {
+    setSessionState({
+      actorId: 3,
+      email: 'pending@example.com',
+      role: 'PENDING_USER',
+      masjidId: 1,
+      authType: 'session',
+      scopes: [],
+    });
     render(
       <MemoryRouter initialEntries={['/admin']}>
         <AdminAuthGate>

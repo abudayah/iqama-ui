@@ -941,6 +941,88 @@ const ar: I18nKeys = {
     loading: 'جارٍ تحميل الإشعارات…',
     empty: 'لا توجد إشعارات جديدة.',
   },
+  mcpAuthorize: {
+    eyebrow: 'ربط Claude Remote MCP',
+    title: 'ربط Claude بمحرك الإقامة',
+    verifying: 'جارٍ التحقق من طلب الربط…',
+    pendingTitle: 'الحساب بانتظار الموافقة',
+    pendingBody:
+      'أنت مسجل الدخول بحساب {{email}}، وهو بانتظار موافقة المشرف حالياً ولا يمكنه تفويض ربط Claude MCP بعد.',
+    forbiddenError: 'ليس لديك صلاحية لتفويض هذا الربط. قد يكون المسجد موقوفاً أو أن حسابك غير مؤهل.',
+    invalidRequest: 'طلب ربط Claude هذا غير صالح أو انتهت صلاحيته.',
+    approveFailed: 'تعذّر تفويض ربط Claude.',
+    partnerConsentIntro:
+      'تفويض {{clientName}} ({{origin}}) لعرض إعدادات الصلاة غير الإتلافية وتعديلها لمسجد {{masjidName}} باستخدام حسابك {{email}}.',
+    superadminConsentIntro:
+      'يطلب {{clientName}} ({{origin}}) الإذن بالربط باستخدام حساب المشرف العام {{email}}.',
+    partnerScopeTitle: 'النطاق والصلاحيات لمسجد {{masjidName}}:',
+    partnerScopeBullets: {
+      masjidOnly: 'مقتصر على مسجد {{masjidName}} فقط.',
+      prayerSettings:
+        'عرض وتعديل إعدادات الصلاة غير الإتلافية (الجداول، القواعد، التغييرات المؤقتة، القيام، وأوقات العيد).',
+      previewConfirm: 'معاينة التغييرات المقترحة وانتظار تأكيدك قبل الحفظ.',
+      excluded:
+        'لا يشمل الوصول إلى مساجد أخرى أو الموظفين والدعوات أو مفاتيح API أو الشعارات أو تحري الهلال.',
+    },
+    superadminScopeTitle: 'يتيح ذلك لـ Claude:',
+    superadminScopeBullets: {
+      read: 'قراءة جداول الأذان والإقامة الحالية والقواعد والتغييرات المؤقتة والقيام وأوقات العيد.',
+      preview: 'معاينة تغييرات أوقات الصلاة المقترحة قبل نشر أي تعديل.',
+      publish: 'نشر تحديثات الجدول لمسجد {{masjidName}} بعد تأكيدك في المحادثة.',
+    },
+    approveButton: 'موافقة وربط Claude',
+    approvingButton: 'جارٍ الربط…',
+    cancelButton: 'إلغاء',
+  },
+  partnerMcp: {
+    title: 'ربط Claude Remote MCP',
+    subtitle:
+      'اربط Claude بمسجد {{masjidName}} عبر OAuth 2.1 لاستعراض الجداول وإدارة إعدادات الصلاة بلغة طبيعية.',
+    pendingApprovalTitle: 'المسجد بانتظار الموافقة',
+    pendingApprovalBody:
+      'مسجدك بانتظار الموافقة حالياً. يمكنك استخدام Claude الآن لإعداد مسودات جداول الصلاة ريثما تتم الموافقة.',
+    connectorTitle: '١. الربط عبر رابط موصل OAuth 2.1',
+    connectorBody: 'لا حاجة لرمز ثابت. يسجل Claude دخولك بأمان باستخدام حساب مسؤول المسجد.',
+    connectorSteps: {
+      webMobile:
+        'Claude.ai (الويب والجوال): افتح Settings → Connectors → Add custom connector، والصق هذا الرابط، ثم سجل الدخول.',
+      desktop:
+        'Claude Desktop: افتح Settings → Connectors → Add custom connector، والصق هذا الرابط، وأكمل تسجيل الدخول عبر المتصفح.',
+      oauthNote: 'طريقة المصادقة: {{authMethod}} · النطاق: {{scope}}',
+    },
+    copyConnectorAria: 'نسخ رابط موصل OAuth 2.1',
+    claudeCodeTitle: '٢. الربط عبر سطر أوامر Claude Code',
+    claudeCodeBody: 'نفّذ هذا الأمر في الطرفية لإضافة خادم MCP البعيد إلى Claude Code:',
+    copyClaudeCodeAria: 'نسخ أمر Claude Code',
+    projectTitle: '٣. تعليمات مشروع Claude',
+    projectBody:
+      'أنشئ مشروعاً في Claude باسم "{{name}}" والصق هذه التعليمات ليلتزم Claude بضوابط {{masjidName}}.',
+    projectNameLabel: 'اسم المشروع: {{name}}',
+    copyProjectPromptAria: 'نسخ تعليمات مشروع Claude',
+    promptsTitle: 'قوالب البدء السريع',
+    toolsTitle: 'الأدوات المتاحة لدورك',
+    readToolsTitle: 'أدوات القراءة والمعاينة ({{count}})',
+    writeToolsTitle: 'أدوات التعديل ({{count}})',
+    noWriteTools: 'دورك يملك صلاحية قراءة فقط عبر MCP (لا توجد أدوات تعديل متاحة).',
+    loadFailed: 'تعذّر تحميل إعدادات Partner MCP من الخادم.',
+    scopeLabel: 'النطاق',
+    authMethodLabel: 'المصادقة',
+    rateLimitLabel: 'حد الطلبات',
+  },
+  mcpConnections: {
+    title: 'جلسات MCP المتصلة',
+    subtitle: 'جلسات Claude OAuth 2.1 النشطة المفوضة تحت حسابك.',
+    loading: 'جارٍ تحميل الجلسات المتصلة…',
+    empty: 'لا توجد جلسات Claude MCP نشطة متصلة حالياً.',
+    loadFailed: 'تعذّر تحميل جلسات MCP المتصلة.',
+    revokeButton: 'قطع الاتصال / إلغاء',
+    revokingButton: 'جارٍ قطع الاتصال…',
+    revokeFailed: 'تعذّر قطع اتصال جلسة MCP.',
+    createdLabel: 'تاريخ الربط',
+    lastUsedLabel: 'آخر استخدام',
+    lastUsedNever: 'لم يُستخدم بعد',
+    expiresLabel: 'تنتهي الصلاحية',
+  },
 };
 
 export default ar;
