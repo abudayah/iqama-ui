@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AdminNav } from '../components/AdminNav';
+import { NotificationBell } from '../components/NotificationBell';
 import { toggleLang } from '../i18n';
 import { useAdminAuth } from '../components/AdminAuthGate';
 import { useAdminColorMode, type AdminColorMode } from '../hooks/useAdminColorMode';
@@ -478,6 +479,7 @@ export function AdminPage() {
 
             {/* Right controls */}
             <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+              <NotificationBell />
               {principal.role === 'PLATFORM_ADMIN' && (
                 <div className="hidden items-center sm:flex">
                   <select

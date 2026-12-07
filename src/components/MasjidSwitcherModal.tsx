@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import type { FormEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import type { PublicMasjid } from '../types/index';
@@ -6,6 +7,7 @@ import { getConfig } from '../store/config-store';
 import { rankMasjids, resolveMasjidLogoUrl } from '../logic/masjid-distance';
 import { useUserLocation } from '../hooks/useUserLocation';
 import { useModalA11y } from '../hooks/useModalA11y';
+import { submitMasjidOnboardingRequest } from '../services/platform-service';
 
 export interface MasjidSwitcherModalProps {
   open: boolean;
@@ -134,6 +136,13 @@ function DialogBody({
   const { t } = useTranslation();
   const dialogRef = useModalA11y(onClose);
   const [query, setQuery] = useState('');
+  const [showOnboarding, setShowOnboarding] = useState(false);
+  const [requestName, setRequestName] = useState('');
+  const [requestAddress, setRequestAddress] = useState('');
+  const [requestEmail, setRequestEmail] = useState('');
+  const [requestState, setRequestState] = useState<'idle' | 'submitting' | 'success' | 'error'>(
+    'idle',
+  );
   const { coords, status: locationStatus } = useUserLocation(true);
   const baseUrl = getConfig().baseUrl;
 
@@ -159,6 +168,21 @@ function DialogBody({
   };
 
   const normalizedActiveSlug = activeMasjidSlug?.trim().toLowerCase();
+
+  async function handleOnboardingSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setRequestState('submitting');
+    try {
+      await submitMasjidOnboardingRequest({
+        masjidName: requestName,
+        address: requestAddress,
+        adminEmail: requestEmail,
+      });
+      setRequestState('success');
+    } catch {
+      setRequestState('error');
+    }
+  }
 
   return (
     <div
@@ -311,6 +335,89 @@ function DialogBody({
                 );
               })}
             </ul>
+          )}
+        </div>
+
+        <div className="shrink-0 border-t border-gray-100 px-5 py-3">
+          {!showOnboarding ? (
+            <button
+              type="button"
+              onClick={() => setShowOnboarding(true)}
+              className="min-h-[44px] w-full rounded-xl border border-dashed border-gray-300 px-4 py-3 text-sm font-semibold text-gray-700 transition hover:border-teal-400 hover:bg-teal-50/50"
+            >
+              {t('masjidOnboarding.ctaButton')}
+            </button>
+          ) : requestState === 'success' ? (
+            <div role="status" className="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800">
+              <p className="font-semibold">{t('masjidOnboarding.successTitle')}</p>
+              <p className="mt-1">{t('masjidOnboarding.successBody')}</p>
+              <button
+                type="button"
+                onClick={onClose}
+                className="mt-3 min-h-[44px] px-2 font-semibold underline"
+              >
+                {t('masjidOnboarding.done')}
+              </button>
+            </div>
+          ) : (
+            <form onSubmit={handleOnboardingSubmit} className="space-y-2">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-semibold text-gray-900">
+                  {t('masjidOnboarding.formTitle')}
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setShowOnboarding(false)}
+                  className="min-h-[44px] px-2 text-xs font-medium text-gray-500 hover:text-gray-800"
+                >
+                  {t('common.back')}
+                </button>
+              </div>
+              <input
+                required
+                minLength={2}
+                maxLength={120}
+                value={requestName}
+                onChange={(e) => setRequestName(e.target.value)}
+                placeholder={t('masjidOnboarding.masjidNamePlaceholder')}
+                aria-label={t('masjidOnboarding.masjidNamePlaceholder')}
+                className="min-h-11 w-full rounded-lg border border-gray-300 px-3 text-sm outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
+              />
+              <input
+                required
+                minLength={5}
+                maxLength={300}
+                value={requestAddress}
+                onChange={(e) => setRequestAddress(e.target.value)}
+                placeholder={t('masjidOnboarding.addressPlaceholder')}
+                aria-label={t('masjidOnboarding.addressPlaceholder')}
+                className="min-h-11 w-full rounded-lg border border-gray-300 px-3 text-sm outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
+              />
+              <input
+                required
+                type="email"
+                maxLength={254}
+                value={requestEmail}
+                onChange={(e) => setRequestEmail(e.target.value)}
+                placeholder={t('masjidOnboarding.adminEmailPlaceholder')}
+                aria-label={t('masjidOnboarding.adminEmailPlaceholder')}
+                className="min-h-11 w-full rounded-lg border border-gray-300 px-3 text-sm outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
+              />
+              {requestState === 'error' && (
+                <p role="alert" className="text-xs text-red-600">
+                  {t('masjidOnboarding.submitError')}
+                </p>
+              )}
+              <button
+                type="submit"
+                disabled={requestState === 'submitting'}
+                className="min-h-11 w-full rounded-lg bg-gray-900 px-4 text-sm font-semibold text-white transition hover:bg-gray-800 disabled:opacity-60"
+              >
+                {requestState === 'submitting'
+                  ? t('masjidOnboarding.submitting')
+                  : t('masjidOnboarding.submitButton')}
+              </button>
+            </form>
           )}
         </div>
       </div>

@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAdminAuth } from '../components/AdminAuthGate';
+import { MasjidOnboardingRequestsPanel } from '../components/MasjidOnboardingRequestsPanel';
 import { useAddressGeocode } from '../hooks/useAddressGeocode';
 import { normalizeThemeColor } from '../logic/masjid-theme';
 import {
@@ -548,6 +549,8 @@ export function PlatformPage() {
           {statusMessage}
         </div>
       )}
+
+      <MasjidOnboardingRequestsPanel />
 
       {/* Pending Access Requests */}
       <div className="rounded-2xl border border-gray-200 bg-white">
