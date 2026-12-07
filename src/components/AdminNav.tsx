@@ -260,6 +260,17 @@ export function AdminNav({ collapsed = false, onNavigate }: AdminNavProps) {
           },
         ]
       : []),
+    ...(!hasPermission(principal, 'platform:masjids:manage') &&
+    ['MASJID_OWNER', 'MASJID_ADMIN', 'MASJID_EDITOR'].includes(principal.role)
+      ? [
+          {
+            to: '/admin/partner-mcp',
+            label: t('nav.mcp'),
+            active: pathname.startsWith('/admin/partner-mcp'),
+            icon: <McpIcon />,
+          },
+        ]
+      : []),
     {
       to: '/admin/api-docs',
       label: t('nav.apiDocs'),
