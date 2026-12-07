@@ -147,6 +147,25 @@ function PlatformIcon() {
   );
 }
 
+function HelpIcon() {
+  return (
+    <svg
+      className="h-5 w-5 shrink-0"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.5 9.5a2.5 2.5 0 0 1 4.8.8c0 1.6-2.3 2.2-2.3 3.2" />
+      <circle cx="12" cy="17" r="0.5" fill="currentColor" />
+    </svg>
+  );
+}
+
 function ApiIcon() {
   return (
     <svg
@@ -271,6 +290,12 @@ export function AdminNav({ collapsed = false, onNavigate }: AdminNavProps) {
           },
         ]
       : []),
+    {
+      to: '/admin/help',
+      label: t('nav.help'),
+      active: pathname.startsWith('/admin/help'),
+      icon: <HelpIcon />,
+    },
     {
       to: '/admin/api-docs',
       label: t('nav.apiDocs'),

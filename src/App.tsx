@@ -49,6 +49,9 @@ const StaffPage = lazy(() => import('./pages/StaffPage').then((m) => ({ default:
 const ApiDocsPage = lazy(() =>
   import('./pages/ApiDocsPage').then((m) => ({ default: m.ApiDocsPage })),
 );
+const AdminHelpPage = lazy(() =>
+  import('./pages/AdminHelpPage').then((m) => ({ default: m.AdminHelpPage })),
+);
 
 function RouteFallback() {
   return (
@@ -142,6 +145,7 @@ function AppRoutes() {
                 </PermissionGate>
               }
             />
+            <Route path="help" element={<AdminHelpPage />} />
             <Route path="api-docs" element={<ApiDocsPage />} />
             <Route
               path="mcp"

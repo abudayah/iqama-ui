@@ -76,17 +76,19 @@ function ThemeModeIcon({ mode }: { mode: AdminColorMode }) {
 
 function BrandMark({
   masjidName,
+  slug,
   compact = false,
   logoUrl,
 }: {
   masjidName: string;
+  slug?: string | null;
   compact?: boolean;
   logoUrl?: string | null;
 }) {
   const initial = (masjidName.trim().slice(0, 1) || 'I').toUpperCase();
   return (
     <Link
-      to="/"
+      to={slug ? `/${encodeURIComponent(slug)}` : '/'}
       className="flex min-w-0 items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
     >
       <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-brand-500 text-sm font-bold text-white shadow-theme-xs">
@@ -214,6 +216,10 @@ export function AdminPage() {
     principal.role === 'PLATFORM_ADMIN'
       ? (selectedMasjid?.name ?? 'Iqama')
       : (activeProfile?.name ?? 'Iqama');
+  const currentMasjidSlug =
+    principal.role === 'PLATFORM_ADMIN'
+      ? (selectedMasjid?.slug ?? null)
+      : (activeProfile?.slug ?? null);
   const loadedThemeColor =
     principal.role === 'PLATFORM_ADMIN' ? selectedMasjid?.themeColor : activeProfile?.themeColor;
   const cachedThemeColor = (() => {
@@ -287,6 +293,7 @@ export function AdminPage() {
         >
           <BrandMark
             masjidName={currentMasjidName}
+            slug={currentMasjidSlug}
             compact={sidebarCollapsed}
             logoUrl={currentLogoUrl}
           />
@@ -338,7 +345,11 @@ export function AdminPage() {
           />
           <aside className="relative z-10 flex h-full w-[280px] max-w-[85vw] flex-col border-e border-gray-200 bg-white shadow-theme-lg">
             <div className="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-gray-200 px-5">
-              <BrandMark masjidName={currentMasjidName} logoUrl={currentLogoUrl} />
+              <BrandMark
+                masjidName={currentMasjidName}
+                slug={currentMasjidSlug}
+                logoUrl={currentLogoUrl}
+              />
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}

@@ -146,4 +146,17 @@ describe('AdminNav', () => {
     expect(mcpLink).toHaveAttribute('href', '/admin/mcp');
     expect(mcpLink).toHaveAttribute('aria-current', 'page');
   });
+
+  it('shows Help link and marks it active on /admin/help', () => {
+    render(
+      <MemoryRouter initialEntries={['/admin/help']}>
+        <AdminAuthGate>
+          <AdminNav />
+        </AdminAuthGate>
+      </MemoryRouter>,
+    );
+    const helpLink = screen.getByRole('link', { name: 'Help' });
+    expect(helpLink).toHaveAttribute('href', '/admin/help');
+    expect(helpLink).toHaveAttribute('aria-current', 'page');
+  });
 });

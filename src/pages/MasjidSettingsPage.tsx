@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useAdminAuth } from '../components/AdminAuthGate';
 import { MasjidLogoUploader } from '../components/MasjidLogoUploader';
+import { MasjidLinksCard } from '../components/MasjidLinksCard';
 import { hasPermission } from '../logic/permissions';
 import { useAddressGeocode } from '../hooks/useAddressGeocode';
 import { DEFAULT_THEME_COLOR, normalizeThemeColor, THEME_PRESETS } from '../logic/masjid-theme';
@@ -183,10 +184,14 @@ export function MasjidSettingsPage() {
               ...(logoUpdatedAt !== undefined ? { logoUpdatedAt } : {}),
             };
             setProfile(updated);
-            window.dispatchEvent(new CustomEvent<MasjidProfile>('masjid-profile-updated', { detail: updated }));
+            window.dispatchEvent(
+              new CustomEvent<MasjidProfile>('masjid-profile-updated', { detail: updated }),
+            );
           }}
         />
       )}
+
+      <MasjidLinksCard slug={profile.slug} masjidName={profile.name} status={profile.status} />
 
       <form onSubmit={submit} className="rounded-2xl border border-gray-200 bg-white">
         <div className="border-b border-gray-200 px-5 py-4 sm:px-6">
@@ -360,14 +365,16 @@ export function MasjidSettingsPage() {
           </div>
         </div>
 
-        {canEditProfile && <div className="flex justify-end border-t border-gray-200 px-5 py-4 sm:px-6">
-          <button
-            disabled={saving}
-            className="min-h-[44px] w-full rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white shadow-theme-xs transition hover:bg-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:opacity-50 sm:w-auto"
-          >
-            {saving ? 'Saving…' : 'Save changes'}
-          </button>
-        </div>}
+        {canEditProfile && (
+          <div className="flex justify-end border-t border-gray-200 px-5 py-4 sm:px-6">
+            <button
+              disabled={saving}
+              className="min-h-[44px] w-full rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white shadow-theme-xs transition hover:bg-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:opacity-50 sm:w-auto"
+            >
+              {saving ? 'Saving…' : 'Save changes'}
+            </button>
+          </div>
+        )}
       </form>
     </section>
   );

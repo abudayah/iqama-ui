@@ -14,6 +14,7 @@ export interface I18nKeys {
     staff: string;
     platform: string;
     mcp: string;
+    help: string;
     apiDocs: string;
   };
   common: {
@@ -907,6 +908,60 @@ export interface I18nKeys {
     lastUsedNever: string;
     expiresLabel: string;
   };
+  masjidLinks: {
+    title: string;
+    subtitle: string;
+    publicPageLabel: string;
+    publicPageHint: string;
+    widgetLabel: string;
+    widgetHint: string;
+    embedLabel: string;
+    embedHint: string;
+    openLink: string;
+    copyPublicAria: string;
+    copyWidgetAria: string;
+    copyEmbedAria: string;
+    inactiveWarningPending: string;
+    inactiveWarningSuspended: string;
+    tipsSummary: string;
+    tipWebsite: string;
+    tipTv: string;
+    tipPhone: string;
+  };
+  adminHelp: {
+    breadcrumb: string;
+    title: string;
+    subtitle: string;
+    quickStartTitle: string;
+    step1Title: string;
+    step1Body: string;
+    step1Link: string;
+    step2Title: string;
+    step2Body: string;
+    step2Link: string;
+    step3Title: string;
+    step3Body: string;
+    step3Link: string;
+    step4Title: string;
+    step4Body: string;
+    step4Link: string;
+    sectionsTitle: string;
+    rulesVsOverridesTitle: string;
+    rulesVsOverridesBody: string;
+    weeklyViewTitle: string;
+    weeklyViewBody: string;
+    ramadanEidTitle: string;
+    ramadanEidBody: string;
+    staffTitle: string;
+    staffBody: string;
+    tvAndEmbedTitle: string;
+    tvTitle: string;
+    tvBody: string;
+    embedTitle: string;
+    embedBody: string;
+    wrongTimesTitle: string;
+    wrongTimesBody: string;
+  };
 }
 
 const en: I18nKeys = {
@@ -919,6 +974,7 @@ const en: I18nKeys = {
     staff: 'Users & Roles',
     platform: 'Platform',
     mcp: 'Claude MCP',
+    help: 'Help',
     apiDocs: 'API Documentation',
   },
   common: {
@@ -1905,6 +1961,71 @@ const en: I18nKeys = {
     lastUsedLabel: 'Last used',
     lastUsedNever: 'Never',
     expiresLabel: 'Expires',
+  },
+  masjidLinks: {
+    title: 'Public links & embed',
+    subtitle:
+      'Share your prayer times page, run the widget on a masjid TV, or embed it on your website.',
+    publicPageLabel: 'Public prayer page',
+    publicPageHint: 'Share with your community or add to phone home screens.',
+    widgetLabel: 'TV & website widget',
+    widgetHint: 'Non-interactive full-screen display that auto-refreshes and retries if offline.',
+    embedLabel: 'Website embed code',
+    embedHint: 'Paste into a Custom HTML block (WordPress, Wix, Squarespace).',
+    openLink: 'Open',
+    copyPublicAria: 'Copy public prayer page URL',
+    copyWidgetAria: 'Copy TV and website widget URL',
+    copyEmbedAria: 'Copy website iframe embed code',
+    inactiveWarningPending:
+      'This masjid is pending approval. Public links will go live once approved.',
+    inactiveWarningSuspended: 'This masjid is currently suspended. Public links are not live.',
+    tipsSummary: 'Quick setup tips (Website, TV & Phone)',
+    tipWebsite: 'Website: paste the embed code into a Custom HTML block on your homepage.',
+    tipTv: 'Masjid TV: open the widget URL in full-screen/kiosk mode — it updates automatically.',
+    tipPhone: 'Mobile: open the public page and choose "Add to Home Screen".',
+  },
+  adminHelp: {
+    breadcrumb: 'Admin / Help',
+    title: 'Admin Help',
+    subtitle: 'Short guide to setting up and managing your masjid prayer times.',
+    quickStartTitle: 'Quick start',
+    step1Title: '1. Check masjid profile',
+    step1Body:
+      'Verify address, coordinates, timezone, and logo. Coordinates and timezone drive daily Azan times.',
+    step1Link: 'Masjid settings',
+    step2Title: '2. Set Iqama rules',
+    step2Body:
+      'Configure recurring Iqama rules and Jumuah times. Review the preview before saving.',
+    step2Link: 'Iqama rules',
+    step3Title: '3. Verify the schedule',
+    step3Body: 'Check the upcoming week to confirm every Azan and Iqama time looks right.',
+    step3Link: 'Weekly view',
+    step4Title: '4. Publish links & TV widget',
+    step4Body: 'Copy your public page URL, TV widget URL, or website embed code.',
+    step4Link: 'Public links & embed',
+    sectionsTitle: 'Key concepts',
+    rulesVsOverridesTitle: 'Rules vs. Overrides',
+    rulesVsOverridesBody:
+      'Use Iqama Rules for your regular schedule (fixed times, offsets, or Jumuah). Use Overrides for one-off date exceptions.',
+    weeklyViewTitle: 'Weekly View',
+    weeklyViewBody:
+      'Shows the exact schedule visitors will see for any date range, including active overrides.',
+    ramadanEidTitle: 'Ramadan & Eid',
+    ramadanEidBody:
+      'Confirm Hijri month sightings, set Eid prayer times, and configure Qiyam during Ramadan.',
+    staffTitle: 'Users & Roles',
+    staffBody:
+      'Owners and Admins manage settings and staff; Editors can update Iqama schedules and overrides.',
+    tvAndEmbedTitle: 'Display & troubleshooting',
+    tvTitle: 'Masjid TV display',
+    tvBody:
+      'Open /widget/<your-slug> in full-screen/kiosk mode. It refreshes automatically and retries every 30s if Wi-Fi drops.',
+    embedTitle: 'Website embed',
+    embedBody:
+      'Copy the iframe snippet from Masjid settings into a Custom HTML block on WordPress, Wix, or Squarespace.',
+    wrongTimesTitle: 'Prayer times look off?',
+    wrongTimesBody:
+      'Check Latitude, Longitude, and IANA Timezone (e.g. America/Vancouver) in Masjid settings.',
   },
 };
 

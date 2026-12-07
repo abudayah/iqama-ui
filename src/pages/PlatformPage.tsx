@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAdminAuth } from '../components/AdminAuthGate';
 import { MasjidOnboardingRequestsPanel } from '../components/MasjidOnboardingRequestsPanel';
+import { MasjidLinksCard } from '../components/MasjidLinksCard';
 import { useAddressGeocode } from '../hooks/useAddressGeocode';
 import { normalizeThemeColor } from '../logic/masjid-theme';
 import {
@@ -165,10 +166,8 @@ export function PlatformPage() {
         items.find((m) => (m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) !== 'SUSPENDED')
           ?.id ?? items[0]?.id;
       setRequestChoices((prev) => {
-        const next: Record<
-          number,
-          { masjidId: string; role: ApprovalRole; reviewNote: string }
-        > = {};
+        const next: Record<number, { masjidId: string; role: ApprovalRole; reviewNote: string }> =
+          {};
         for (const req of pendingRequests) {
           const existing = prev[req.id];
           next[req.id] = existing ?? {
@@ -981,6 +980,17 @@ export function PlatformPage() {
               <p className="px-5 pt-4 text-sm text-gray-500" role="status">
                 Loading masjid details…
               </p>
+            )}
+
+            {selectedMasjid && (
+              <div className="px-5 pt-5">
+                <MasjidLinksCard
+                  slug={selectedMasjid.slug}
+                  masjidName={selectedMasjid.name}
+                  status={selectedMasjid.status}
+                  compact
+                />
+              </div>
             )}
 
             <div className="grid grid-cols-1 gap-6 p-5 lg:grid-cols-2">
