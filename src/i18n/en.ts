@@ -804,6 +804,37 @@ export interface I18nKeys {
     chooseAnother: string;
     goToDefault: string;
   };
+  masjidOnboarding: {
+    ctaButton: string;
+    formTitle: string;
+    masjidNamePlaceholder: string;
+    addressPlaceholder: string;
+    adminEmailPlaceholder: string;
+    submitError: string;
+    submitting: string;
+    submitButton: string;
+    successTitle: string;
+    successBody: string;
+    done: string;
+    panelTitle: string;
+    panelSubtitle: string;
+    pendingBadge: string;
+    loadError: string;
+    updateError: string;
+    loading: string;
+    empty: string;
+    statusPending: string;
+    statusReviewed: string;
+    markReviewed: string;
+  };
+  notifications: {
+    ariaLabel: string;
+    ariaLabelUnread: string;
+    title: string;
+    markAllRead: string;
+    loading: string;
+    empty: string;
+  };
 }
 
 const en: I18nKeys = {
@@ -1685,6 +1716,38 @@ const en: I18nKeys = {
     notFoundBody: 'We could not find an active masjid for "{{slug}}".',
     chooseAnother: 'Choose a masjid',
     goToDefault: 'Go to default masjid',
+  },
+  masjidOnboarding: {
+    ctaButton: '+ Onboard your masjid',
+    formTitle: 'Onboard your masjid',
+    masjidNamePlaceholder: 'Masjid name',
+    addressPlaceholder: 'Address',
+    adminEmailPlaceholder: 'Admin email',
+    submitError: 'Could not submit your request. Please try again.',
+    submitting: 'Submitting…',
+    submitButton: 'Submit request',
+    successTitle: 'Request submitted',
+    successBody:
+      'Our platform team will review your request. No masjid or admin account has been created yet.',
+    done: 'Done',
+    panelTitle: 'Masjid onboarding requests',
+    panelSubtitle: 'Review requests before manually provisioning a masjid.',
+    pendingBadge: '{{count}} pending',
+    loadError: 'Unable to load onboarding requests.',
+    updateError: 'Unable to update request.',
+    loading: 'Loading requests…',
+    empty: 'No onboarding requests yet.',
+    statusPending: 'Awaiting review',
+    statusReviewed: 'Reviewed',
+    markReviewed: 'Mark reviewed',
+  },
+  notifications: {
+    ariaLabel: 'Notifications',
+    ariaLabelUnread: 'Notifications, {{count}} unread',
+    title: 'Notifications',
+    markAllRead: 'Mark all read',
+    loading: 'Loading notifications…',
+    empty: "You're all caught up.",
   },
 };
 

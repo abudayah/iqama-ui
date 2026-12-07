@@ -280,8 +280,13 @@ export interface UserNotification {
   readAt: string | null;
   createdAt: string;
 }
+export interface MasjidOnboardingRequestReceipt {
+  id: number;
+  status: 'PENDING' | 'REVIEWED';
+  createdAt: string;
+}
 export const submitMasjidOnboardingRequest = (payload: MasjidOnboardingRequestPayload) =>
-  apiFetch<MasjidOnboardingRequest>('/api/v1/masjid-onboarding-requests', {
+  apiFetch<MasjidOnboardingRequestReceipt>('/api/v1/masjid-onboarding-requests', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
