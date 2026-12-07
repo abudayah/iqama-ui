@@ -45,7 +45,7 @@ function renderAt(path: string) {
 }
 
 describe('Nav', () => {
-  it('has 7 tabs for masjid admins (including Claude MCP) and no separate "Iqama Rules" item', () => {
+  it('has 8 tabs for masjid admins (including Claude MCP and Help) and no separate "Iqama Rules" item', () => {
     renderAt('/admin');
     const links = screen.getAllByRole('link');
     expect(links.map((l) => l.textContent)).toEqual([
@@ -55,6 +55,7 @@ describe('Nav', () => {
       'Adhan',
       'Masjid',
       'Claude MCP',
+      'Help',
       'API Documentation',
     ]);
   });
