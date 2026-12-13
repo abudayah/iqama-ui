@@ -241,6 +241,32 @@ export function AdminPage() {
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [mobileMenuOpen]);
 
+  // Close open account or masjid switcher menus on outside click or Escape
+  useEffect(() => {
+    const closeMenus = () => {
+      document.querySelectorAll('details[data-admin-menu][open]').forEach((el) => {
+        el.removeAttribute('open');
+      });
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node | null;
+      document.querySelectorAll('details[data-admin-menu][open]').forEach((el) => {
+        if (target && !el.contains(target)) {
+          el.removeAttribute('open');
+        }
+      });
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') closeMenus();
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, []);
+
   const selectedMasjid = masjids.find((masjid) => masjid.id === activeMasjidId);
   const currentMasjidName =
     principal.role === 'PLATFORM_ADMIN'
@@ -318,7 +344,7 @@ export function AdminPage() {
 
   function renderAccountMenu(compact = false) {
     return (
-      <details className="relative">
+      <details data-admin-menu className="relative">
         <summary
           aria-label={t('admin.accountMenu')}
           className={[
@@ -335,7 +361,9 @@ export function AdminPage() {
           {!compact && (
             <>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-semibold text-gray-900">{accountLabel}</span>
+                <span className="block truncate text-sm font-semibold text-gray-900">
+                  {accountLabel}
+                </span>
                 <span className="block truncate text-xs text-gray-500">
                   {principal.role === 'PLATFORM_ADMIN'
                     ? t('admin.platformAdministrator')
@@ -439,7 +467,10 @@ export function AdminPage() {
   function renderMasjidSwitcher(compact = false) {
     if (principal.role !== 'PLATFORM_ADMIN' || masjids.length === 0) return null;
     return (
-      <details className={['relative min-w-0', compact ? 'w-full flex-1' : ''].join(' ')}>
+      <details
+        data-admin-menu
+        className={['relative min-w-0', compact ? 'w-full flex-1' : ''].join(' ')}
+      >
         <summary
           aria-label={t('admin.activeMasjid')}
           className={[
@@ -450,7 +481,16 @@ export function AdminPage() {
           <span className="min-w-0 flex-1 truncate">
             {selectedMasjid?.name ?? t('admin.activeMasjid')}
           </span>
-          <svg className="h-4 w-4 shrink-0 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <svg
+            className="h-4 w-4 shrink-0 text-gray-500"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
             <path d="m7 10 5 5 5-5" />
           </svg>
         </summary>
@@ -475,16 +515,25 @@ export function AdminPage() {
               }}
               onKeyDown={(event) => {
                 const options = Array.from(
-                  event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="option"]') ?? [],
+                  event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>(
+                    '[role="option"]',
+                  ) ?? [],
                 );
                 const current = options.indexOf(event.currentTarget);
-                if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Home' || event.key === 'End') {
+                if (
+                  event.key === 'ArrowDown' ||
+                  event.key === 'ArrowUp' ||
+                  event.key === 'Home' ||
+                  event.key === 'End'
+                ) {
                   event.preventDefault();
-                  const next = event.key === 'Home'
-                    ? 0
-                    : event.key === 'End'
-                      ? options.length - 1
-                      : (current + (event.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length;
+                  const next =
+                    event.key === 'Home'
+                      ? 0
+                      : event.key === 'End'
+                        ? options.length - 1
+                        : (current + (event.key === 'ArrowDown' ? 1 : -1) + options.length) %
+                          options.length;
                   options[next]?.focus();
                 } else if (event.key === 'Escape') {
                   event.preventDefault();
@@ -571,9 +620,7 @@ export function AdminPage() {
           <AdminNav collapsed={sidebarCollapsed} />
         </div>
 
-        <div className="border-t border-gray-200 p-3">
-          {renderAccountMenu(sidebarCollapsed)}
-        </div>
+        <div className="border-t border-gray-200 p-3">{renderAccountMenu(sidebarCollapsed)}</div>
       </aside>
 
       {/* Mobile Slide-Over Drawer */}
@@ -680,21 +727,27 @@ export function AdminPage() {
                   {currentMasjidName}
                 </span>
               </div>
-
             </div>
 
             {/* Primary workspace actions */}
             <div className="flex min-w-0 shrink-0 items-center gap-2 sm:gap-3">
               <NotificationBell />
-              <div className="hidden min-w-0 sm:flex">
-                {renderMasjidSwitcher(false)}
-              </div>
+              <div className="hidden min-w-0 sm:flex">{renderMasjidSwitcher(false)}</div>
               <Link
                 to={currentMasjidSlug ? `/${encodeURIComponent(currentMasjidSlug)}` : '/'}
                 aria-label={t('admin.viewPublicPage')}
                 className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 shadow-theme-xs transition-colors duration-150 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 motion-reduce:transition-none"
               >
-                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <svg
+                  className="h-4 w-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
                   <path d="M14 5h5v5M19 5l-9 9" />
                   <path d="M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5" />
                 </svg>
@@ -705,7 +758,9 @@ export function AdminPage() {
 
           {principal.role === 'PLATFORM_ADMIN' && masjids.length > 0 && (
             <div className="flex items-center gap-3 border-t border-gray-100 bg-gray-50/80 px-4 py-2 sm:hidden">
-              <span className="shrink-0 text-xs font-medium text-gray-500">{t('admin.activeMasjid')}</span>
+              <span className="shrink-0 text-xs font-medium text-gray-500">
+                {t('admin.activeMasjid')}
+              </span>
               {renderMasjidSwitcher(true)}
             </div>
           )}

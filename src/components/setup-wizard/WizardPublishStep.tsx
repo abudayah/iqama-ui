@@ -17,15 +17,18 @@ export function WizardPublishStep({ profile, onBack, onPublished }: WizardPublis
   const { t } = useTranslation();
   const [mcpInfo, setMcpInfo] = useState<PartnerMcpSetupInfo | null>(null);
   const [mcpOpen, setMcpOpen] = useState(false);
+  const [mcpLoading, setMcpLoading] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [published, setPublished] = useState(profile.status === 'ACTIVE');
   const [error, setError] = useState('');
 
   useEffect(() => {
     if (!mcpOpen || mcpInfo) return;
+    setMcpLoading(true);
     fetchPartnerMcpSetup()
       .then(setMcpInfo)
-      .catch(() => undefined);
+      .catch(() => undefined)
+      .finally(() => setMcpLoading(false));
   }, [mcpOpen, mcpInfo]);
 
   const apiOrigin = useMemo(() => {
@@ -66,13 +69,19 @@ export function WizardPublishStep({ profile, onBack, onPublished }: WizardPublis
       </div>
 
       {error && (
-        <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        <div
+          role="alert"
+          className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+        >
           {error}
         </div>
       )}
 
       {published ? (
-        <section role="status" className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 sm:p-6">
+        <section
+          role="status"
+          className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 sm:p-6"
+        >
           <h3 className="text-base font-semibold text-emerald-900">
             {t('setupWizard.publishedHeading', { masjid: profile.name })}
           </h3>
@@ -80,15 +89,23 @@ export function WizardPublishStep({ profile, onBack, onPublished }: WizardPublis
           <div className="mt-5 space-y-3">
             <div className="flex min-w-0 flex-col gap-2 rounded-xl border border-emerald-200 bg-white p-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
-                <p className="text-xs font-semibold text-gray-600">{t('setupWizard.publicLinkLabel')}</p>
-                <code dir="ltr" className="block break-all text-xs text-gray-800">{links.publicUrl}</code>
+                <p className="text-xs font-semibold text-gray-600">
+                  {t('setupWizard.publicLinkLabel')}
+                </p>
+                <code dir="ltr" className="block break-all text-xs text-gray-800">
+                  {links.publicUrl}
+                </code>
               </div>
               <CopyButton value={links.publicUrl} label={t('masjidLinks.copyPublicAria')} />
             </div>
             <div className="flex min-w-0 flex-col gap-2 rounded-xl border border-emerald-200 bg-white p-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
-                <p className="text-xs font-semibold text-gray-600">{t('setupWizard.tvWidgetLinkLabel')}</p>
-                <code dir="ltr" className="block break-all text-xs text-gray-800">{links.widgetUrl}</code>
+                <p className="text-xs font-semibold text-gray-600">
+                  {t('setupWizard.tvWidgetLinkLabel')}
+                </p>
+                <code dir="ltr" className="block break-all text-xs text-gray-800">
+                  {links.widgetUrl}
+                </code>
               </div>
               <CopyButton value={links.widgetUrl} label={t('masjidLinks.copyWidgetAria')} />
             </div>
@@ -151,7 +168,7 @@ export function WizardPublishStep({ profile, onBack, onPublished }: WizardPublis
               <CopyButton value={connectorUrl} label={t('partnerMcp.copyConnectorAria')} />
             </div>
           )}
-          {!mcpInfo && <p className="text-sm text-gray-500">{t('common.loading')}</p>}
+          {mcpLoading && <p className="text-sm text-gray-500">{t('common.loading')}</p>}
           <ol className="list-decimal space-y-2 ps-5 text-sm text-gray-700">
             <li>{t('setupWizard.mcpStep1')}</li>
             <li>{t('setupWizard.mcpStep2')}</li>

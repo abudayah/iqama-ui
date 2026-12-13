@@ -142,27 +142,27 @@ export function WizardRulesStep({
           {t('setupWizard.presetsTitle')}
         </h3>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {([
-            {
-              id: 'standard',
-              title: t('setupWizard.presetStandardTitle'),
-              body: t('setupWizard.presetStandardBody'),
-            },
-            {
-              id: 'plus15',
-              title: t('setupWizard.presetPlus15Title'),
-              body: t('setupWizard.presetPlus15Body'),
-            },
-          ] as const).map((preset) => (
+          {(
+            [
+              {
+                id: 'standard',
+                title: t('setupWizard.presetStandardTitle'),
+                body: t('setupWizard.presetStandardBody'),
+              },
+              {
+                id: 'plus15',
+                title: t('setupWizard.presetPlus15Title'),
+                body: t('setupWizard.presetPlus15Body'),
+              },
+            ] as const
+          ).map((preset) => (
             <button
               key={preset.id}
               type="button"
               aria-pressed={selectedPreset === preset.id}
               onClick={() => {
                 setSelectedPreset(preset.id);
-                setRules(
-                  preset.id === 'standard' ? standardPreset() : offsetPreset(15),
-                );
+                setRules(preset.id === 'standard' ? standardPreset() : offsetPreset(15));
                 setPreview(null);
               }}
               className={[
@@ -189,12 +189,25 @@ export function WizardRulesStep({
       )}
 
       <div className="space-y-6">
-        <details
-          className="rounded-2xl border border-gray-200 bg-white"
-          onToggle={(event) => {
-            if (event.currentTarget.open) setSelectedPreset('custom');
-          }}
-        >
+        {todayPreview && (
+          <div className="grid grid-cols-5 gap-2 rounded-xl border border-gray-200 bg-white p-3 text-center">
+            {catalog.prayers.map(({ name }) => {
+              const dayTimes = todayPreview[name];
+              return (
+                <div key={name} className="min-w-0">
+                  <p className="truncate text-xs font-medium text-gray-500">
+                    {t(`prayers.${name}`)}
+                  </p>
+                  <p className="mt-0.5 text-sm font-semibold tabular-nums text-gray-900" dir="ltr">
+                    {dayTimes ? formatTime12(dayTimes.proposed.iqama) : '—'}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        <details className="rounded-2xl border border-gray-200 bg-white">
           <summary className="min-h-[52px] cursor-pointer px-5 py-4 text-sm font-semibold text-gray-900">
             {t('setupWizard.advancedOptions')}
           </summary>
@@ -258,6 +271,7 @@ export function WizardRulesStep({
                           onChange={(e) => {
                             const bt = catalog.baseTypes.find((b) => b.type === e.target.value);
                             if (!bt) return;
+                            setSelectedPreset('custom');
                             setRules((prev) => ({
                               ...prev,
                               [name]: {
@@ -284,15 +298,16 @@ export function WizardRulesStep({
                           errors={errors}
                           fields={baseType.fields}
                           value={baseValues}
-                          onChange={(v) =>
+                          onChange={(v) => {
+                            setSelectedPreset('custom');
                             setRules((prev) => ({
                               ...prev,
                               [name]: {
                                 ...prev[name],
                                 base: { type: baseType.type, ...v },
                               } as PrayerRule,
-                            }))
-                          }
+                            }));
+                          }}
                         />
                       )}
 
@@ -315,6 +330,7 @@ export function WizardRulesStep({
                                       checked={on}
                                       onChange={(e) => {
                                         const checked = e.target.checked;
+                                        setSelectedPreset('custom');
                                         setRules((prev) => {
                                           const nextRule = { ...prev[name] } as Record<
                                             string,
@@ -366,16 +382,16 @@ export function WizardRulesStep({
           </div>
         </details>
 
-          <div className="flex justify-end">
-            <button
-              type="button"
-              disabled={saving || !allValid}
-              onClick={() => void handleSaveAndContinue()}
-              className="min-h-[44px] w-full rounded-lg bg-brand-500 px-6 py-2.5 text-sm font-semibold text-white shadow-theme-xs transition-colors hover:bg-brand-600 disabled:opacity-50 sm:w-auto"
-            >
-              {saving ? t('common.saving') : t('setupWizard.saveAndPreview')}
-            </button>
-          </div>
+        <div className="flex justify-end">
+          <button
+            type="button"
+            disabled={saving || !allValid}
+            onClick={() => void handleSaveAndContinue()}
+            className="min-h-[44px] w-full rounded-lg bg-brand-500 px-6 py-2.5 text-sm font-semibold text-white shadow-theme-xs transition-colors hover:bg-brand-600 disabled:opacity-50 sm:w-auto"
+          >
+            {saving ? t('common.saving') : t('setupWizard.saveAndPreview')}
+          </button>
+        </div>
       </div>
     </div>
   );

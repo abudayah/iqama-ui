@@ -17,6 +17,23 @@ type NavItem = {
   icon: ReactNode;
 };
 
+function HomeIcon() {
+  return (
+    <svg
+      className="h-5 w-5 shrink-0"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M3 10.5 12 3l9 7.5M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" />
+    </svg>
+  );
+}
+
 function ClockIcon() {
   return (
     <svg
@@ -206,7 +223,7 @@ export function AdminNav({ collapsed = false, onNavigate }: AdminNavProps) {
       to: '/admin',
       label: t('nav.home'),
       active: pathname.replace(/\/$/, '') === '/admin',
-      icon: <ClockIcon />,
+      icon: <HomeIcon />,
     },
     {
       to: '/admin/iqama',
@@ -227,67 +244,77 @@ export function AdminNav({ collapsed = false, onNavigate }: AdminNavProps) {
       icon: <MoonIcon />,
     },
   ].filter((item) => {
-    if (item.to === '/admin' || item.to === '/admin/iqama') {
+    if (item.to === '/admin') {
       return (
         hasPermission(principal, 'masjid:iqama:write') ||
         hasPermission(principal, 'masjid:overrides:write')
       );
     }
+    if (item.to === '/admin/iqama') return hasPermission(principal, 'masjid:iqama:write');
     if (item.to === '/admin/eid') return hasPermission(principal, 'masjid:overrides:write');
     return true;
   });
 
   const masjidItems: NavItem[] = [
     ...(hasPermission(principal, 'masjid:profile:write')
-      ? [{
-          to: '/admin/masjid',
-          label: t('nav.masjid'),
-          active: pathname.startsWith('/admin/masjid'),
-          icon: <MasjidIcon />,
-        }]
+      ? [
+          {
+            to: '/admin/masjid',
+            label: t('nav.masjid'),
+            active: pathname.startsWith('/admin/masjid'),
+            icon: <MasjidIcon />,
+          },
+        ]
       : []),
     ...(hasPermission(principal, 'masjid:staff:manage')
-      ? [{
-          to: '/admin/staff',
-          label: t('nav.staff'),
-          active: pathname.startsWith('/admin/staff'),
-          icon: <UsersIcon />,
-        }]
+      ? [
+          {
+            to: '/admin/staff',
+            label: t('nav.staff'),
+            active: pathname.startsWith('/admin/staff'),
+            icon: <UsersIcon />,
+          },
+        ]
       : []),
   ];
 
-  const platformItems: NavItem[] = principal.role === 'PLATFORM_ADMIN'
-    ? [
-        {
-          to: '/admin/platform',
-          label: t('nav.platform'),
-          active: pathname.startsWith('/admin/platform'),
-          icon: <PlatformIcon />,
-        },
-        {
-          to: '/admin/adhan',
-          label: t('nav.adhan'),
-          active: pathname.startsWith('/admin/adhan'),
-          icon: <AdhanIcon />,
-        },
-      ]
-    : [];
+  const platformItems: NavItem[] =
+    principal.role === 'PLATFORM_ADMIN'
+      ? [
+          {
+            to: '/admin/platform',
+            label: t('nav.platform'),
+            active: pathname.startsWith('/admin/platform'),
+            icon: <PlatformIcon />,
+          },
+          {
+            to: '/admin/adhan',
+            label: t('nav.adhan'),
+            active: pathname.startsWith('/admin/adhan'),
+            icon: <AdhanIcon />,
+          },
+        ]
+      : [];
 
   const integrationItems: NavItem[] = [
     ...(principal.role === 'PLATFORM_ADMIN'
-      ? [{
-          to: '/admin/mcp',
-          label: t('nav.mcp'),
-          active: pathname.startsWith('/admin/mcp'),
-          icon: <McpIcon />,
-        }]
-      : ['MASJID_OWNER', 'MASJID_ADMIN', 'MASJID_EDITOR'].includes(principal.role)
-        ? [{
-            to: '/admin/partner-mcp',
+      ? [
+          {
+            to: '/admin/mcp',
             label: t('nav.mcp'),
-            active: pathname.startsWith('/admin/partner-mcp'),
+            active: pathname.startsWith('/admin/mcp'),
             icon: <McpIcon />,
-          }]
+          },
+        ]
+      : ['MASJID_OWNER', 'MASJID_ADMIN', 'MASJID_EDITOR'].includes(principal.role)
+        ? [
+            {
+              to: '/admin/partner-mcp',
+              label: t('nav.mcp'),
+              active: pathname.startsWith('/admin/partner-mcp'),
+              icon: <McpIcon />,
+            },
+          ]
         : []),
     {
       to: '/admin/api-docs',
@@ -320,7 +347,9 @@ export function AdminNav({ collapsed = false, onNavigate }: AdminNavProps) {
             : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900',
         ].join(' ')}
       >
-        <span className={item.active ? 'text-brand-500' : 'text-gray-500 group-hover:text-gray-700'}>
+        <span
+          className={item.active ? 'text-brand-500' : 'text-gray-500 group-hover:text-gray-700'}
+        >
           {item.icon}
         </span>
         {!collapsed && item.label}
@@ -333,7 +362,10 @@ export function AdminNav({ collapsed = false, onNavigate }: AdminNavProps) {
     return (
       <section key={id} aria-label={title}>
         {collapsed ? (
-          <div aria-hidden="true" className="mb-3 flex justify-center text-xs tracking-widest text-gray-400">
+          <div
+            aria-hidden="true"
+            className="mb-3 flex justify-center text-xs tracking-widest text-gray-400"
+          >
             •••
           </div>
         ) : (
