@@ -88,14 +88,14 @@ describe('SignupPage', () => {
     await user.click(screen.getByRole('tab', { name: 'Register a new masjid' }));
 
     await user.type(screen.getByLabelText('Name'), 'Masjid al-Hidayah');
-    expect(
-      screen.getByText(`${window.location.origin}/masjid-al-hidayah`),
-    ).toBeInTheDocument();
+    expect(screen.getByText(`${window.location.origin}/masjid-al-hidayah`)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Edit URL' }));
     expect(screen.getByLabelText('Custom page URL')).toHaveValue('masjid-al-hidayah');
     await user.type(screen.getByLabelText('Address'), '2626 Kingsway Ave, Port Coquitlam, BC');
     await user.click(screen.getByText('Location details (auto-detected)'));
-    expect(screen.getByLabelText('Timezone')).toHaveValue(Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Vancouver');
+    expect(screen.getByLabelText('Timezone')).toHaveValue(
+      Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Vancouver',
+    );
     await user.type(screen.getByLabelText('Latitude'), '49.2652047');
     await user.type(screen.getByLabelText('Longitude'), '-122.7789');
     await user.click(screen.getByRole('button', { name: 'Submit masjid for approval' }));
@@ -103,9 +103,12 @@ describe('SignupPage', () => {
     await waitFor(() =>
       expect(screen.getByRole('heading', { name: 'Request pending approval' })).toBeInTheDocument(),
     );
-    expect(screen.getByText(/admin@theisbc\.ca/i)).toBeInTheDocument();
+    expect(screen.getByText(/noreply@theisbc\.ca/i)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'What happens next' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Open the admin how-to guide' })).toHaveAttribute('href', '/how-to');
+    expect(screen.getByRole('link', { name: 'Open the admin how-to guide' })).toHaveAttribute(
+      'href',
+      '/how-to',
+    );
     expect(onboardPayload).toMatchObject({
       name: 'Masjid al-Hidayah',
       slug: 'masjid-al-hidayah',

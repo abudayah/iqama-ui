@@ -635,7 +635,7 @@ export function SignupPage() {
             <p className="mt-2 max-w-[60ch] text-sm leading-6 text-gray-600">
               {t('signup.verifySubtitle', {
                 email: email.trim(),
-                sender: 'admin@theisbc.ca',
+                sender: 'noreply@theisbc.ca',
               })}
             </p>
 
@@ -1070,7 +1070,7 @@ export function SignupPage() {
                   pendingRequest?.requestedMasjid?.name ||
                   pendingRequest?.requestedMasjidName ||
                   t('signup.yourMasjidFallback'),
-                email: 'admin@theisbc.ca',
+                email: 'noreply@theisbc.ca',
               })}
             </p>
 
