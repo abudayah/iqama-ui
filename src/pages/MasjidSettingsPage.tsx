@@ -133,6 +133,16 @@ export function MasjidSettingsPage() {
     normalizeThemeColor(draft.themeColor) !== normalizeThemeColor(profile!.themeColor)
   );
 
+  useEffect(() => {
+    if (!isDirty) return;
+    const warnBeforeLeave = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', warnBeforeLeave);
+    return () => window.removeEventListener('beforeunload', warnBeforeLeave);
+  }, [isDirty]);
+
   function discardChanges() {
     if (!profile) return;
     setDraft({
@@ -390,7 +400,7 @@ export function MasjidSettingsPage() {
         </div>
 
         {canEditProfile && (
-          <div className="flex justify-end border-t border-gray-200 px-5 py-4 sm:px-6">
+          <div className="sticky bottom-0 z-10 flex justify-end border-t border-gray-200 bg-white/95 px-5 py-4 shadow-[0_-8px_20px_-18px_rgba(15,23,42,0.5)] backdrop-blur sm:px-6">
             <div className="flex w-full flex-col-reverse gap-2 sm:w-auto sm:flex-row">
               <button
                 type="button"
