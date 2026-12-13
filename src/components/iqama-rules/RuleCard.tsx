@@ -18,13 +18,13 @@ export function RuleCard({ prayer, rule, edited, onClick }: Props) {
       type="button"
       onClick={onClick}
       data-testid={`rule-card-${prayer}`}
-      className="w-full text-start bg-white rounded-xl border border-gray-200 px-4 py-3 min-h-[44px] hover:border-blue-300 flex items-center justify-between gap-3"
+      className="w-full text-start bg-white rounded-xl border border-gray-200 px-4 py-3 min-h-[44px] hover:border-brand-300 flex items-center justify-between gap-3"
     >
       <span className="min-w-0">
         <span className="flex items-center gap-2">
           <span className="text-sm font-semibold text-gray-900">{t(`prayers.${prayer}`)}</span>
           {edited && (
-            <span className="text-xs bg-blue-100 text-blue-700 rounded-full px-2 py-0.5">
+            <span className="text-xs bg-brand-100 text-brand-700 rounded-full px-2 py-0.5">
               {t('rules.edited')}
             </span>
           )}

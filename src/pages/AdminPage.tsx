@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AdminNav } from '../components/AdminNav';
@@ -274,7 +274,32 @@ export function AdminPage() {
     }
   }, [loadedThemeColor]);
   const currentThemeColor = previewThemeColor ?? loadedThemeColor ?? cachedThemeColor;
-  const themeStyle = buildBrandThemeVars(currentThemeColor);
+  const themeStyle = useMemo(() => buildBrandThemeVars(currentThemeColor), [currentThemeColor]);
+
+  // Portaled dialogs and sheets render under document.body, outside #admin-page.
+  // Apply the active masjid theme at the document root while the admin shell is mounted.
+  useEffect(() => {
+    const root = document.documentElement;
+    const previousDark = root.classList.contains('dark');
+    const previousProperties = Object.keys(themeStyle).map((property) => ({
+      property,
+      value: root.style.getPropertyValue(property),
+      priority: root.style.getPropertyPriority(property),
+    }));
+
+    root.classList.toggle('dark', resolvedDark);
+    Object.entries(themeStyle).forEach(([property, value]) => {
+      if (typeof value === 'string') root.style.setProperty(property, value);
+    });
+
+    return () => {
+      root.classList.toggle('dark', previousDark);
+      previousProperties.forEach(({ property, value, priority }) => {
+        if (value) root.style.setProperty(property, value, priority);
+        else root.style.removeProperty(property);
+      });
+    };
+  }, [themeStyle, resolvedDark]);
   const currentMasjidStatus =
     principal.role === 'PLATFORM_ADMIN'
       ? selectedMasjid?.status

@@ -182,8 +182,7 @@ export function MasjidSettingsPage() {
   return (
     <section className="max-w-3xl space-y-6">
       <div>
-        <p className="text-xs font-medium text-gray-500">Admin / Masjid</p>
-        <h1 className="mt-1 text-xl font-semibold text-gray-900 sm:text-2xl">Masjid settings</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-gray-900">Masjid settings</h1>
         <p className="mt-1 text-sm text-gray-500">
           Manage your masjid profile, coordinates, and IANA timezone.
         </p>

@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import type { Override } from '../types/index';
 import { isActive } from '../logic/is-active';
 import { getIntlLocale } from '../i18n/locale';
+import { formatTime12 } from '../i18n/format-time';
 
 function formatDate(dateStr: string | null | undefined, locale: string): string {
   if (!dateStr) return '—';
@@ -25,9 +26,23 @@ interface OverrideRowProps {
   onDelete: (id: number) => void;
   /** The guardrails move this override's iqama on at least one upcoming day. */
   clamped?: boolean;
+  confirmingDelete?: boolean;
+  deleting?: boolean;
+  onConfirmDelete?: () => void;
+  onCancelDelete?: () => void;
 }
 
-export function OverrideRow({ override, today, onEdit, onDelete, clamped }: OverrideRowProps) {
+export function OverrideRow({
+  override,
+  today,
+  onEdit,
+  onDelete,
+  clamped,
+  confirmingDelete = false,
+  deleting = false,
+  onConfirmDelete,
+  onCancelDelete,
+}: OverrideRowProps) {
   const { t, i18n } = useTranslation();
   const active = isActive(override, today);
   const prayerLabel = t(`prayers.${override.prayer}`);
@@ -50,12 +65,16 @@ export function OverrideRow({ override, today, onEdit, onDelete, clamped }: Over
               active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'
             }`}
           >
-            {active ? t('overrides.active') : t('overrides.inactive')}
+            {active
+              ? t('overrides.active')
+              : override.startDate > today
+                ? t('overrides.upcoming')
+                : t('overrides.inactive')}
           </span>
         </div>
         <p className="text-xs text-gray-500 mt-0.5">
           {override.overrideType === 'FIXED' ? t('overrideForm.fixed') : t('overrideForm.offset')}:{' '}
-          <bdi dir="ltr">{override.value}</bdi> ·{' '}
+          <bdi dir="ltr">{override.overrideType === 'FIXED' ? formatTime12(override.value) : override.value}</bdi> ·{' '}
           <bdi dir="ltr">{formatDate(override.startDate, getIntlLocale(i18n.language))}</bdi> –{' '}
           <bdi dir="ltr">{formatDate(override.endDate, getIntlLocale(i18n.language))}</bdi>
         </p>
@@ -68,10 +87,33 @@ export function OverrideRow({ override, today, onEdit, onDelete, clamped }: Over
           </p>
         )}
       </div>
+      {confirmingDelete ? (
+        <div className="ms-2 flex flex-wrap items-center justify-end gap-2">
+          <p role="alert" className="basis-full text-xs text-rose-700">
+            {t('overrides.deleteConfirm')}
+          </p>
+          <button
+            type="button"
+            onClick={onConfirmDelete}
+            disabled={deleting}
+            className="min-h-[44px] min-w-[44px] rounded-lg bg-rose-600 px-3 text-sm font-medium text-white transition-colors duration-150 motion-reduce:transition-none hover:bg-rose-700 disabled:opacity-50"
+          >
+            {t('common.confirm')}
+          </button>
+          <button
+            type="button"
+            onClick={onCancelDelete}
+            disabled={deleting}
+            className="min-h-[44px] min-w-[44px] rounded-lg border border-gray-300 px-3 text-sm font-medium text-gray-700 transition-colors duration-150 motion-reduce:transition-none hover:bg-gray-50 disabled:opacity-50"
+          >
+            {t('common.cancel')}
+          </button>
+        </div>
+      ) : (
       <div className="flex gap-2 ms-2">
         <button
           onClick={() => onEdit(override)}
-          className="text-blue-600 text-sm px-3 py-2 rounded min-h-[44px] min-w-[44px]"
+          className="text-brand-600 text-sm px-3 py-2 rounded min-h-[44px] min-w-[44px]"
           aria-label={t('overrides.editAria', { prayer: prayerLabel })}
         >
           {t('overrides.edit')}
@@ -85,6 +127,7 @@ export function OverrideRow({ override, today, onEdit, onDelete, clamped }: Over
           {t('overrides.delete')}
         </button>
       </div>
+      )}
     </div>
   );
 }

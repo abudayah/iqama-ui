@@ -103,8 +103,7 @@ export function StaffPage() {
   return (
     <section className="space-y-6">
       <div>
-        <p className="text-xs font-medium text-gray-500">Admin / Users & Roles</p>
-        <h1 className="mt-1 text-xl font-semibold text-gray-900 sm:text-2xl">Users & Roles</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-gray-900">Users & Roles</h1>
         <p className="mt-1 text-sm text-gray-500">
           Manage masjid staff accounts by email and assign their permissions.
         </p>

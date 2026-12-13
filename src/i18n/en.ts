@@ -126,6 +126,9 @@ export interface I18nKeys {
     deleteConfirm: string;
     active: string;
     inactive: string;
+    upcoming: string;
+    activeUpcomingGroup: string;
+    pastGroup: string;
     clampWarning: string;
     edit: string;
     delete: string;
@@ -164,6 +167,8 @@ export interface I18nKeys {
     noData: string;
   };
   ramadan: {
+    pageTitle: string;
+    pageSubtitle: string;
     moonSighting: string;
     currentHijriMonth: string;
     monthLength: string;
@@ -280,6 +285,8 @@ export interface I18nKeys {
     confirm: string;
   };
   adhanConfig: {
+    title: string;
+    subtitle: string;
     overview: string;
     periods: string;
     loadingAria: string;
@@ -706,6 +713,7 @@ export interface I18nKeys {
     claudeCodeTab: string;
     claudeDesktopTab: string;
     step3Title: string;
+    projectInstructionsTitle: string;
     step3Body: string;
     step4Title: string;
     safetyBullets: {
@@ -1195,6 +1203,9 @@ const en: I18nKeys = {
     deleteConfirm: 'Are you sure you want to delete this override?',
     active: 'Active',
     inactive: 'Inactive',
+    upcoming: 'Upcoming',
+    activeUpcomingGroup: 'Active & upcoming',
+    pastGroup: 'Past overrides ({{count}})',
     clampWarning:
       '⚠ Safety limits change this time on some days (minimum gap after Azan, or Fajr before sunrise).',
     edit: 'Edit',
@@ -1235,6 +1246,8 @@ const en: I18nKeys = {
     noData: 'No schedule data available.',
   },
   ramadan: {
+    pageTitle: 'Ramadan & Eid',
+    pageSubtitle: 'Manage moon sighting, Eid prayer times, and Qiyam.',
     moonSighting: 'Moon Sighting',
     currentHijriMonth: 'Current Hijri month',
     monthLength: 'Month length',
@@ -1356,6 +1369,8 @@ const en: I18nKeys = {
     confirm: 'Confirm',
   },
   adhanConfig: {
+    title: 'Adhan settings',
+    subtitle: 'Review prayer calculation settings and seasonal periods.',
     overview: 'Overview',
     periods: 'Periods',
     loadingAria: 'Loading Adhan configuration',
@@ -1832,6 +1847,7 @@ const en: I18nKeys = {
     claudeCodeTab: 'Claude Code CLI',
     claudeDesktopTab: 'Claude Desktop (claude_desktop_config.json)',
     step3Title: '3. Create the Claude Project instructions',
+    projectInstructionsTitle: 'Project instructions',
     step3Body:
       'Create a Claude Project named "{{name}}" and paste these instructions so chats stay focused on Masjid al-Hidayah conventions.',
     step4Title: '4. How to use it safely',

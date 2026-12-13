@@ -15,11 +15,22 @@ interface OverrideListProps {
 export function OverrideList({ overrides, today, onUpdate, onRemove }: OverrideListProps) {
   const { t } = useTranslation();
   const [editingOverride, setEditingOverride] = useState<Override | null>(null);
+  const [pendingDeleteId, setPendingDeleteId] = useState<number | null>(null);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
   const clamped = useOverrideClamps(overrides, today);
 
-  const handleDelete = async (id: number) => {
-    if (window.confirm(t('overrides.deleteConfirm'))) {
+  const activeUpcoming = overrides.filter((override) => !override.endDate || override.endDate >= today);
+  const past = overrides.filter((override) => !!override.endDate && override.endDate < today);
+
+  const confirmDelete = async () => {
+    if (pendingDeleteId === null) return;
+    const id = pendingDeleteId;
+    setDeletingId(id);
+    try {
       await onRemove(id);
+      setPendingDeleteId(null);
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -34,17 +45,53 @@ export function OverrideList({ overrides, today, onUpdate, onRemove }: OverrideL
 
   return (
     <>
-      <div id="override-list" className="bg-white rounded-lg shadow overflow-hidden">
-        {overrides.map((override) => (
-          <OverrideRow
-            key={override.id}
-            override={override}
-            today={today}
-            clamped={clamped.has(override.id)}
-            onEdit={setEditingOverride}
-            onDelete={(id) => void handleDelete(id)}
-          />
-        ))}
+      <div id="override-list" className="space-y-4">
+        {activeUpcoming.length > 0 && (
+          <section aria-labelledby="active-upcoming-overrides">
+            <h2 id="active-upcoming-overrides" className="mb-2 text-sm font-semibold text-gray-900">
+              {t('overrides.activeUpcomingGroup')}
+            </h2>
+            <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
+              {activeUpcoming.map((override) => (
+                <OverrideRow
+                  key={override.id}
+                  override={override}
+                  today={today}
+                  clamped={clamped.has(override.id)}
+                  onEdit={setEditingOverride}
+                  onDelete={(id) => setPendingDeleteId(id)}
+                  confirmingDelete={pendingDeleteId === override.id}
+                  deleting={deletingId === override.id}
+                  onConfirmDelete={() => void confirmDelete()}
+                  onCancelDelete={() => setPendingDeleteId(null)}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+        {past.length > 0 && (
+          <details className="overflow-hidden rounded-xl border border-gray-200 bg-white">
+            <summary className="flex min-h-[44px] cursor-pointer items-center px-4 py-3 text-sm font-semibold text-gray-700">
+              {t('overrides.pastGroup', { count: past.length })}
+            </summary>
+            <div className="border-t border-gray-100">
+              {past.map((override) => (
+                <OverrideRow
+                  key={override.id}
+                  override={override}
+                  today={today}
+                  clamped={clamped.has(override.id)}
+                  onEdit={setEditingOverride}
+                  onDelete={(id) => setPendingDeleteId(id)}
+                  confirmingDelete={pendingDeleteId === override.id}
+                  deleting={deletingId === override.id}
+                  onConfirmDelete={() => void confirmDelete()}
+                  onCancelDelete={() => setPendingDeleteId(null)}
+                />
+              ))}
+            </div>
+          </details>
+        )}
       </div>
       {editingOverride && (
         <OverrideFormModal

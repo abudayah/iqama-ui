@@ -267,3 +267,14 @@ describe('OverrideFormModal — overlap error', () => {
     );
   });
 });
+
+
+describe('OverrideFormModal accessibility', () => {
+  it('exposes the editor as an accessible modal dialog', () => {
+    render(<OverrideFormModal onSave={noop} onClose={vi.fn()} />);
+
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    expect(dialog).toHaveAccessibleName('New Override');
+  });
+});

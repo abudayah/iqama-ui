@@ -237,7 +237,7 @@ export function IqamaRulesPage() {
       {hasChanges && (
         <div
           role="status"
-          className="sticky top-0 z-10 mx-4 mt-2 bg-blue-600 text-white rounded-xl px-4 py-2.5 flex items-center justify-between text-sm shadow-lg"
+          className="sticky top-0 z-10 mx-4 mt-2 bg-brand-500 text-white rounded-xl px-4 py-2.5 flex items-center justify-between text-sm shadow-lg"
         >
           <span>{t('rules.unsavedChanges')}</span>
           <div className="flex gap-3">
@@ -246,7 +246,7 @@ export function IqamaRulesPage() {
                 reset();
                 setNotices({ overlaps: [], dateMoved: null });
               }}
-              className="text-blue-200 hover:text-white underline min-h-[44px] px-2"
+              className="text-white/80 hover:text-white underline min-h-[44px] px-2"
             >
               {t('rules.discard')}
             </button>
@@ -255,7 +255,7 @@ export function IqamaRulesPage() {
                 setStaleFlag(false);
                 setReviewOpen(true);
               }}
-              className="bg-white text-blue-600 font-medium px-3 py-1.5 rounded-lg hover:bg-blue-50 min-h-[44px]"
+              className="bg-white text-brand-600 font-medium px-3 py-1.5 rounded-lg hover:bg-brand-50 min-h-[44px]"
             >
               {t('rules.reviewAndSave')}
             </button>
@@ -263,10 +263,14 @@ export function IqamaRulesPage() {
         </div>
       )}
 
-      <div className="space-y-4">
+      <header className="space-y-1">
+        <h1 className="text-2xl font-semibold tracking-tight text-gray-900">{t('rules.title')}</h1>
         <p className="text-sm text-gray-600" data-testid="public-schedule-note">
           {t('rules.publicScheduleNote')}
         </p>
+      </header>
+
+      <div className="space-y-4">
 
         {!latest && (
           <div
