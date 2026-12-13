@@ -1200,8 +1200,6 @@ const ar: I18nKeys = {
     presetStandardBody: 'الفجر بعد 20 دقيقة، ومعظم الصلوات بعد 15 دقيقة، والمغرب بعد 5 دقائق من الأذان.',
     presetPlus15Title: 'بعد الأذان بـ15 دقيقة',
     presetPlus15Body: 'فاصل موحّد قدره 15 دقيقة لجميع الصلوات.',
-    presetPlus10Title: 'بعد الأذان بـ10 دقائق',
-    presetPlus10Body: 'فاصل موحّد قدره 10 دقائق لجميع الصلوات.',
     advancedOptions: 'خيارات متقدمة',
     phoneView: 'عرض الهاتف',
     masjidTvView: 'عرض شاشة المسجد',

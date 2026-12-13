@@ -25,7 +25,7 @@ interface WizardRulesStepProps {
   onComplete: () => void;
 }
 
-type PresetId = 'standard' | 'plus15' | 'plus10' | 'custom';
+type PresetId = 'standard' | 'plus15' | 'custom';
 
 function offsetPreset(minutes: number): RuleSet {
   const rule = (): PrayerRule => ({ base: { type: 'OFFSET', minutes } });
@@ -141,7 +141,7 @@ export function WizardRulesStep({
         <h3 id="wizard-presets-title" className="text-sm font-semibold text-gray-900">
           {t('setupWizard.presetsTitle')}
         </h3>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {([
             {
               id: 'standard',
@@ -153,11 +153,6 @@ export function WizardRulesStep({
               title: t('setupWizard.presetPlus15Title'),
               body: t('setupWizard.presetPlus15Body'),
             },
-            {
-              id: 'plus10',
-              title: t('setupWizard.presetPlus10Title'),
-              body: t('setupWizard.presetPlus10Body'),
-            },
           ] as const).map((preset) => (
             <button
               key={preset.id}
@@ -166,9 +161,7 @@ export function WizardRulesStep({
               onClick={() => {
                 setSelectedPreset(preset.id);
                 setRules(
-                  preset.id === 'standard'
-                    ? standardPreset()
-                    : offsetPreset(preset.id === 'plus15' ? 15 : 10),
+                  preset.id === 'standard' ? standardPreset() : offsetPreset(15),
                 );
                 setPreview(null);
               }}

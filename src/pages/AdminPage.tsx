@@ -533,8 +533,10 @@ export function AdminPage() {
       >
         <div
           className={[
-            'flex h-16 shrink-0 items-center border-b border-gray-200',
-            sidebarCollapsed ? 'justify-center px-3' : 'px-5',
+            'flex shrink-0 border-b border-gray-200',
+            sidebarCollapsed
+              ? 'flex-col items-center gap-1 px-2 py-2'
+              : 'h-16 items-center justify-between gap-3 px-5',
           ].join(' ')}
         >
           <BrandMark
@@ -543,6 +545,26 @@ export function AdminPage() {
             compact={sidebarCollapsed}
             logoUrl={currentLogoUrl}
           />
+          <button
+            type="button"
+            onClick={() => setSidebarCollapsed((prev) => !prev)}
+            aria-label={t('admin.toggleSidebar')}
+            aria-pressed={sidebarCollapsed}
+            className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg text-gray-500 transition-colors duration-150 hover:bg-gray-100 hover:text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 motion-reduce:transition-none"
+          >
+            <svg
+              className="h-5 w-5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 6h16M4 12h16M4 18h10" />
+            </svg>
+          </button>
         </div>
 
         <div className="flex-1 overflow-y-auto px-3 py-5">
@@ -626,28 +648,6 @@ export function AdminPage() {
                 aria-label={t('admin.openMenu')}
                 aria-expanded={mobileMenuOpen}
                 className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg border border-gray-200 text-gray-500 transition hover:bg-gray-100 hover:text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 lg:hidden"
-              >
-                <svg
-                  className="h-5 w-5"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M4 6h16M4 12h16M4 18h10" />
-                </svg>
-              </button>
-
-              {/* Desktop sidebar collapse toggle */}
-              <button
-                type="button"
-                onClick={() => setSidebarCollapsed((prev) => !prev)}
-                aria-label={t('admin.toggleSidebar')}
-                aria-pressed={sidebarCollapsed}
-                className="hidden min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-gray-200 text-gray-500 transition hover:bg-gray-100 hover:text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 lg:inline-flex"
               >
                 <svg
                   className="h-5 w-5"

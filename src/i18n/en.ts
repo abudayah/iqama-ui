@@ -1078,8 +1078,6 @@ export interface I18nKeys {
     presetStandardBody: string;
     presetPlus15Title: string;
     presetPlus15Body: string;
-    presetPlus10Title: string;
-    presetPlus10Body: string;
     advancedOptions: string;
     phoneView: string;
     masjidTvView: string;
@@ -2305,8 +2303,6 @@ const en: I18nKeys = {
     presetStandardBody: 'Fajr +20 min, most prayers +15 min, Maghrib +5 min after Azan.',
     presetPlus15Title: '15 minutes after Azan',
     presetPlus15Body: 'Use a consistent 15-minute gap for every prayer.',
-    presetPlus10Title: '10 minutes after Azan',
-    presetPlus10Body: 'Use a consistent 10-minute gap for every prayer.',
     advancedOptions: 'Advanced options',
     phoneView: 'Phone view',
     masjidTvView: 'Masjid TV view',
