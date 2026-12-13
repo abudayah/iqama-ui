@@ -17,6 +17,9 @@ export function NotificationBell() {
   const [items, setItems] = useState<UserNotification[]>([]);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [actionError, setActionError] = useState(false);
+  const [busyId, setBusyId] = useState<number | null>(null);
+  const [markingAll, setMarkingAll] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
 
@@ -89,23 +92,41 @@ export function NotificationBell() {
   }
 
   async function openNotification(item: UserNotification) {
+    setActionError(false);
     if (!item.readAt) {
-      await markNotificationRead(item.id).catch(() => {});
-      setItems((current) =>
-        current.map((entry) =>
-          entry.id === item.id ? { ...entry, readAt: new Date().toISOString() } : entry,
-        ),
-      );
-      refreshCount();
+      setBusyId(item.id);
+      try {
+        const updated = await markNotificationRead(item.id);
+        setItems((current) =>
+          current.map((entry) => entry.id === item.id ? { ...entry, readAt: updated.readAt } : entry),
+        );
+        setCount((current) => Math.max(0, current - 1));
+      } catch {
+        setActionError(true);
+        setBusyId(null);
+        return;
+      }
+      setBusyId(null);
     }
     setOpen(false);
     if (item.href && item.href.startsWith('/')) navigate(item.href);
   }
 
   async function markAllRead() {
-    await markAllNotificationsRead().catch(() => {});
-    setItems((current) => current.map((item) => ({ ...item, readAt: new Date().toISOString() })));
-    setCount(0);
+    if (markingAll || count === 0) return;
+    setActionError(false);
+    setMarkingAll(true);
+    try {
+      await markAllNotificationsRead();
+      const readAt = new Date().toISOString();
+      setItems((current) => current.map((item) => ({ ...item, readAt: item.readAt ?? readAt })));
+      setCount(0);
+    } catch {
+      setActionError(true);
+      refreshCount();
+    } finally {
+      setMarkingAll(false);
+    }
   }
 
   const ariaLabel = count
@@ -152,12 +173,13 @@ export function NotificationBell() {
             <button
               type="button"
               onClick={() => void markAllRead()}
-              disabled={!count}
+              disabled={!count || markingAll}
               className="min-h-[44px] px-2 text-xs font-medium text-brand-600 hover:text-brand-700 disabled:text-gray-400"
             >
-              {t('notifications.markAllRead')}
+              {markingAll ? t('common.saving') : t('notifications.markAllRead')}
             </button>
           </div>
+          {actionError && <p role="alert" className="border-b border-rose-100 bg-rose-50 px-4 py-3 text-sm text-rose-700">{t('notifications.actionFailed')} <button type="button" className="ms-1 min-h-[44px] font-semibold underline" onClick={() => { setActionError(false); refreshCount(); }}> {t('common.retry')}</button></p>}
           <div className="max-h-96 overflow-y-auto">
             {loading ? (
               <p className="px-4 py-8 text-center text-sm text-gray-500">
@@ -173,9 +195,10 @@ export function NotificationBell() {
                   key={item.id}
                   type="button"
                   onClick={() => void openNotification(item)}
+                  disabled={busyId === item.id}
                   className={`block w-full border-b border-gray-100 px-4 py-3 text-start transition hover:bg-gray-50 ${item.readAt ? 'bg-white' : 'bg-brand-50/40'}`}
                 >
-                  <span className="flex items-start gap-2">
+                  <span className="flex min-h-[44px] items-start gap-2">
                     {!item.readAt && (
                       <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-600" />
                     )}
