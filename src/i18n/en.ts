@@ -1011,6 +1011,19 @@ export interface I18nKeys {
     logoLabel: string;
     masjidNameLabel: string;
     slugLabel: string;
+    publicUrlLabel: string;
+    editUrl: string;
+    hideUrlEditor: string;
+    customUrlLabel: string;
+    uploadLogoButton: string;
+    changeLogoButton: string;
+    logoHint: string;
+    locationDetailsTitle: string;
+    whatHappensNextTitle: string;
+    nextStepReview: string;
+    nextStepEmail: string;
+    nextStepSetup: string;
+    howToLink: string;
     addressLabel: string;
     findCoordinates: string;
     findingCoordinates: string;
@@ -2197,6 +2210,19 @@ const en: I18nKeys = {
     logoLabel: 'Masjid logo (optional)',
     masjidNameLabel: 'Name',
     slugLabel: 'Slug',
+    publicUrlLabel: 'Public page URL',
+    editUrl: 'Edit URL',
+    hideUrlEditor: 'Done',
+    customUrlLabel: 'Custom page URL',
+    uploadLogoButton: 'Choose a logo',
+    changeLogoButton: 'Change logo',
+    logoHint: 'PNG, JPEG or WebP, up to 2 MB.',
+    locationDetailsTitle: 'Location details (auto-detected)',
+    whatHappensNextTitle: 'What happens next',
+    nextStepReview: 'Our team reviews your masjid request.',
+    nextStepEmail: 'We email you when your request is approved.',
+    nextStepSetup: 'Sign in to finish setup and share your display.',
+    howToLink: 'Open the admin how-to guide',
     addressLabel: 'Address',
     findCoordinates: 'Find coordinates',
     findingCoordinates: 'Finding…',
