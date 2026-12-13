@@ -43,6 +43,7 @@ jobs:
           VITE_BASE_PATH: /
           VITE_MASJID_TIMEZONE: America/Vancouver
           VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
+          VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
         run: npm run build
 
       - name: Upload build artifacts
@@ -81,6 +82,7 @@ jobs:
           VITE_BASE_PATH: /
           VITE_MASJID_TIMEZONE: America/Vancouver
           VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
+          VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
         run: npm run build
 
       - name: Deploy to prod branch
