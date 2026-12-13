@@ -1,1 +1,0 @@
-import{K as e}from"./index-DOV95zbw.js";function t(t){return t.join(e.language===`ar`?`، `:`, `)}export{t};
