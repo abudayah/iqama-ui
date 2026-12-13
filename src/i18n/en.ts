@@ -6,6 +6,11 @@
  */
 export interface I18nKeys {
   nav: {
+    home: string;
+    dailySchedule: string;
+    masjidSection: string;
+    platformSection: string;
+    integrationsApi: string;
     iqama: string;
     weeklyView: string;
     ramadanEid: string;
@@ -101,6 +106,15 @@ export interface I18nKeys {
     openMenu: string;
     closeMenu: string;
     toggleSidebar: string;
+    viewPublicPage: string;
+    accountMenu: string;
+    themeMenuLabel: string;
+    themeLight: string;
+    themeDark: string;
+    themeSystem: string;
+    platformAdministrator: string;
+    masjidAdministrator: string;
+    activeMasjid: string;
   };
   footer: {
     aria: string;
@@ -1108,15 +1122,20 @@ export interface I18nKeys {
 
 const en: I18nKeys = {
   nav: {
-    iqama: 'Iqama',
-    weeklyView: 'Weekly View',
+    home: 'Home',
+    dailySchedule: 'Daily Schedule',
+    masjidSection: 'Masjid',
+    platformSection: 'Platform',
+    integrationsApi: 'Integrations & API',
+    iqama: 'Iqama Times',
+    weeklyView: 'Weekly Schedule',
     ramadanEid: 'Ramadan & Eid',
-    adhan: 'Adhan',
-    masjid: 'Masjid',
-    staff: 'Users & Roles',
+    adhan: 'Adhan Governance',
+    masjid: 'Masjid & Display Links',
+    staff: 'Team',
     platform: 'Platform',
     mcp: 'Claude MCP',
-    help: 'Help',
+    help: 'Help & How-To',
     apiDocs: 'API Documentation',
   },
   common: {
@@ -1203,6 +1222,15 @@ const en: I18nKeys = {
     openMenu: 'Open navigation menu',
     closeMenu: 'Close navigation menu',
     toggleSidebar: 'Toggle sidebar',
+    viewPublicPage: 'View public page',
+    accountMenu: 'Account settings',
+    themeMenuLabel: 'Color theme',
+    themeLight: 'Light',
+    themeDark: 'Dark',
+    themeSystem: 'System',
+    platformAdministrator: 'Platform administrator',
+    masjidAdministrator: 'Masjid administrator',
+    activeMasjid: 'Active masjid',
   },
   footer: {
     aria: 'Site footer',

@@ -201,14 +201,17 @@ export function AdminNav({ collapsed = false, onNavigate }: AdminNavProps) {
   const { pathname } = useLocation();
   const { principal } = useAdminAuth();
 
-  const iqamaActive =
-    pathname.replace(/\/$/, '') === '/admin' || pathname.startsWith('/admin/iqama');
-
-  const menuItems: NavItem[] = [
+  const dailyItems: NavItem[] = [
     {
       to: '/admin',
+      label: t('nav.home'),
+      active: pathname.replace(/\/$/, '') === '/admin',
+      icon: <ClockIcon />,
+    },
+    {
+      to: '/admin/iqama',
       label: t('nav.iqama'),
-      active: iqamaActive,
+      active: pathname.startsWith('/admin/iqama'),
       icon: <ClockIcon />,
     },
     {
@@ -223,79 +226,69 @@ export function AdminNav({ collapsed = false, onNavigate }: AdminNavProps) {
       active: pathname.startsWith('/admin/eid'),
       icon: <MoonIcon />,
     },
-    {
-      to: '/admin/adhan',
-      label: t('nav.adhan'),
-      active: pathname.startsWith('/admin/adhan'),
-      icon: <AdhanIcon />,
-    },
-  ];
-
-  const visibleMenuItems = menuItems.filter((item) => {
-    if (item.to === '/admin' || item.to === '/admin/iqama')
+  ].filter((item) => {
+    if (item.to === '/admin' || item.to === '/admin/iqama') {
       return (
         hasPermission(principal, 'masjid:iqama:write') ||
         hasPermission(principal, 'masjid:overrides:write')
       );
+    }
     if (item.to === '/admin/eid') return hasPermission(principal, 'masjid:overrides:write');
-    if (item.to === '/admin/adhan') return hasPermission(principal, 'platform:governance:read');
     return true;
   });
 
-  const adminItems: NavItem[] = [
+  const masjidItems: NavItem[] = [
     ...(hasPermission(principal, 'masjid:profile:write')
-      ? [
-          {
-            to: '/admin/masjid',
-            label: t('nav.masjid'),
-            active: pathname.startsWith('/admin/masjid'),
-            icon: <MasjidIcon />,
-          },
-        ]
+      ? [{
+          to: '/admin/masjid',
+          label: t('nav.masjid'),
+          active: pathname.startsWith('/admin/masjid'),
+          icon: <MasjidIcon />,
+        }]
       : []),
     ...(hasPermission(principal, 'masjid:staff:manage')
-      ? [
-          {
-            to: '/admin/staff',
-            label: t('nav.staff'),
-            active: pathname.startsWith('/admin/staff'),
-            icon: <UsersIcon />,
-          },
-        ]
+      ? [{
+          to: '/admin/staff',
+          label: t('nav.staff'),
+          active: pathname.startsWith('/admin/staff'),
+          icon: <UsersIcon />,
+        }]
       : []),
-    ...(hasPermission(principal, 'platform:masjids:manage')
-      ? [
-          {
-            to: '/admin/platform',
-            label: t('nav.platform'),
-            active: pathname.startsWith('/admin/platform'),
-            icon: <PlatformIcon />,
-          },
-          {
-            to: '/admin/mcp',
-            label: t('nav.mcp'),
-            active: pathname.startsWith('/admin/mcp'),
-            icon: <McpIcon />,
-          },
-        ]
-      : []),
-    ...(!hasPermission(principal, 'platform:masjids:manage') &&
-    ['MASJID_OWNER', 'MASJID_ADMIN', 'MASJID_EDITOR'].includes(principal.role)
-      ? [
-          {
+  ];
+
+  const platformItems: NavItem[] = principal.role === 'PLATFORM_ADMIN'
+    ? [
+        {
+          to: '/admin/platform',
+          label: t('nav.platform'),
+          active: pathname.startsWith('/admin/platform'),
+          icon: <PlatformIcon />,
+        },
+        {
+          to: '/admin/adhan',
+          label: t('nav.adhan'),
+          active: pathname.startsWith('/admin/adhan'),
+          icon: <AdhanIcon />,
+        },
+      ]
+    : [];
+
+  const integrationItems: NavItem[] = [
+    ...(principal.role === 'PLATFORM_ADMIN'
+      ? [{
+          to: '/admin/mcp',
+          label: t('nav.mcp'),
+          active: pathname.startsWith('/admin/mcp'),
+          icon: <McpIcon />,
+        }]
+      : ['MASJID_OWNER', 'MASJID_ADMIN', 'MASJID_EDITOR'].includes(principal.role)
+        ? [{
             to: '/admin/partner-mcp',
             label: t('nav.mcp'),
             active: pathname.startsWith('/admin/partner-mcp'),
             icon: <McpIcon />,
-          },
-        ]
-      : []),
-    {
-      to: '/admin/help',
-      label: t('nav.help'),
-      active: pathname.startsWith('/admin/help'),
-      icon: <HelpIcon />,
-    },
+          }]
+        : []),
     {
       to: '/admin/api-docs',
       label: t('nav.apiDocs'),
@@ -304,58 +297,99 @@ export function AdminNav({ collapsed = false, onNavigate }: AdminNavProps) {
     },
   ];
 
-  const groups = [
-    { id: 'menu', title: t('admin.menuSection'), items: visibleMenuItems },
-    { id: 'settings', title: t('admin.settingsSection'), items: adminItems },
-  ];
+  const helpItem: NavItem = {
+    to: '/admin/help',
+    label: t('nav.help'),
+    active: pathname.startsWith('/admin/help'),
+    icon: <HelpIcon />,
+  };
+
+  const renderItem = (item: NavItem) => (
+    <li key={item.to}>
+      <Link
+        to={item.to}
+        onClick={onNavigate}
+        title={collapsed ? item.label : undefined}
+        aria-current={item.active ? 'page' : undefined}
+        className={[
+          'group flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150 motion-reduce:transition-none',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-1',
+          collapsed ? 'justify-center px-2' : 'gap-3',
+          item.active
+            ? 'bg-brand-50 text-brand-500'
+            : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900',
+        ].join(' ')}
+      >
+        <span className={item.active ? 'text-brand-500' : 'text-gray-500 group-hover:text-gray-700'}>
+          {item.icon}
+        </span>
+        {!collapsed && item.label}
+      </Link>
+    </li>
+  );
+
+  const renderSection = (id: string, title: string, items: NavItem[]) => {
+    if (items.length === 0) return null;
+    return (
+      <section key={id} aria-label={title}>
+        {collapsed ? (
+          <div aria-hidden="true" className="mb-3 flex justify-center text-xs tracking-widest text-gray-400">
+            •••
+          </div>
+        ) : (
+          <p className="mb-2.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+            {title}
+          </p>
+        )}
+        <ul className="flex flex-col gap-1">{items.map(renderItem)}</ul>
+      </section>
+    );
+  };
+
+  const integrationsActive = integrationItems.some((item) => item.active);
 
   return (
     <nav id="admin-nav" aria-label="Admin navigation" className="flex flex-col gap-6">
-      {groups.map((group) => (
-        <div key={group.id}>
+      {renderSection('daily', t('nav.dailySchedule'), dailyItems)}
+      {renderSection('masjid', t('nav.masjidSection'), masjidItems)}
+      {renderSection('platform', t('nav.platformSection'), platformItems)}
+      {renderSection('help', t('nav.help'), [helpItem])}
+
+      {integrationItems.length > 0 && (
+        <section aria-label={t('nav.integrationsApi')}>
           {collapsed ? (
-            <div
-              aria-hidden="true"
-              className="mb-3 flex justify-center text-xs tracking-widest text-gray-400"
-            >
-              •••
-            </div>
+            <details open={integrationsActive} className="relative">
+              <summary
+                title={t('nav.integrationsApi')}
+                aria-label={t('nav.integrationsApi')}
+                className="flex min-h-[44px] cursor-pointer list-none items-center justify-center rounded-lg px-2 text-gray-600 hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+              >
+                <ApiIcon />
+              </summary>
+              <ul className="mt-1 flex flex-col gap-1">{integrationItems.map(renderItem)}</ul>
+            </details>
           ) : (
-            <p className="mb-2.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
-              {group.title}
-            </p>
-          )}
-          <ul className="flex flex-col gap-1">
-            {group.items.map((item) => (
-              <li key={item.to}>
-                <Link
-                  to={item.to}
-                  onClick={onNavigate}
-                  title={collapsed ? item.label : undefined}
-                  aria-current={item.active ? 'page' : undefined}
-                  className={[
-                    'group flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-1',
-                    collapsed ? 'justify-center px-2' : 'gap-3',
-                    item.active
-                      ? 'bg-brand-50 text-brand-500'
-                      : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900',
-                  ].join(' ')}
+            <details open={integrationsActive}>
+              <summary className="mb-2.5 flex min-h-[44px] cursor-pointer list-none items-center justify-between rounded-lg px-3 text-[11px] font-semibold uppercase tracking-wider text-gray-400 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+                <span>{t('nav.integrationsApi')}</span>
+                <svg
+                  className="h-4 w-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
                 >
-                  <span
-                    className={
-                      item.active ? 'text-brand-500' : 'text-gray-500 group-hover:text-gray-700'
-                    }
-                  >
-                    {item.icon}
-                  </span>
-                  {!collapsed && item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </summary>
+              <ul className="flex flex-col gap-1">{integrationItems.map(renderItem)}</ul>
+            </details>
+          )}
+        </section>
+      )}
     </nav>
   );
 }
