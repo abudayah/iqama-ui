@@ -181,8 +181,8 @@ describe('SetupWizardPage', () => {
     await screen.findByRole('heading', { name: 'Configure iqama rules' });
 
     // Select a simple preset before saving.
-    await user.click(screen.getByRole('button', { name: '15 minutes after Azan' }));
-    expect(screen.getByRole('button', { name: '15 minutes after Azan' })).toHaveAttribute('aria-pressed', 'true');
+    await user.click(screen.getByRole('button', { name: /15 minutes after Azan/ }));
+    expect(screen.getByRole('button', { name: /15 minutes after Azan/ })).toHaveAttribute('aria-pressed', 'true');
 
     // Save rules & advance to Preview
     await user.click(screen.getByRole('button', { name: 'Save rules & preview' }));
