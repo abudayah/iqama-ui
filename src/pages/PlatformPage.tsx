@@ -79,10 +79,13 @@ function StatusBadge({
     </span>
   );
 }
+type PlatformTab = 'overview' | 'onboarding' | 'access-requests' | 'masjids';
+
 export function PlatformPage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { principal, setActiveMasjidId } = useAdminAuth();
+  const [activeTab, setActiveTab] = useState<PlatformTab>('overview');
   const [masjids, setMasjids] = useState<PlatformMasjid[]>([]);
   const [accessRequests, setAccessRequests] = useState<PlatformAccessRequest[]>([]);
   const [requestChoices, setRequestChoices] = useState<
@@ -450,84 +453,113 @@ export function PlatformPage() {
         </button>
       </div>
 
-      <nav aria-label="Platform administration sections" className="sticky top-16 z-20 -mx-4 flex gap-2 overflow-x-auto border-b border-gray-200 bg-gray-50/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
-        <a href="#platform-overview" className="min-h-[44px] shrink-0 rounded-lg px-3 py-2 text-sm font-medium text-gray-700 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Overview</a>
-        <a href="#platform-onboarding" className="min-h-[44px] shrink-0 rounded-lg px-3 py-2 text-sm font-medium text-gray-700 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Onboarding</a>
-        <a href="#platform-access-requests" className="min-h-[44px] shrink-0 rounded-lg px-3 py-2 text-sm font-medium text-gray-700 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Access requests</a>
-        <a href="#platform-masjids" className="min-h-[44px] shrink-0 rounded-lg px-3 py-2 text-sm font-medium text-gray-700 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Masjids</a>
-      </nav>
+      <div
+        role="tablist"
+        aria-label={t('platformTabs.ariaLabel')}
+        className="inline-flex w-full max-w-2xl flex-wrap rounded-xl border border-gray-200 bg-gray-100 p-1"
+      >
+        {(
+          [
+            { id: 'overview', label: t('platformTabs.overview') },
+            { id: 'onboarding', label: t('platformTabs.onboarding') },
+            { id: 'access-requests', label: t('platformTabs.accessRequests') },
+            { id: 'masjids', label: t('platformTabs.masjids') },
+          ] as const
+        ).map((tab) => {
+          const selected = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              onClick={() => setActiveTab(tab.id)}
+              className={[
+                'min-h-[44px] flex-1 rounded-lg px-3 text-sm font-medium transition-colors duration-150 motion-reduce:transition-none',
+                selected
+                  ? 'bg-white text-gray-900 shadow-theme-xs'
+                  : 'text-gray-600 hover:text-gray-900',
+              ].join(' ')}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
 
       {/* Summary Metric Cards */}
-      <div id="platform-overview" className="scroll-mt-36 grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-gray-200 bg-white p-5">
-          <div className="flex items-center justify-between">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gray-100 text-gray-700">
-              <svg
-                className="h-5 w-5"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.75"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M3 21h18M5 21V11l7-5 7 5v10M9 21v-5a3 3 0 0 1 6 0v5" />
-              </svg>
-            </span>
-            <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
-              {activeMasjidCount} active
-            </span>
+      {activeTab === 'overview' && (
+        <div id="platform-overview" className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="rounded-2xl border border-gray-200 bg-white p-5">
+            <div className="flex items-center justify-between">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gray-100 text-gray-700">
+                <svg
+                  className="h-5 w-5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M3 21h18M5 21V11l7-5 7 5v10M9 21v-5a3 3 0 0 1 6 0v5" />
+                </svg>
+              </span>
+              <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
+                {activeMasjidCount} active
+              </span>
+            </div>
+            <p className="mt-4 text-sm text-gray-500">Partner masjids</p>
+            <p className="mt-1 text-2xl font-bold text-gray-900">{masjids.length}</p>
           </div>
-          <p className="mt-4 text-sm text-gray-500">Partner masjids</p>
-          <p className="mt-1 text-2xl font-bold text-gray-900">{masjids.length}</p>
-        </div>
 
-        <div className="rounded-2xl border border-gray-200 bg-white p-5">
-          <div className="flex items-center justify-between">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gray-100 text-gray-700">
-              <svg
-                className="h-5 w-5"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.75"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                <circle cx="9" cy="7" r="4" />
-                <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
-              </svg>
-            </span>
+          <div className="rounded-2xl border border-gray-200 bg-white p-5">
+            <div className="flex items-center justify-between">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gray-100 text-gray-700">
+                <svg
+                  className="h-5 w-5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
+              </span>
+            </div>
+            <p className="mt-4 text-sm text-gray-500">Masjid administrators</p>
+            <p className="mt-1 text-2xl font-bold text-gray-900">{totalAdmins}</p>
           </div>
-          <p className="mt-4 text-sm text-gray-500">Masjid administrators</p>
-          <p className="mt-1 text-2xl font-bold text-gray-900">{totalAdmins}</p>
-        </div>
 
-        <div className="rounded-2xl border border-gray-200 bg-white p-5">
-          <div className="flex items-center justify-between">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gray-100 text-gray-700">
-              <svg
-                className="h-5 w-5"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.75"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <circle cx="7.5" cy="15.5" r="5.5" />
-                <path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3" />
-              </svg>
-            </span>
+          <div className="rounded-2xl border border-gray-200 bg-white p-5">
+            <div className="flex items-center justify-between">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gray-100 text-gray-700">
+                <svg
+                  className="h-5 w-5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="7.5" cy="15.5" r="5.5" />
+                  <path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3" />
+                </svg>
+              </span>
+            </div>
+            <p className="mt-4 text-sm text-gray-500">Display API keys</p>
+            <p className="mt-1 text-2xl font-bold text-gray-900">{totalApiKeys}</p>
           </div>
-          <p className="mt-4 text-sm text-gray-500">Display API keys</p>
-          <p className="mt-1 text-2xl font-bold text-gray-900">{totalApiKeys}</p>
         </div>
-      </div>
+      )}
 
       {/* Feedback Alerts */}
       {error && (
@@ -547,401 +579,411 @@ export function PlatformPage() {
         </div>
       )}
 
-      <div id="platform-onboarding" className="scroll-mt-36"><MasjidOnboardingRequestsPanel /></div>
+      {activeTab === 'onboarding' && (
+        <div id="platform-onboarding">
+          <MasjidOnboardingRequestsPanel />
+        </div>
+      )}
 
       {/* Pending Access Requests */}
-      <div id="platform-access-requests" className="scroll-mt-36 rounded-2xl border border-gray-200 bg-white">
-        <div className="flex items-center justify-between border-b border-gray-200 px-5 py-4">
-          <div className="flex items-center gap-2.5">
-            <h2 className="text-base font-semibold text-gray-900">Access requests</h2>
-            <span
-              className={[
-                'rounded-full px-2.5 py-0.5 text-xs font-medium',
-                accessRequests.length > 0
-                  ? 'bg-amber-50 text-amber-800'
-                  : 'bg-gray-100 text-gray-600',
-              ].join(' ')}
-            >
-              {accessRequests.length} pending
-            </span>
-          </div>
-        </div>
-        {accessRequests.length === 0 ? (
-          <p className="px-5 py-5 text-sm text-gray-500">No pending signup requests right now.</p>
-        ) : (
-          <div className="divide-y divide-gray-100">
-            {accessRequests.map((req) => {
-              const assignableMasjids = masjids.filter(
-                (m) => (m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) !== 'SUSPENDED',
-              );
-              const choice = requestChoices[req.id] ?? {
-                masjidId: String(req.requestedMasjidId ?? assignableMasjids[0]?.id ?? ''),
-                role: 'MASJID_ADMIN' as ApprovalRole,
-                reviewNote: '',
-              };
-              const isSuperAdmin = choice.role === 'PLATFORM_ADMIN';
-              const busy = processingRequestId === req.id;
-              return (
-                <div key={req.id} className="space-y-4 p-5">
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                    <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <p className="text-sm font-semibold text-gray-900">
-                          {req.applicant.displayName || req.applicant.email}
-                        </p>
-                        <span className="text-xs text-gray-500">{req.applicant.email}</span>
-                      </div>
-                      <p className="text-xs text-gray-500">
-                        Requested masjid:{' '}
-                        <span className="font-medium text-gray-800">
-                          {req.requestedMasjid?.name ??
-                            (req.requestedMasjidName
-                              ? `${req.requestedMasjidName} (not listed)`
-                              : 'Not specified')}
-                        </span>
-                      </p>
-                      <p className="mt-2 rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm whitespace-pre-wrap text-gray-700">
-                        {req.message}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-12 sm:items-end">
-                    <label className="block text-xs font-medium text-gray-600 sm:col-span-4">
-                      Assign masjid
-                      <select
-                        value={isSuperAdmin ? '' : choice.masjidId}
-                        disabled={busy || isSuperAdmin}
-                        onChange={(e) =>
-                          setRequestChoices((prev) => ({
-                            ...prev,
-                            [req.id]: { ...choice, masjidId: e.target.value },
-                          }))
-                        }
-                        className={INPUT_CLASS + (isSuperAdmin ? ' bg-gray-100 text-gray-500' : '')}
-                      >
-                        {isSuperAdmin ? (
-                          <option value="">All masjids (Super Admin)</option>
-                        ) : (
-                          <>
-                            <option value="" disabled>
-                              Select masjid…
-                            </option>
-                            {assignableMasjids.map((m) => (
-                              <option key={m.id} value={String(m.id)}>
-                                {m.name}
-                              </option>
-                            ))}
-                          </>
-                        )}
-                      </select>
-                    </label>
-                    <label className="block text-xs font-medium text-gray-600 sm:col-span-3">
-                      Role
-                      <select
-                        value={choice.role}
-                        disabled={busy}
-                        onChange={(e) =>
-                          setRequestChoices((prev) => ({
-                            ...prev,
-                            [req.id]: {
-                              ...choice,
-                              role: e.target.value as ApprovalRole,
-                            },
-                          }))
-                        }
-                        className={INPUT_CLASS}
-                      >
-                        <option value="MASJID_EDITOR">Editor</option>
-                        <option value="MASJID_ADMIN">Admin</option>
-                        <option value="MASJID_OWNER">Owner</option>
-                        <option value="PLATFORM_ADMIN">Super Admin (all masjids)</option>
-                      </select>
-                    </label>
-                    <label className="block text-xs font-medium text-gray-600 sm:col-span-3">
-                      Note (optional)
-                      <input
-                        type="text"
-                        maxLength={300}
-                        disabled={busy}
-                        value={choice.reviewNote}
-                        placeholder="Optional note…"
-                        onChange={(e) =>
-                          setRequestChoices((prev) => ({
-                            ...prev,
-                            [req.id]: { ...choice, reviewNote: e.target.value },
-                          }))
-                        }
-                        className={INPUT_CLASS}
-                      />
-                    </label>
-                    <div className="flex gap-2 sm:col-span-2">
-                      <button
-                        type="button"
-                        disabled={busy || (!isSuperAdmin && !choice.masjidId)}
-                        onClick={() => void handleApproveRequest(req)}
-                        className="min-h-[44px] flex-1 rounded-lg bg-brand-500 px-3 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-50"
-                      >
-                        Approve
-                      </button>
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => void handleRejectRequest(req)}
-                        className="min-h-[44px] rounded-lg border border-rose-200 px-3 text-sm font-medium text-rose-700 hover:bg-rose-50 disabled:opacity-50"
-                      >
-                        Reject
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
-
-      {/* Masjids Table / Cards Container */}
-      <div id="platform-masjids" className="scroll-mt-36 rounded-2xl border border-gray-200 bg-white">
-        <div className="flex flex-col gap-3 border-b border-gray-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-2.5">
-            <h2 className="text-base font-semibold text-gray-900">Masjids</h2>
-            <span className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-600">
-              {filteredMasjids.length}
-            </span>
-          </div>
-          {masjids.length > 0 && (
-            <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
-              {masjids.length > 1 && (
-                <input
-                  type="search"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search masjids…"
-                  aria-label="Search masjids"
-                  className="min-h-[40px] w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10 sm:w-64"
-                />
-              )}
-              <select
-                aria-label={t('masjidStatus.filterLabel')}
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
-                className="min-h-[40px] w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-800 shadow-theme-xs sm:w-48"
+      {activeTab === 'access-requests' && (
+        <div id="platform-access-requests" className="rounded-2xl border border-gray-200 bg-white">
+          <div className="flex items-center justify-between border-b border-gray-200 px-5 py-4">
+            <div className="flex items-center gap-2.5">
+              <h2 className="text-base font-semibold text-gray-900">Access requests</h2>
+              <span
+                className={[
+                  'rounded-full px-2.5 py-0.5 text-xs font-medium',
+                  accessRequests.length > 0
+                    ? 'bg-amber-50 text-amber-800'
+                    : 'bg-gray-100 text-gray-600',
+                ].join(' ')}
               >
-                <option value="ALL">{t('masjidStatus.filterAll')}</option>
-                <option value="PENDING_APPROVAL">{t('masjidStatus.pending')}</option>
-                <option value="ACTIVE">{t('masjidStatus.active')}</option>
-                <option value="SUSPENDED">{t('masjidStatus.suspended')}</option>
-              </select>
+                {accessRequests.length} pending
+              </span>
+            </div>
+          </div>
+          {accessRequests.length === 0 ? (
+            <p className="px-5 py-5 text-sm text-gray-500">No pending signup requests right now.</p>
+          ) : (
+            <div className="divide-y divide-gray-100">
+              {accessRequests.map((req) => {
+                const assignableMasjids = masjids.filter(
+                  (m) => (m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) !== 'SUSPENDED',
+                );
+                const choice = requestChoices[req.id] ?? {
+                  masjidId: String(req.requestedMasjidId ?? assignableMasjids[0]?.id ?? ''),
+                  role: 'MASJID_ADMIN' as ApprovalRole,
+                  reviewNote: '',
+                };
+                const isSuperAdmin = choice.role === 'PLATFORM_ADMIN';
+                const busy = processingRequestId === req.id;
+                return (
+                  <div key={req.id} className="space-y-4 p-5">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="text-sm font-semibold text-gray-900">
+                            {req.applicant.displayName || req.applicant.email}
+                          </p>
+                          <span className="text-xs text-gray-500">{req.applicant.email}</span>
+                        </div>
+                        <p className="text-xs text-gray-500">
+                          Requested masjid:{' '}
+                          <span className="font-medium text-gray-800">
+                            {req.requestedMasjid?.name ??
+                              (req.requestedMasjidName
+                                ? `${req.requestedMasjidName} (not listed)`
+                                : 'Not specified')}
+                          </span>
+                        </p>
+                        <p className="mt-2 rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm whitespace-pre-wrap text-gray-700">
+                          {req.message}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-12 sm:items-end">
+                      <label className="block text-xs font-medium text-gray-600 sm:col-span-4">
+                        Assign masjid
+                        <select
+                          value={isSuperAdmin ? '' : choice.masjidId}
+                          disabled={busy || isSuperAdmin}
+                          onChange={(e) =>
+                            setRequestChoices((prev) => ({
+                              ...prev,
+                              [req.id]: { ...choice, masjidId: e.target.value },
+                            }))
+                          }
+                          className={
+                            INPUT_CLASS + (isSuperAdmin ? ' bg-gray-100 text-gray-500' : '')
+                          }
+                        >
+                          {isSuperAdmin ? (
+                            <option value="">All masjids (Super Admin)</option>
+                          ) : (
+                            <>
+                              <option value="" disabled>
+                                Select masjid…
+                              </option>
+                              {assignableMasjids.map((m) => (
+                                <option key={m.id} value={String(m.id)}>
+                                  {m.name}
+                                </option>
+                              ))}
+                            </>
+                          )}
+                        </select>
+                      </label>
+                      <label className="block text-xs font-medium text-gray-600 sm:col-span-3">
+                        Role
+                        <select
+                          value={choice.role}
+                          disabled={busy}
+                          onChange={(e) =>
+                            setRequestChoices((prev) => ({
+                              ...prev,
+                              [req.id]: {
+                                ...choice,
+                                role: e.target.value as ApprovalRole,
+                              },
+                            }))
+                          }
+                          className={INPUT_CLASS}
+                        >
+                          <option value="MASJID_EDITOR">Editor</option>
+                          <option value="MASJID_ADMIN">Admin</option>
+                          <option value="MASJID_OWNER">Owner</option>
+                          <option value="PLATFORM_ADMIN">Super Admin (all masjids)</option>
+                        </select>
+                      </label>
+                      <label className="block text-xs font-medium text-gray-600 sm:col-span-3">
+                        Note (optional)
+                        <input
+                          type="text"
+                          maxLength={300}
+                          disabled={busy}
+                          value={choice.reviewNote}
+                          placeholder="Optional note…"
+                          onChange={(e) =>
+                            setRequestChoices((prev) => ({
+                              ...prev,
+                              [req.id]: { ...choice, reviewNote: e.target.value },
+                            }))
+                          }
+                          className={INPUT_CLASS}
+                        />
+                      </label>
+                      <div className="flex gap-2 sm:col-span-2">
+                        <button
+                          type="button"
+                          disabled={busy || (!isSuperAdmin && !choice.masjidId)}
+                          onClick={() => void handleApproveRequest(req)}
+                          className="min-h-[44px] flex-1 rounded-lg bg-brand-500 px-3 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-50"
+                        >
+                          Approve
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => void handleRejectRequest(req)}
+                          className="min-h-[44px] rounded-lg border border-rose-200 px-3 text-sm font-medium text-rose-700 hover:bg-rose-50 disabled:opacity-50"
+                        >
+                          Reject
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           )}
         </div>
+      )}
 
-        {loading ? (
-          <div role="status" className="space-y-3 p-5">
-            {[0, 1].map((i) => (
-              <div key={i} className="h-14 animate-pulse rounded-xl bg-gray-100" />
-            ))}
-            <span className="sr-only">Loading masjids…</span>
-          </div>
-        ) : filteredMasjids.length === 0 ? (
-          <div className="px-5 py-10 text-center text-sm text-gray-500">
-            No masjids match your search.
-          </div>
-        ) : (
-          <>
-            {/* Mobile Stacked Cards (< md) — zero horizontal clipping */}
-            <div className="divide-y divide-gray-100 md:hidden">
-              {filteredMasjids.map((m) => (
-                <div key={m.id} className="space-y-4 p-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex min-w-0 items-center gap-3">
-                      <span
-                        aria-hidden="true"
-                        style={{ backgroundColor: normalizeThemeColor(m.themeColor) }}
-                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-semibold text-white shadow-theme-xs"
-                      >
-                        {m.name.slice(0, 1).toUpperCase()}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-gray-900">{m.name}</p>
-                        <p className="truncate font-mono text-xs text-gray-500">{m.slug}</p>
-                      </div>
-                    </div>
-                    <StatusBadge status={m.status} active={m.isActive} />
-                  </div>
-
-                  <dl className="grid grid-cols-3 gap-2 rounded-xl bg-gray-50 p-3 text-xs">
-                    <div className="col-span-3 sm:col-span-1">
-                      <dt className="text-gray-500">Timezone</dt>
-                      <dd className="mt-0.5 truncate font-medium text-gray-800">{m.timezone}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-gray-500">Admins</dt>
-                      <dd className="mt-0.5 font-semibold text-gray-900">
-                        {m._count?.admins ?? '—'}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt className="text-gray-500">API keys</dt>
-                      <dd className="mt-0.5 font-semibold text-gray-900">
-                        {m._count?.apiCredentials ?? '—'}
-                      </dd>
-                    </div>
-                  </dl>
-
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActiveMasjidId(m.id);
-                        navigate('/admin');
-                      }}
-                      className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-brand-50 px-2.5 text-xs font-medium text-brand-600 transition hover:bg-brand-100"
-                    >
-                      Manage
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void manage(m.id)}
-                      className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-gray-200 bg-white px-2.5 text-xs font-medium text-gray-700 shadow-theme-xs transition hover:bg-gray-50"
-                    >
-                      Details
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        void handleSetMasjidStatus(
-                          m,
-                          (m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE'
-                            ? 'SUSPENDED'
-                            : 'ACTIVE',
-                        )
-                      }
-                      className={[
-                        'inline-flex min-h-[44px] items-center justify-center rounded-lg border px-2.5 text-xs font-medium transition',
-                        (m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE'
-                          ? 'border-gray-200 bg-white text-gray-700 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700'
-                          : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100',
-                      ].join(' ')}
-                    >
-                      {(m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE'
-                        ? t('masjidStatus.suspend')
-                        : m.status === 'PENDING_APPROVAL'
-                          ? t('masjidStatus.approve')
-                          : t('masjidStatus.activate')}
-                    </button>
-                  </div>
-                </div>
-              ))}
+      {/* Masjids Table / Cards Container */}
+      {activeTab === 'masjids' && (
+        <div id="platform-masjids" className="rounded-2xl border border-gray-200 bg-white">
+          <div className="flex flex-col gap-3 border-b border-gray-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-2.5">
+              <h2 className="text-base font-semibold text-gray-900">Masjids</h2>
+              <span className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-600">
+                {filteredMasjids.length}
+              </span>
             </div>
+            {masjids.length > 0 && (
+              <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+                {masjids.length > 1 && (
+                  <input
+                    type="search"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search masjids…"
+                    aria-label="Search masjids"
+                    className="min-h-[40px] w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10 sm:w-64"
+                  />
+                )}
+                <select
+                  aria-label={t('masjidStatus.filterLabel')}
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
+                  className="min-h-[40px] w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-800 shadow-theme-xs sm:w-48"
+                >
+                  <option value="ALL">{t('masjidStatus.filterAll')}</option>
+                  <option value="PENDING_APPROVAL">{t('masjidStatus.pending')}</option>
+                  <option value="ACTIVE">{t('masjidStatus.active')}</option>
+                  <option value="SUSPENDED">{t('masjidStatus.suspended')}</option>
+                </select>
+              </div>
+            )}
+          </div>
 
-            {/* Desktop Data Table (md+) */}
-            <div className="hidden overflow-x-auto md:block">
-              <table className="w-full text-start text-sm">
-                <thead>
-                  <tr className="border-b border-gray-100 bg-gray-50/60">
-                    {['Masjid', 'Timezone', 'Status', 'Admins', 'API keys', 'Actions'].map(
-                      (col, idx) => (
-                        <th
-                          key={col}
-                          className={[
-                            'px-5 py-3.5 text-xs font-medium uppercase tracking-wider text-gray-500',
-                            idx === 5 ? 'text-end' : '',
-                          ].join(' ')}
+          {loading ? (
+            <div role="status" className="space-y-3 p-5">
+              {[0, 1].map((i) => (
+                <div key={i} className="h-14 animate-pulse rounded-xl bg-gray-100" />
+              ))}
+              <span className="sr-only">Loading masjids…</span>
+            </div>
+          ) : filteredMasjids.length === 0 ? (
+            <div className="px-5 py-10 text-center text-sm text-gray-500">
+              No masjids match your search.
+            </div>
+          ) : (
+            <>
+              {/* Mobile Stacked Cards (< md) — zero horizontal clipping */}
+              <div className="divide-y divide-gray-100 md:hidden">
+                {filteredMasjids.map((m) => (
+                  <div key={m.id} className="space-y-4 p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span
+                          aria-hidden="true"
+                          style={{ backgroundColor: normalizeThemeColor(m.themeColor) }}
+                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-semibold text-white shadow-theme-xs"
                         >
-                          {col}
-                        </th>
-                      ),
-                    )}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {filteredMasjids.map((m) => (
-                    <tr
-                      key={m.id}
-                      className={[
-                        'transition-colors hover:bg-gray-50/70',
-                        selected === m.id ? 'bg-brand-25/60' : '',
-                      ].join(' ')}
-                    >
-                      <td className="px-5 py-4">
-                        <div className="flex items-center gap-3">
-                          <span
-                            aria-hidden="true"
-                            style={{ backgroundColor: normalizeThemeColor(m.themeColor) }}
-                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-semibold text-white shadow-theme-xs"
-                          >
-                            {m.name.slice(0, 1).toUpperCase()}
-                          </span>
-                          <div>
-                            <p className="font-medium text-gray-900">{m.name}</p>
-                            <p className="font-mono text-xs text-gray-500">{m.slug}</p>
-                          </div>
+                          {m.name.slice(0, 1).toUpperCase()}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-semibold text-gray-900">{m.name}</p>
+                          <p className="truncate font-mono text-xs text-gray-500">{m.slug}</p>
                         </div>
-                      </td>
-                      <td className="px-5 py-4 text-gray-600">{m.timezone}</td>
-                      <td className="px-5 py-4">
-                        <StatusBadge status={m.status} active={m.isActive} />
-                      </td>
-                      <td className="px-5 py-4 font-medium text-gray-700">
-                        {m._count?.admins ?? '—'}
-                      </td>
-                      <td className="px-5 py-4 font-medium text-gray-700">
-                        {m._count?.apiCredentials ?? '—'}
-                      </td>
-                      <td className="px-5 py-4">
-                        <div className="flex items-center justify-end gap-2">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setActiveMasjidId(m.id);
-                              navigate('/admin');
-                            }}
-                            className="inline-flex min-h-[36px] items-center rounded-lg bg-brand-50 px-3 text-xs font-medium text-brand-600 transition hover:bg-brand-100"
-                          >
-                            Manage
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => void manage(m.id)}
-                            className="inline-flex min-h-[36px] items-center rounded-lg border border-gray-200 bg-white px-3 text-xs font-medium text-gray-700 shadow-theme-xs transition hover:bg-gray-50"
-                          >
-                            Details
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              void handleSetMasjidStatus(
-                                m,
-                                (m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE'
-                                  ? 'SUSPENDED'
-                                  : 'ACTIVE',
-                              )
-                            }
+                      </div>
+                      <StatusBadge status={m.status} active={m.isActive} />
+                    </div>
+
+                    <dl className="grid grid-cols-3 gap-2 rounded-xl bg-gray-50 p-3 text-xs">
+                      <div className="col-span-3 sm:col-span-1">
+                        <dt className="text-gray-500">Timezone</dt>
+                        <dd className="mt-0.5 truncate font-medium text-gray-800">{m.timezone}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-gray-500">Admins</dt>
+                        <dd className="mt-0.5 font-semibold text-gray-900">
+                          {m._count?.admins ?? '—'}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-gray-500">API keys</dt>
+                        <dd className="mt-0.5 font-semibold text-gray-900">
+                          {m._count?.apiCredentials ?? '—'}
+                        </dd>
+                      </div>
+                    </dl>
+
+                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveMasjidId(m.id);
+                          navigate('/admin');
+                        }}
+                        className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-brand-50 px-2.5 text-xs font-medium text-brand-600 transition hover:bg-brand-100"
+                      >
+                        Manage
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void manage(m.id)}
+                        className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-gray-200 bg-white px-2.5 text-xs font-medium text-gray-700 shadow-theme-xs transition hover:bg-gray-50"
+                      >
+                        Details
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void handleSetMasjidStatus(
+                            m,
+                            (m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE'
+                              ? 'SUSPENDED'
+                              : 'ACTIVE',
+                          )
+                        }
+                        className={[
+                          'inline-flex min-h-[44px] items-center justify-center rounded-lg border px-2.5 text-xs font-medium transition',
+                          (m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE'
+                            ? 'border-gray-200 bg-white text-gray-700 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700'
+                            : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100',
+                        ].join(' ')}
+                      >
+                        {(m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE'
+                          ? t('masjidStatus.suspend')
+                          : m.status === 'PENDING_APPROVAL'
+                            ? t('masjidStatus.approve')
+                            : t('masjidStatus.activate')}
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop Data Table (md+) */}
+              <div className="hidden overflow-x-auto md:block">
+                <table className="w-full text-start text-sm">
+                  <thead>
+                    <tr className="border-b border-gray-100 bg-gray-50/60">
+                      {['Masjid', 'Timezone', 'Status', 'Admins', 'API keys', 'Actions'].map(
+                        (col, idx) => (
+                          <th
+                            key={col}
                             className={[
-                              'inline-flex min-h-[36px] items-center rounded-lg border px-3 text-xs font-medium transition',
-                              (m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE'
-                                ? 'border-gray-200 bg-white text-gray-600 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700'
-                                : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100',
+                              'px-5 py-3.5 text-xs font-medium uppercase tracking-wider text-gray-500',
+                              idx === 5 ? 'text-end' : '',
                             ].join(' ')}
                           >
-                            {(m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE'
-                              ? t('masjidStatus.suspend')
-                              : m.status === 'PENDING_APPROVAL'
-                                ? t('masjidStatus.approve')
-                                : t('masjidStatus.activate')}
-                          </button>
-                        </div>
-                      </td>
+                            {col}
+                          </th>
+                        ),
+                      )}
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </>
-        )}
-      </div>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100">
+                    {filteredMasjids.map((m) => (
+                      <tr
+                        key={m.id}
+                        className={[
+                          'transition-colors hover:bg-gray-50/70',
+                          selected === m.id ? 'bg-brand-25/60' : '',
+                        ].join(' ')}
+                      >
+                        <td className="px-5 py-4">
+                          <div className="flex items-center gap-3">
+                            <span
+                              aria-hidden="true"
+                              style={{ backgroundColor: normalizeThemeColor(m.themeColor) }}
+                              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-semibold text-white shadow-theme-xs"
+                            >
+                              {m.name.slice(0, 1).toUpperCase()}
+                            </span>
+                            <div>
+                              <p className="font-medium text-gray-900">{m.name}</p>
+                              <p className="font-mono text-xs text-gray-500">{m.slug}</p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-5 py-4 text-gray-600">{m.timezone}</td>
+                        <td className="px-5 py-4">
+                          <StatusBadge status={m.status} active={m.isActive} />
+                        </td>
+                        <td className="px-5 py-4 font-medium text-gray-700">
+                          {m._count?.admins ?? '—'}
+                        </td>
+                        <td className="px-5 py-4 font-medium text-gray-700">
+                          {m._count?.apiCredentials ?? '—'}
+                        </td>
+                        <td className="px-5 py-4">
+                          <div className="flex items-center justify-end gap-2">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setActiveMasjidId(m.id);
+                                navigate('/admin');
+                              }}
+                              className="inline-flex min-h-[36px] items-center rounded-lg bg-brand-50 px-3 text-xs font-medium text-brand-600 transition hover:bg-brand-100"
+                            >
+                              Manage
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void manage(m.id)}
+                              className="inline-flex min-h-[36px] items-center rounded-lg border border-gray-200 bg-white px-3 text-xs font-medium text-gray-700 shadow-theme-xs transition hover:bg-gray-50"
+                            >
+                              Details
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                void handleSetMasjidStatus(
+                                  m,
+                                  (m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE'
+                                    ? 'SUSPENDED'
+                                    : 'ACTIVE',
+                                )
+                              }
+                              className={[
+                                'inline-flex min-h-[36px] items-center rounded-lg border px-3 text-xs font-medium transition',
+                                (m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE'
+                                  ? 'border-gray-200 bg-white text-gray-600 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700'
+                                  : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100',
+                              ].join(' ')}
+                            >
+                              {(m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE'
+                                ? t('masjidStatus.suspend')
+                                : m.status === 'PENDING_APPROVAL'
+                                  ? t('masjidStatus.approve')
+                                  : t('masjidStatus.activate')}
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+        </div>
+      )}
 
       {/* Masjid Details Modal */}
       {selected !== null && (

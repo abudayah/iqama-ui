@@ -274,8 +274,7 @@ export function AdhanConfigPage() {
             role="note"
             className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800"
           >
-            Adhan calculation settings are centrally governed. To update your masjid&apos;s
-            coordinates or timezone, go to Masjid Settings.
+            {t('adhanConfig.readOnlyNotice')}
           </div>
         )}
         {/* ── Overview tab ─────────────────────────────────────────────── */}

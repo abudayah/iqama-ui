@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAdminAuth } from '../components/AdminAuthGate';
 import { subscribeSession } from '../store/session-store';
 import {
@@ -10,13 +11,8 @@ import {
   type PlatformAdminRecord,
 } from '../services/platform-service';
 
-const ROLE_LABELS: Record<MasjidStaffRole, string> = {
-  MASJID_OWNER: 'Owner (full masjid access)',
-  MASJID_ADMIN: 'Admin (schedules, settings & staff)',
-  MASJID_EDITOR: 'Editor (overrides & Ramadan/Eid)',
-};
-
 export function StaffPage() {
+  const { t } = useTranslation();
   const { principal } = useAdminAuth();
   const [staff, setStaff] = useState<PlatformAdminRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -34,11 +30,11 @@ export function StaffPage() {
     try {
       setStaff(await listMasjidStaff());
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Unable to load masjid users.');
+      setError(e instanceof Error ? e.message : t('staff.loadFailed'));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     void load();
@@ -54,10 +50,10 @@ export function StaffPage() {
       setEmail('');
       setPassword('');
       setRole('MASJID_EDITOR');
-      setStatusMessage(`Added ${created.email} as ${created.role}.`);
+      setStatusMessage(t('staff.addedNotice', { email: created.email, role: created.role }));
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to add user.');
+      setError(err instanceof Error ? err.message : t('staff.addFailed'));
     }
   }
 
@@ -66,10 +62,10 @@ export function StaffPage() {
     setStatusMessage('');
     try {
       await updateMasjidStaff(member.id, { role: nextRole });
-      setStatusMessage(`Updated role for ${member.email}.`);
+      setStatusMessage(t('staff.updatedRoleNotice', { email: member.email }));
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to update role.');
+      setError(err instanceof Error ? err.message : t('staff.updateRoleFailed'));
     }
   }
 
@@ -78,10 +74,14 @@ export function StaffPage() {
     setStatusMessage('');
     try {
       await updateMasjidStaff(member.id, { isActive: !member.isActive });
-      setStatusMessage(`${member.email} ${member.isActive ? 'deactivated' : 'activated'}.`);
+      setStatusMessage(
+        member.isActive
+          ? t('staff.deactivatedNotice', { email: member.email })
+          : t('staff.activatedNotice', { email: member.email }),
+      );
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to update user.');
+      setError(err instanceof Error ? err.message : t('staff.updateUserFailed'));
     }
   }
 
@@ -91,22 +91,20 @@ export function StaffPage() {
     setStatusMessage('');
     try {
       await updateMasjidStaff(member.id, { password: resetPassword });
-      setStatusMessage(`Password reset for ${member.email}.`);
+      setStatusMessage(t('staff.passwordResetNotice', { email: member.email }));
       setResetId(null);
       setResetPassword('');
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to reset password.');
+      setError(err instanceof Error ? err.message : t('staff.resetPasswordFailed'));
     }
   }
 
   return (
     <section className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-gray-900">Users & Roles</h1>
-        <p className="mt-1 text-sm text-gray-500">
-          Manage masjid staff accounts by email and assign their permissions.
-        </p>
+        <h1 className="text-2xl font-semibold tracking-tight text-gray-900">{t('staff.title')}</h1>
+        <p className="mt-1 text-sm text-gray-500">{t('staff.subtitle')}</p>
       </div>
 
       {error && (
@@ -124,7 +122,7 @@ export function StaffPage() {
       )}
 
       <div className="rounded-2xl border border-gray-200 bg-white p-5">
-        <h2 className="text-sm font-semibold text-gray-900">Add user</h2>
+        <h2 className="text-sm font-semibold text-gray-900">{t('staff.addUserTitle')}</h2>
         <form
           onSubmit={(e) => void handleAdd(e)}
           className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-4"
@@ -132,7 +130,7 @@ export function StaffPage() {
           <input
             required
             type="email"
-            placeholder="Email address"
+            placeholder={t('staff.emailPlaceholder')}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className="min-h-[44px] rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-theme-xs focus:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
@@ -141,39 +139,39 @@ export function StaffPage() {
             required
             minLength={11}
             type="password"
-            placeholder="Temporary password (11+ chars)"
+            placeholder={t('staff.tempPasswordPlaceholder')}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             className="min-h-[44px] rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-theme-xs focus:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
           />
           <select
-            aria-label="Role"
+            aria-label={t('staff.roleAria')}
             value={role}
             onChange={(e) => setRole(e.target.value as MasjidStaffRole)}
             className="min-h-[44px] rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-theme-xs focus:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
           >
-            <option value="MASJID_OWNER">{ROLE_LABELS.MASJID_OWNER}</option>
-            <option value="MASJID_ADMIN">{ROLE_LABELS.MASJID_ADMIN}</option>
-            <option value="MASJID_EDITOR">{ROLE_LABELS.MASJID_EDITOR}</option>
+            <option value="MASJID_OWNER">{t('staff.roleOwner')}</option>
+            <option value="MASJID_ADMIN">{t('staff.roleAdmin')}</option>
+            <option value="MASJID_EDITOR">{t('staff.roleEditor')}</option>
           </select>
           <button className="min-h-[44px] rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition hover:bg-brand-600">
-            Add user
+            {t('staff.addUserButton')}
           </button>
         </form>
       </div>
 
       <div className="rounded-2xl border border-gray-200 bg-white">
         <div className="flex items-center justify-between border-b border-gray-200 px-5 py-4">
-          <h2 className="text-sm font-semibold text-gray-900">Team members</h2>
+          <h2 className="text-sm font-semibold text-gray-900">{t('staff.teamMembersTitle')}</h2>
           <span className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-600">
             {staff.length}
           </span>
         </div>
 
         {loading ? (
-          <p className="p-5 text-sm text-gray-500">Loading users…</p>
+          <p className="p-5 text-sm text-gray-500">{t('staff.loadingUsers')}</p>
         ) : staff.length === 0 ? (
-          <p className="p-5 text-sm text-gray-500">No users found for this masjid.</p>
+          <p className="p-5 text-sm text-gray-500">{t('staff.emptyUsers')}</p>
         ) : (
           <div className="divide-y divide-gray-100">
             {staff.map((m) => {
@@ -186,7 +184,7 @@ export function StaffPage() {
                         <span className="text-sm font-medium text-gray-900">{m.email}</span>
                         {isSelf && (
                           <span className="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-600">
-                            You
+                            {t('staff.youBadge')}
                           </span>
                         )}
                         <span
@@ -197,7 +195,7 @@ export function StaffPage() {
                               : 'bg-rose-50 text-rose-700',
                           ].join(' ')}
                         >
-                          {m.isActive ? 'Active' : 'Inactive'}
+                          {m.isActive ? t('staff.activeBadge') : t('staff.inactiveBadge')}
                         </span>
                       </div>
                       {m.displayName && <p className="text-xs text-gray-500">{m.displayName}</p>}
@@ -212,9 +210,9 @@ export function StaffPage() {
                         }
                         className="min-h-[44px] rounded-lg border border-gray-200 bg-white px-2.5 text-xs font-medium text-gray-700 disabled:opacity-50"
                       >
-                        <option value="MASJID_OWNER">Owner</option>
-                        <option value="MASJID_ADMIN">Admin</option>
-                        <option value="MASJID_EDITOR">Editor</option>
+                        <option value="MASJID_OWNER">{t('staff.roleOwnerShort')}</option>
+                        <option value="MASJID_ADMIN">{t('staff.roleAdminShort')}</option>
+                        <option value="MASJID_EDITOR">{t('staff.roleEditorShort')}</option>
                       </select>
                       <button
                         type="button"
@@ -224,7 +222,7 @@ export function StaffPage() {
                         }}
                         className="min-h-[44px] rounded-lg border border-gray-200 bg-white px-2.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
                       >
-                        Reset password
+                        {t('staff.resetPassword')}
                       </button>
                       {!isSelf && (
                         <button
@@ -232,7 +230,7 @@ export function StaffPage() {
                           onClick={() => void handleToggleActive(m)}
                           className="min-h-[44px] rounded-lg border border-gray-200 bg-white px-2.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
                         >
-                          {m.isActive ? 'Deactivate' : 'Activate'}
+                          {m.isActive ? t('staff.deactivate') : t('staff.activate')}
                         </button>
                       )}
                     </div>
@@ -246,13 +244,13 @@ export function StaffPage() {
                         required
                         minLength={11}
                         type="password"
-                        placeholder="New password (11+ chars)"
+                        placeholder={t('staff.newPasswordPlaceholder')}
                         value={resetPassword}
                         onChange={(e) => setResetPassword(e.target.value)}
                         className="min-h-[44px] flex-1 rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800"
                       />
                       <button className="min-h-[44px] rounded-lg bg-brand-500 px-4 text-sm font-medium text-white hover:bg-brand-600">
-                        Save password
+                        {t('staff.savePassword')}
                       </button>
                     </form>
                   )}

@@ -183,6 +183,7 @@ export interface I18nKeys {
   ramadan: {
     pageTitle: string;
     pageSubtitle: string;
+    readOnlyNotice: string;
     moonSighting: string;
     currentHijriMonth: string;
     monthLength: string;
@@ -301,6 +302,7 @@ export interface I18nKeys {
   adhanConfig: {
     title: string;
     subtitle: string;
+    readOnlyNotice: string;
     overview: string;
     periods: string;
     loadingAria: string;
@@ -1116,6 +1118,98 @@ export interface I18nKeys {
     goToDashboard: string;
     openWizardLink: string;
   };
+  adminHome: {
+    title: string;
+    subtitle: string;
+    setupTitle: string;
+    setupBody: string;
+    resumeSetup: string;
+    todayScheduleTitle: string;
+    todayScheduleSubtitle: string;
+    azanColumn: string;
+    iqamaColumn: string;
+    overrideActiveBadge: string;
+    quickActionsTitle: string;
+    changeIqamaAction: string;
+    changeIqamaHint: string;
+    addOverrideAction: string;
+    addOverrideHint: string;
+    shareLinksTitle: string;
+    publicPageShort: string;
+    tvWidgetShort: string;
+    loadFailed: string;
+  };
+  masjidSettings: {
+    title: string;
+    subtitle: string;
+    profileHeading: string;
+    profileSubtitle: string;
+    nameLabel: string;
+    slugLabel: string;
+    addressLabel: string;
+    addressPlaceholder: string;
+    findCoordinates: string;
+    lookingUp: string;
+    lookingUpStatus: string;
+    coordinatesMatched: string;
+    latitudeLabel: string;
+    longitudeLabel: string;
+    timezoneLabel: string;
+    themeColorLabel: string;
+    themeColorHint: string;
+    customColor: string;
+    discard: string;
+    saveChanges: string;
+    saving: string;
+    savedNotice: string;
+    loadFailed: string;
+    saveFailed: string;
+    unavailable: string;
+    loadingAria: string;
+  };
+  staff: {
+    title: string;
+    subtitle: string;
+    addUserTitle: string;
+    emailPlaceholder: string;
+    tempPasswordPlaceholder: string;
+    roleAria: string;
+    addUserButton: string;
+    teamMembersTitle: string;
+    loadingUsers: string;
+    emptyUsers: string;
+    youBadge: string;
+    activeBadge: string;
+    inactiveBadge: string;
+    resetPassword: string;
+    deactivate: string;
+    activate: string;
+    newPasswordPlaceholder: string;
+    savePassword: string;
+    roleOwner: string;
+    roleAdmin: string;
+    roleEditor: string;
+    roleOwnerShort: string;
+    roleAdminShort: string;
+    roleEditorShort: string;
+    loadFailed: string;
+    addFailed: string;
+    updateRoleFailed: string;
+    updateUserFailed: string;
+    resetPasswordFailed: string;
+    addedNotice: string;
+    updatedRoleNotice: string;
+    activatedNotice: string;
+    deactivatedNotice: string;
+    passwordResetNotice: string;
+  };
+  platformTabs: {
+    ariaLabel: string;
+    overview: string;
+    onboarding: string;
+    accessRequests: string;
+    masjids: string;
+  };
 }
 
 const en: I18nKeys = {
@@ -1299,6 +1393,8 @@ const en: I18nKeys = {
   ramadan: {
     pageTitle: 'Ramadan & Eid',
     pageSubtitle: 'Manage moon sighting, Eid prayer times, and Qiyam.',
+    readOnlyNotice:
+      'Managed centrally by platform. Moon-sighting month lengths are read-only for masjid administrators.',
     moonSighting: 'Moon Sighting',
     currentHijriMonth: 'Current Hijri month',
     monthLength: 'Month length',
@@ -1422,6 +1518,8 @@ const en: I18nKeys = {
   adhanConfig: {
     title: 'Adhan settings',
     subtitle: 'Review prayer calculation settings and seasonal periods.',
+    readOnlyNotice:
+      "Adhan calculation settings are centrally governed. To update your masjid's coordinates or timezone, go to Masjid Settings.",
     overview: 'Overview',
     periods: 'Periods',
     loadingAria: 'Loading Adhan configuration',
@@ -2345,6 +2443,99 @@ const en: I18nKeys = {
     viewPublicPage: 'View public page',
     goToDashboard: 'Go to admin dashboard',
     openWizardLink: 'Open setup wizard',
+  },
+  adminHome: {
+    title: 'Today at a glance',
+    subtitle: 'Review today’s live prayer times, update iqama rules, or share your display.',
+    setupTitle: 'Finish setting up your masjid',
+    setupBody: 'Confirm your initial iqama schedule and publish your masjid display.',
+    resumeSetup: 'Resume setup wizard',
+    todayScheduleTitle: 'Today’s live schedule',
+    todayScheduleSubtitle: 'Times served by the engine for today.',
+    azanColumn: 'Azan',
+    iqamaColumn: 'Iqama',
+    overrideActiveBadge: 'Override',
+    quickActionsTitle: 'Quick actions',
+    changeIqamaAction: 'Change an Iqama time',
+    changeIqamaHint: 'Update your regular recurring schedule.',
+    addOverrideAction: 'Add temporary override',
+    addOverrideHint: 'Set a short-term exception for specific dates.',
+    shareLinksTitle: 'Share your display',
+    publicPageShort: 'Public page',
+    tvWidgetShort: 'TV widget',
+    loadFailed: 'Unable to load today’s schedule.',
+  },
+  masjidSettings: {
+    title: 'Masjid settings',
+    subtitle: 'Manage your masjid profile, coordinates, and IANA timezone.',
+    profileHeading: 'Profile & location',
+    profileSubtitle:
+      'Coordinates and timezone are used by the engine to compute daily prayer schedules.',
+    nameLabel: 'Name',
+    slugLabel: 'Slug',
+    addressLabel: 'Address',
+    addressPlaceholder: 'e.g. 123 Main St, Vancouver, BC',
+    findCoordinates: 'Find coordinates',
+    lookingUp: 'Looking up…',
+    lookingUpStatus: 'Looking up latitude and longitude…',
+    coordinatesMatched: 'Coordinates updated from: {{name}}',
+    latitudeLabel: 'Latitude',
+    longitudeLabel: 'Longitude',
+    timezoneLabel: 'Timezone',
+    themeColorLabel: 'Theme color',
+    themeColorHint: "Accent color used across this masjid's admin interface.",
+    customColor: 'Custom',
+    discard: 'Discard',
+    saveChanges: 'Save changes',
+    saving: 'Saving…',
+    savedNotice: 'Masjid settings saved. The schedule cache was refreshed automatically.',
+    loadFailed: 'Unable to load masjid settings.',
+    saveFailed: 'Unable to save settings.',
+    unavailable: 'Masjid settings are unavailable.',
+    loadingAria: 'Loading masjid settings…',
+  },
+  staff: {
+    title: 'Users & Roles',
+    subtitle: 'Manage masjid staff accounts by email and assign their permissions.',
+    addUserTitle: 'Add user',
+    emailPlaceholder: 'Email address',
+    tempPasswordPlaceholder: 'Temporary password (11+ chars)',
+    roleAria: 'Role',
+    addUserButton: 'Add user',
+    teamMembersTitle: 'Team members',
+    loadingUsers: 'Loading users…',
+    emptyUsers: 'No users found for this masjid.',
+    youBadge: 'You',
+    activeBadge: 'Active',
+    inactiveBadge: 'Inactive',
+    resetPassword: 'Reset password',
+    deactivate: 'Deactivate',
+    activate: 'Activate',
+    newPasswordPlaceholder: 'New password (11+ chars)',
+    savePassword: 'Save password',
+    roleOwner: 'Owner (full masjid access)',
+    roleAdmin: 'Admin (schedules, settings & staff)',
+    roleEditor: 'Editor (overrides & Ramadan/Eid)',
+    roleOwnerShort: 'Owner',
+    roleAdminShort: 'Admin',
+    roleEditorShort: 'Editor',
+    loadFailed: 'Unable to load masjid users.',
+    addFailed: 'Unable to add user.',
+    updateRoleFailed: 'Unable to update role.',
+    updateUserFailed: 'Unable to update user.',
+    resetPasswordFailed: 'Unable to reset password.',
+    addedNotice: 'Added {{email}} as {{role}}.',
+    updatedRoleNotice: 'Updated role for {{email}}.',
+    activatedNotice: '{{email}} activated.',
+    deactivatedNotice: '{{email}} deactivated.',
+    passwordResetNotice: 'Password reset for {{email}}.',
+  },
+  platformTabs: {
+    ariaLabel: 'Platform administration sections',
+    overview: 'Overview',
+    onboarding: 'Onboarding',
+    accessRequests: 'Access requests',
+    masjids: 'Masjids',
   },
 };
 
