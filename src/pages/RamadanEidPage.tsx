@@ -564,8 +564,8 @@ export function RamadanEidPage() {
 
           {!qiyamLoading && (
             <>
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-                <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-end gap-3">
+                <div className="min-w-[10rem] flex-1">
                   <label
                     htmlFor="qiyam-time-input"
                     className="mb-1 block text-sm font-medium text-gray-700"
@@ -587,7 +587,7 @@ export function RamadanEidPage() {
                   type="button"
                   onClick={handleSaveQiyam}
                   disabled={qiyamSaving || !qiyamTime}
-                  className="min-h-[44px] w-full shrink-0 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-brand-600 motion-reduce:transition-none disabled:opacity-50 sm:w-auto"
+                  className="min-h-[44px] shrink-0 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-brand-600 motion-reduce:transition-none disabled:opacity-50"
                   data-testid="save-qiyam-button"
                 >
                   {qiyamSaving ? t('common.saving') : t('ramadan.saveQiyam')}
