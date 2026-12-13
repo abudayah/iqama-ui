@@ -1209,6 +1209,23 @@ export interface I18nKeys {
     onboarding: string;
     accessRequests: string;
     masjids: string;
+    users: string;
+  };
+  platformDelete: {
+    deleteMasjid: string;
+    confirmMasjidTitle: string;
+    confirmMasjidBody: string;
+    confirmDeleteAction: string;
+    masjidDeletedNotice: string;
+    deleteUser: string;
+    confirmUserBody: string;
+    userDeletedNotice: string;
+    usersHeading: string;
+    usersEmpty: string;
+    usersSearchPlaceholder: string;
+    unassignedMasjid: string;
+    active: string;
+    inactive: string;
   };
 }
 
@@ -2536,6 +2553,24 @@ const en: I18nKeys = {
     onboarding: 'Onboarding',
     accessRequests: 'Access requests',
     masjids: 'Masjids',
+    users: 'Users',
+  },
+  platformDelete: {
+    deleteMasjid: 'Delete',
+    confirmMasjidTitle: 'Permanently delete {{name}}?',
+    confirmMasjidBody:
+      'This will permanently delete the masjid, its prayer schedules, overrides, iqama rules, API keys, and all associated data. This cannot be undone.',
+    confirmDeleteAction: 'Confirm delete',
+    masjidDeletedNotice: '{{name}} permanently deleted.',
+    deleteUser: 'Delete',
+    confirmUserBody: 'Permanently delete {{email}}? This cannot be undone.',
+    userDeletedNotice: '{{email}} permanently deleted.',
+    usersHeading: 'All users',
+    usersEmpty: 'No users found.',
+    usersSearchPlaceholder: 'Search users by email or masjid...',
+    unassignedMasjid: 'Platform-wide',
+    active: 'Active',
+    inactive: 'Inactive',
   },
 };
 

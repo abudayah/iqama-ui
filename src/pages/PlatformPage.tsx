@@ -21,12 +21,17 @@ import {
   listAccessRequests,
   approveAccessRequest,
   rejectAccessRequest,
+  deleteMasjid,
+  deleteMasjidAdmin,
+  listAllPlatformUsers,
+  deletePlatformUser,
   type PlatformMasjid,
   type MasjidStaffRole,
   type PlatformAdminRecord,
   type ApiCredentialRecord,
   type ApprovalRole,
   type PlatformAccessRequest,
+  type PlatformUserRecord,
 } from '../services/platform-service';
 
 const INPUT_CLASS =
@@ -79,7 +84,7 @@ function StatusBadge({
     </span>
   );
 }
-type PlatformTab = 'overview' | 'onboarding' | 'access-requests' | 'masjids';
+type PlatformTab = 'overview' | 'onboarding' | 'access-requests' | 'masjids' | 'users';
 
 export function PlatformPage() {
   const navigate = useNavigate();
@@ -98,6 +103,15 @@ export function PlatformPage() {
   >('ALL');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [allUsers, setAllUsers] = useState<PlatformUserRecord[]>([]);
+  const [usersLoading, setUsersLoading] = useState(false);
+  const [userSearchQuery, setUserSearchQuery] = useState('');
+  const [confirmDeleteMasjidId, setConfirmDeleteMasjidId] = useState<number | null>(null);
+  const [deletingMasjidId, setDeletingMasjidId] = useState<number | null>(null);
+  const [confirmDeleteAdminId, setConfirmDeleteAdminId] = useState<number | null>(null);
+  const [deletingAdminId, setDeletingAdminId] = useState<number | null>(null);
+  const [confirmDeleteUserId, setConfirmDeleteUserId] = useState<number | null>(null);
+  const [deletingUserId, setDeletingUserId] = useState<number | null>(null);
   const [statusMessage, setStatusMessage] = useState('');
   const [showProvision, setShowProvision] = useState(false);
   const [oneTimeKey, setOneTimeKey] = useState('');
@@ -180,6 +194,72 @@ export function PlatformPage() {
       setError(e instanceof Error ? e.message : 'Unable to load masjids.');
     } finally {
       setLoading(false);
+    }
+  }
+
+  const loadAllUsers = useCallback(async () => {
+    setUsersLoading(true);
+    try {
+      const items = await listAllPlatformUsers();
+      setAllUsers(items);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Unable to load users.');
+    } finally {
+      setUsersLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (activeTab === 'users') {
+      void loadAllUsers();
+    }
+  }, [activeTab, loadAllUsers]);
+
+  async function handleDeleteMasjid(m: PlatformMasjid) {
+    setDeletingMasjidId(m.id);
+    setError('');
+    try {
+      await deleteMasjid(m.id);
+      setConfirmDeleteMasjidId(null);
+      if (selected === m.id) {
+        setSelected(null);
+      }
+      setStatusMessage(t('platformDelete.masjidDeletedNotice', { name: m.name }));
+      await refresh();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Unable to delete masjid.');
+    } finally {
+      setDeletingMasjidId(null);
+    }
+  }
+
+  async function handleDeleteMasjidAdmin(masjidId: number, a: PlatformAdminRecord) {
+    setDeletingAdminId(a.id);
+    setError('');
+    try {
+      await deleteMasjidAdmin(masjidId, a.id);
+      setConfirmDeleteAdminId(null);
+      setStatusMessage(t('platformDelete.userDeletedNotice', { email: a.email }));
+      await Promise.all([manage(masjidId), refresh()]);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Unable to delete user.');
+    } finally {
+      setDeletingAdminId(null);
+    }
+  }
+
+  async function handleDeletePlatformUser(u: PlatformUserRecord) {
+    setDeletingUserId(u.id);
+    setError('');
+    try {
+      await deletePlatformUser(u.id);
+      setConfirmDeleteUserId(null);
+      setStatusMessage(t('platformDelete.userDeletedNotice', { email: u.email }));
+      await Promise.all([loadAllUsers(), refresh()]);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Unable to delete user.');
+    } finally {
+      setDeletingUserId(null);
     }
   }
 
@@ -464,6 +544,7 @@ export function PlatformPage() {
             { id: 'onboarding', label: t('platformTabs.onboarding') },
             { id: 'access-requests', label: t('platformTabs.accessRequests') },
             { id: 'masjids', label: t('platformTabs.masjids') },
+            { id: 'users', label: t('platformTabs.users') },
           ] as const
         ).map((tab) => {
           const selected = activeTab === tab.id;
@@ -872,6 +953,33 @@ export function PlatformPage() {
                             ? t('masjidStatus.approve')
                             : t('masjidStatus.activate')}
                       </button>
+                      {confirmDeleteMasjidId === m.id ? (
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            disabled={deletingMasjidId === m.id}
+                            onClick={() => void handleDeleteMasjid(m)}
+                            className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-rose-600 px-2.5 text-xs font-medium text-white transition hover:bg-rose-700 disabled:opacity-50"
+                          >
+                            {t('platformDelete.confirmDeleteAction')}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteMasjidId(null)}
+                            className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-gray-200 bg-white px-2.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
+                          >
+                            {t('common.cancel')}
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteMasjidId(m.id)}
+                          className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-rose-200 bg-white px-2.5 text-xs font-medium text-rose-700 transition hover:bg-rose-50"
+                        >
+                          {t('platformDelete.deleteMasjid')}
+                        </button>
+                      )}
                     </div>
                   </div>
                 ))}
@@ -973,6 +1081,33 @@ export function PlatformPage() {
                                   ? t('masjidStatus.approve')
                                   : t('masjidStatus.activate')}
                             </button>
+                            {confirmDeleteMasjidId === m.id ? (
+                              <div className="flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  disabled={deletingMasjidId === m.id}
+                                  onClick={() => void handleDeleteMasjid(m)}
+                                  className="inline-flex min-h-[36px] items-center rounded-lg bg-rose-600 px-3 text-xs font-medium text-white transition hover:bg-rose-700 disabled:opacity-50"
+                                >
+                                  {t('platformDelete.confirmDeleteAction')}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmDeleteMasjidId(null)}
+                                  className="inline-flex min-h-[36px] items-center rounded-lg border border-gray-200 bg-white px-3 text-xs font-medium text-gray-700 hover:bg-gray-50"
+                                >
+                                  {t('common.cancel')}
+                                </button>
+                              </div>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteMasjidId(m.id)}
+                                className="inline-flex min-h-[36px] items-center rounded-lg border border-rose-200 bg-white px-3 text-xs font-medium text-rose-700 transition hover:bg-rose-50"
+                              >
+                                {t('platformDelete.deleteMasjid')}
+                              </button>
+                            )}
                           </div>
                         </td>
                       </tr>
@@ -981,6 +1116,201 @@ export function PlatformPage() {
                 </table>
               </div>
             </>
+          )}
+        </div>
+      )}
+
+      {activeTab === 'users' && (
+        <div className="rounded-2xl border border-gray-200 bg-white shadow-theme-sm">
+          <div className="flex flex-col gap-3 border-b border-gray-100 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-2">
+              <h2 className="text-base font-semibold text-gray-900">
+                {t('platformDelete.usersHeading')}
+              </h2>
+              <span className="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-600">
+                {allUsers.length}
+              </span>
+            </div>
+            <input
+              type="search"
+              value={userSearchQuery}
+              onChange={(e) => setUserSearchQuery(e.target.value)}
+              placeholder={t('platformDelete.usersSearchPlaceholder')}
+              className="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10 sm:max-w-xs min-h-[44px]"
+            />
+          </div>
+
+          {usersLoading ? (
+            <p className="p-6 text-sm text-gray-500" role="status">
+              Loading…
+            </p>
+          ) : (
+            (() => {
+              const q = userSearchQuery.trim().toLowerCase();
+              const filteredUsers = q
+                ? allUsers.filter(
+                    (u) =>
+                      u.email.toLowerCase().includes(q) ||
+                      (u.displayName ?? '').toLowerCase().includes(q) ||
+                      (u.masjid?.name ?? '').toLowerCase().includes(q),
+                  )
+                : allUsers;
+
+              if (filteredUsers.length === 0) {
+                return (
+                  <p className="p-6 text-sm text-gray-500">{t('platformDelete.usersEmpty')}</p>
+                );
+              }
+
+              return (
+                <>
+                  {/* Mobile cards */}
+                  <div className="divide-y divide-gray-100 md:hidden">
+                    {filteredUsers.map((u) => {
+                      const isSelf = u.email === principal.email;
+                      return (
+                        <div key={u.id} className="space-y-2.5 p-4">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <p className="truncate text-sm font-medium text-gray-900">
+                                {u.email}
+                              </p>
+                              {u.displayName && (
+                                <p className="truncate text-xs text-gray-500">{u.displayName}</p>
+                              )}
+                            </div>
+                            <StatusBadge active={u.isActive} />
+                          </div>
+                          <div className="flex flex-wrap items-center gap-2 text-xs text-gray-600">
+                            <span className="rounded-md bg-gray-100 px-2 py-0.5 font-medium text-gray-700">
+                              {u.role}
+                            </span>
+                            <span>
+                              {u.masjid ? u.masjid.name : t('platformDelete.unassignedMasjid')}
+                            </span>
+                          </div>
+                          {!isSelf && (
+                            <div className="pt-1">
+                              {confirmDeleteUserId === u.id ? (
+                                <div className="flex items-center gap-2">
+                                  <button
+                                    type="button"
+                                    disabled={deletingUserId === u.id}
+                                    onClick={() => void handleDeletePlatformUser(u)}
+                                    className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-rose-600 px-3 text-xs font-medium text-white transition hover:bg-rose-700 disabled:opacity-50"
+                                  >
+                                    {t('platformDelete.confirmDeleteAction')}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setConfirmDeleteUserId(null)}
+                                    className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-gray-200 bg-white px-3 text-xs font-medium text-gray-700 hover:bg-gray-50"
+                                  >
+                                    {t('common.cancel')}
+                                  </button>
+                                </div>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmDeleteUserId(u.id)}
+                                  className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-rose-200 bg-white px-3 text-xs font-medium text-rose-700 transition hover:bg-rose-50"
+                                >
+                                  {t('platformDelete.deleteUser')}
+                                </button>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Desktop table */}
+                  <div className="hidden overflow-x-auto md:block">
+                    <table className="w-full text-start text-sm">
+                      <thead>
+                        <tr className="border-b border-gray-100 bg-gray-50/60">
+                          <th className="px-5 py-3.5 text-xs font-medium uppercase tracking-wider text-gray-500">
+                            Email
+                          </th>
+                          <th className="px-5 py-3.5 text-xs font-medium uppercase tracking-wider text-gray-500">
+                            Role
+                          </th>
+                          <th className="px-5 py-3.5 text-xs font-medium uppercase tracking-wider text-gray-500">
+                            Masjid
+                          </th>
+                          <th className="px-5 py-3.5 text-xs font-medium uppercase tracking-wider text-gray-500">
+                            Status
+                          </th>
+                          <th className="px-5 py-3.5 text-end text-xs font-medium uppercase tracking-wider text-gray-500">
+                            Actions
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-gray-100">
+                        {filteredUsers.map((u) => {
+                          const isSelf = u.email === principal.email;
+                          return (
+                            <tr key={u.id} className="transition-colors hover:bg-gray-50/70">
+                              <td className="px-5 py-3.5">
+                                <p className="font-medium text-gray-900">{u.email}</p>
+                                {u.displayName && (
+                                  <p className="text-xs text-gray-500">{u.displayName}</p>
+                                )}
+                              </td>
+                              <td className="px-5 py-3.5">
+                                <span className="inline-flex rounded-md bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700">
+                                  {u.role}
+                                </span>
+                              </td>
+                              <td className="px-5 py-3.5 text-gray-600">
+                                {u.masjid ? u.masjid.name : t('platformDelete.unassignedMasjid')}
+                              </td>
+                              <td className="px-5 py-3.5">
+                                <StatusBadge active={u.isActive} />
+                              </td>
+                              <td className="px-5 py-3.5 text-end">
+                                {!isSelf && (
+                                  <div className="inline-flex items-center justify-end gap-1.5">
+                                    {confirmDeleteUserId === u.id ? (
+                                      <>
+                                        <button
+                                          type="button"
+                                          disabled={deletingUserId === u.id}
+                                          onClick={() => void handleDeletePlatformUser(u)}
+                                          className="inline-flex min-h-[36px] items-center rounded-lg bg-rose-600 px-3 text-xs font-medium text-white transition hover:bg-rose-700 disabled:opacity-50"
+                                        >
+                                          {t('platformDelete.confirmDeleteAction')}
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => setConfirmDeleteUserId(null)}
+                                          className="inline-flex min-h-[36px] items-center rounded-lg border border-gray-200 bg-white px-3 text-xs font-medium text-gray-700 hover:bg-gray-50"
+                                        >
+                                          {t('common.cancel')}
+                                        </button>
+                                      </>
+                                    ) : (
+                                      <button
+                                        type="button"
+                                        onClick={() => setConfirmDeleteUserId(u.id)}
+                                        className="inline-flex min-h-[36px] items-center rounded-lg border border-rose-200 bg-white px-3 text-xs font-medium text-rose-700 transition hover:bg-rose-50"
+                                      >
+                                        {t('platformDelete.deleteUser')}
+                                      </button>
+                                    )}
+                                  </div>
+                                )}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              );
+            })()
           )}
         </div>
       )}
@@ -1083,6 +1413,33 @@ export function PlatformPage() {
                             >
                               Reset password
                             </button>
+                            {confirmDeleteAdminId === a.id ? (
+                              <div className="flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  disabled={deletingAdminId === a.id}
+                                  onClick={() => void handleDeleteMasjidAdmin(selected, a)}
+                                  className="inline-flex min-h-[36px] items-center rounded-lg bg-rose-600 px-2.5 text-xs font-medium text-white hover:bg-rose-700 disabled:opacity-50"
+                                >
+                                  {t('platformDelete.confirmDeleteAction')}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmDeleteAdminId(null)}
+                                  className="inline-flex min-h-[36px] items-center rounded-lg border border-gray-200 bg-white px-2.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
+                                >
+                                  {t('common.cancel')}
+                                </button>
+                              </div>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteAdminId(a.id)}
+                                className="inline-flex min-h-[36px] items-center rounded-lg border border-rose-200 bg-white px-2.5 text-xs font-medium text-rose-700 hover:bg-rose-50"
+                              >
+                                {t('platformDelete.deleteUser')}
+                              </button>
+                            )}
                             <button
                               type="button"
                               onClick={() => void handleToggleAdminStatus(selected, a)}

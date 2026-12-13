@@ -1334,6 +1334,24 @@ const ar: I18nKeys = {
     onboarding: 'طلبات التسجيل',
     accessRequests: 'طلبات الانضمام',
     masjids: 'المساجد',
+    users: 'المستخدمون',
+  },
+  platformDelete: {
+    deleteMasjid: 'حذف',
+    confirmMasjidTitle: 'هل تريد حذف {{name}} نهائياً؟',
+    confirmMasjidBody:
+      'سيؤدي هذا إلى حذف المسجد وجداول الصلاة والاستثناءات وقواعد الإقامة ومفاتيح API وجميع البيانات المرتبطة به نهائياً. لا يمكن التراجع عن هذا الإجراء.',
+    confirmDeleteAction: 'تأكيد الحذف',
+    masjidDeletedNotice: 'تم حذف {{name}} نهائياً.',
+    deleteUser: 'حذف',
+    confirmUserBody: 'هل تريد حذف {{email}} نهائياً؟ لا يمكن التراجع عن هذا الإجراء.',
+    userDeletedNotice: 'تم حذف {{email}} نهائياً.',
+    usersHeading: 'جميع المستخدمين',
+    usersEmpty: 'لم يتم العثور على مستخدمين.',
+    usersSearchPlaceholder: 'ابحث بالبريد الإلكتروني أو اسم المسجد...',
+    unassignedMasjid: 'على مستوى المنصة',
+    active: 'نشط',
+    inactive: 'غير نشط',
   },
 };
 

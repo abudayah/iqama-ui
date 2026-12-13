@@ -319,3 +319,48 @@ export const markNotificationRead = (id: number) =>
   apiFetch<UserNotification>(`/api/v1/notifications/${id}/read`, { method: 'PATCH' });
 export const markAllNotificationsRead = () =>
   apiFetch<{ updated: number }>('/api/v1/notifications/read-all', { method: 'POST' });
+
+export interface PlatformUserRecord {
+  id: number;
+  email: string;
+  displayName: string | null;
+  role: 'PLATFORM_ADMIN' | 'MASJID_OWNER' | 'MASJID_ADMIN' | 'MASJID_EDITOR';
+  isActive: boolean;
+  masjidId: number | null;
+  lastLoginAt: string | null;
+  createdAt: string;
+  masjid: {
+    id: number;
+    slug: string;
+    name: string;
+  } | null;
+}
+
+export const deleteMasjid = (id: number) =>
+  apiFetch<{ deleted: boolean; id: number; slug: string; name: string }>(
+    `/api/v1/platform/masjids/${id}`,
+    {
+      method: 'DELETE',
+      requiresAuth: true,
+    },
+  );
+
+export const deleteMasjidAdmin = (masjidId: number, adminId: number) =>
+  apiFetch<{ deleted: boolean; id: number; email: string }>(
+    `/api/v1/platform/masjids/${masjidId}/admins/${adminId}`,
+    {
+      method: 'DELETE',
+      requiresAuth: true,
+    },
+  );
+
+export const listAllPlatformUsers = () =>
+  apiFetch<PlatformUserRecord[]>('/api/v1/platform/users', {
+    requiresAuth: true,
+  });
+
+export const deletePlatformUser = (userId: number) =>
+  apiFetch<{ deleted: boolean; id: number; email: string }>(`/api/v1/platform/users/${userId}`, {
+    method: 'DELETE',
+    requiresAuth: true,
+  });
