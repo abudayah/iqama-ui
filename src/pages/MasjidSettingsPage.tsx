@@ -124,6 +124,30 @@ export function MasjidSettingsPage() {
     }
   }
 
+  const isDirty = Boolean(profile) && (
+    draft.name !== profile!.name ||
+    draft.address !== (profile!.address ?? '') ||
+    draft.latitude !== String(profile!.latitude) ||
+    draft.longitude !== String(profile!.longitude) ||
+    draft.timezone !== profile!.timezone ||
+    normalizeThemeColor(draft.themeColor) !== normalizeThemeColor(profile!.themeColor)
+  );
+
+  function discardChanges() {
+    if (!profile) return;
+    setDraft({
+      name: profile.name,
+      address: profile.address ?? '',
+      latitude: String(profile.latitude),
+      longitude: String(profile.longitude),
+      timezone: profile.timezone,
+      themeColor: normalizeThemeColor(profile.themeColor),
+    });
+    setAddressDirty(false);
+    resetGeocode();
+    window.dispatchEvent(new CustomEvent<string | null>('masjid-theme-preview', { detail: null }));
+  }
+
   if (loading) {
     return (
       <div className="max-w-3xl space-y-4" role="status">
@@ -367,12 +391,22 @@ export function MasjidSettingsPage() {
 
         {canEditProfile && (
           <div className="flex justify-end border-t border-gray-200 px-5 py-4 sm:px-6">
-            <button
-              disabled={saving}
-              className="min-h-[44px] w-full rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white shadow-theme-xs transition hover:bg-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:opacity-50 sm:w-auto"
-            >
-              {saving ? 'Saving…' : 'Save changes'}
-            </button>
+            <div className="flex w-full flex-col-reverse gap-2 sm:w-auto sm:flex-row">
+              <button
+                type="button"
+                onClick={discardChanges}
+                disabled={saving || !isDirty}
+                className="min-h-[44px] rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-50"
+              >
+                Discard
+              </button>
+              <button
+                disabled={saving || !isDirty}
+                className="min-h-[44px] rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white shadow-theme-xs transition hover:bg-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:opacity-50"
+              >
+                {saving ? 'Saving…' : 'Save changes'}
+              </button>
+            </div>
           </div>
         )}
       </form>
