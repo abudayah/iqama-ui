@@ -353,7 +353,7 @@ export function AdminNav({ collapsed = false, onNavigate }: AdminNavProps) {
       {renderSection('daily', t('nav.dailySchedule'), dailyItems)}
       {renderSection('masjid', t('nav.masjidSection'), masjidItems)}
       {renderSection('platform', t('nav.platformSection'), platformItems)}
-      {renderSection('help', t('nav.help'), [helpItem])}
+      <ul className="flex flex-col gap-1">{renderItem(helpItem)}</ul>
 
       {integrationItems.length > 0 && (
         <section aria-label={t('nav.integrationsApi')}>

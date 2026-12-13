@@ -85,7 +85,7 @@ describe('AdminAuthGate session authentication', () => {
     await user.click(screen.getByRole('button', { name: 'Fetch' }));
     await waitFor(() => expect(screen.getByLabelText('Email')).toBeInTheDocument());
   });
-  it('routes a new Google account to masjid access request onboarding', async () => {
+  it('redirects a pending user with no masjid to the unified signup flow', async () => {
     setSessionState({
       actorId: 12,
       email: 'new@example.com',

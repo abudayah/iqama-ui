@@ -26,7 +26,7 @@ describe('AdminNav', () => {
     setSessionState(null);
   });
 
-  it('renders "Ramadan & Eid" as the third tab label', () => {
+  it('renders "Ramadan & Eid" under Daily Schedule', () => {
     render(
       <MemoryRouter>
         <AdminAuthGate>
