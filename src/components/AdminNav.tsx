@@ -218,6 +218,10 @@ export function AdminNav({ collapsed = false, onNavigate }: AdminNavProps) {
   const { pathname } = useLocation();
   const { principal } = useAdminAuth();
 
+  const iqamaTarget = hasPermission(principal, 'masjid:iqama:write')
+    ? '/admin/iqama'
+    : '/admin/iqama/overrides';
+
   const dailyItems: NavItem[] = [
     {
       to: '/admin',
@@ -226,7 +230,7 @@ export function AdminNav({ collapsed = false, onNavigate }: AdminNavProps) {
       icon: <HomeIcon />,
     },
     {
-      to: '/admin/iqama',
+      to: iqamaTarget,
       label: t('nav.iqama'),
       active: pathname.startsWith('/admin/iqama'),
       icon: <ClockIcon />,
@@ -250,7 +254,12 @@ export function AdminNav({ collapsed = false, onNavigate }: AdminNavProps) {
         hasPermission(principal, 'masjid:overrides:write')
       );
     }
-    if (item.to === '/admin/iqama') return hasPermission(principal, 'masjid:iqama:write');
+    if (item.to === iqamaTarget) {
+      return (
+        hasPermission(principal, 'masjid:iqama:write') ||
+        hasPermission(principal, 'masjid:overrides:write')
+      );
+    }
     if (item.to === '/admin/eid') return hasPermission(principal, 'masjid:overrides:write');
     return true;
   });

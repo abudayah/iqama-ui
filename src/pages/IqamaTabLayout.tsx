@@ -13,19 +13,28 @@ import { useAdminAuth } from '../components/AdminAuthGate';
 import { hasPermission } from '../logic/permissions';
 
 const TABS = [
-  { id: 'overrides', labelKey: 'admin.overrides', path: '/admin' },
   { id: 'rules', labelKey: 'admin.rules', path: '/admin/iqama' },
+  { id: 'overrides', labelKey: 'admin.overrides', path: '/admin/iqama/overrides' },
 ] as const;
 
 export function IqamaTabLayout() {
   const { t } = useTranslation();
   const { principal } = useAdminAuth();
-  const visibleTabs = TABS.filter((item) => item.id === 'overrides' || hasPermission(principal, 'masjid:iqama:write'));
+  const visibleTabs = TABS.filter((item) =>
+    item.id === 'rules'
+      ? hasPermission(principal, 'masjid:iqama:write')
+      : hasPermission(principal, 'masjid:overrides:write'),
+  );
   const draft = useIqamaRulesDraft();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
-  const active = Math.max(0, visibleTabs.findIndex((item) => item.id === (pathname.startsWith('/admin/iqama') ? 'rules' : 'overrides')));
+  const active = Math.max(
+    0,
+    visibleTabs.findIndex(
+      (item) => item.id === (pathname.startsWith('/admin/iqama/overrides') ? 'overrides' : 'rules'),
+    ),
+  );
 
   const go = (i: number) => {
     navigate(visibleTabs[i]!.path);
@@ -81,7 +90,11 @@ export function IqamaTabLayout() {
           ))}
         </div>
       </div>
-      <div role="tabpanel" id="iqama-tabpanel" aria-labelledby={`iqama-tab-${visibleTabs[active]!.id}`}>
+      <div
+        role="tabpanel"
+        id="iqama-tabpanel"
+        aria-labelledby={`iqama-tab-${visibleTabs[active]!.id}`}
+      >
         <Outlet context={draft} />
       </div>
     </div>

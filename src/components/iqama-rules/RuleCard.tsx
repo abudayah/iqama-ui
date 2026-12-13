@@ -7,10 +7,11 @@ interface Props {
   prayer: PrayerName;
   rule: PrayerRule;
   edited: boolean;
+  todayIqama?: string | null;
   onClick: () => void;
 }
 
-export function RuleCard({ prayer, rule, edited, onClick }: Props) {
+export function RuleCard({ prayer, rule, edited, todayIqama, onClick }: Props) {
   const { t, i18n } = useTranslation();
 
   return (
@@ -31,11 +32,18 @@ export function RuleCard({ prayer, rule, edited, onClick }: Props) {
         </span>
         <span className="block text-sm text-gray-600 mt-0.5">{describeRule(rule)}</span>
       </span>
-      <span
-        className={`text-gray-400 ${i18n.dir(i18n.language) === 'rtl' ? 'rotate-180' : ''}`}
-        aria-hidden="true"
-      >
-        ›
+      <span className="flex shrink-0 items-center gap-3">
+        {todayIqama && (
+          <span className="text-sm font-semibold tabular-nums text-gray-900" dir="ltr">
+            {todayIqama}
+          </span>
+        )}
+        <span
+          className={`text-gray-400 ${i18n.dir(i18n.language) === 'rtl' ? 'rotate-180' : ''}`}
+          aria-hidden="true"
+        >
+          ›
+        </span>
       </span>
     </button>
   );

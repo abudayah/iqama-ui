@@ -251,7 +251,9 @@ export function RamadanEidPage() {
   return (
     <div id="ramadan-eid-page" className="max-w-4xl space-y-6">
       <header className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight text-gray-900">{t('ramadan.pageTitle')}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-gray-900">
+          {t('ramadan.pageTitle')}
+        </h1>
         <p className="text-sm text-gray-600">{t('ramadan.pageSubtitle')}</p>
       </header>
       {/* ══════════════════════════════════════════════════════════════════
@@ -300,8 +302,7 @@ export function RamadanEidPage() {
               {/* 3-tile selector */}
               {moonSightingReadOnly && (
                 <p className="rounded-lg bg-blue-50 p-3 text-sm text-blue-800">
-                  Managed centrally by platform. Moon-sighting month lengths are read-only for
-                  masjid administrators.
+                  {t('ramadan.readOnlyNotice')}
                 </p>
               )}
               {!moonSightingReadOnly && !confirmationOpen && (
@@ -617,7 +618,6 @@ export function RamadanEidPage() {
                   {qiyamSaveError}
                 </div>
               )}
-
             </>
           )}
         </div>

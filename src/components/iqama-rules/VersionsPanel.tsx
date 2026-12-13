@@ -72,7 +72,7 @@ export function VersionsPanel({ config }: { config: IqamaRulesConfig }) {
 
       {history.length > 0 && (
         <details>
-          <summary className="text-sm text-blue-600 cursor-pointer min-h-[44px] flex items-center">
+          <summary className="text-sm text-brand-600 cursor-pointer min-h-[44px] flex items-center">
             {t('rules.versions.history', { n: history.length })}
           </summary>
           <ul className="mt-1 space-y-2 max-h-56 overflow-y-auto">
