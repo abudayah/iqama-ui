@@ -45,8 +45,7 @@ export function ScheduleRangePage() {
   return (
     <div id="schedule-range-page" className="space-y-5">
       <header>
-        <p className="text-xs font-medium text-gray-500">{t('admin.menuSection')} / {t('nav.weeklyView')}</p>
-        <h1 className="mt-1 text-xl font-semibold text-gray-900 sm:text-2xl">{t('nav.weeklyView')}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-gray-900">{t('nav.weeklyView')}</h1>
       </header>
       <div className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-5">
         <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-gray-500">

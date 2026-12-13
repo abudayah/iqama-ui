@@ -74,8 +74,7 @@ export function AdminHelpPage() {
   return (
     <section className="max-w-3xl space-y-6">
       <div>
-        <p className="text-xs font-medium text-gray-500">{t('adminHelp.breadcrumb')}</p>
-        <h1 className="mt-1 text-xl font-semibold text-gray-900 sm:text-2xl">
+        <h1 className="text-2xl font-semibold tracking-tight text-gray-900">
           {t('adminHelp.title')}
         </h1>
         <p className="mt-1 text-sm text-gray-500">{t('adminHelp.subtitle')}</p>

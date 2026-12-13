@@ -241,8 +241,8 @@ describe('OverrideFormModal — invalid inputs prevent submission', () => {
 
 describe('OverrideFormModal — 5-minute mark', () => {
   it('uses a 5-minute time step and shows a hint for FIXED overrides', () => {
-    const { container } = render(<OverrideFormModal onSave={vi.fn()} onClose={vi.fn()} />);
-    expect(container.querySelector('input[type="time"]')).toHaveAttribute('step', '300');
+    render(<OverrideFormModal onSave={vi.fn()} onClose={vi.fn()} />);
+    expect(getTimeInput()).toHaveAttribute('step', '300');
     expect(screen.getByText(/5-minute mark/i)).toBeInTheDocument();
     expect(screen.getByText(/can be moved further to keep the safety rules/i)).toBeInTheDocument();
   });
@@ -265,5 +265,25 @@ describe('OverrideFormModal — overlap error', () => {
     expect(await screen.findByTestId('override-overlap-error')).toHaveTextContent(
       'Overlaps override #3 for Fajr',
     );
+  });
+});
+
+describe('OverrideFormModal accessibility', () => {
+  it('exposes the editor as an accessible modal dialog with a single Cancel button', () => {
+    render(<OverrideFormModal onSave={noop} onClose={vi.fn()} />);
+
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    expect(dialog).toHaveAccessibleName('New Override');
+    expect(screen.getAllByRole('button', { name: 'Cancel' })).toHaveLength(1);
+  });
+
+  it('closes on Escape key press', async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    render(<OverrideFormModal onSave={noop} onClose={onClose} />);
+
+    await user.keyboard('{Escape}');
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

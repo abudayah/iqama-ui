@@ -134,6 +134,9 @@ const ar: I18nKeys = {
     deleteConfirm: 'هل أنت متأكد من حذف هذا التغيير المؤقت؟',
     active: 'ساري',
     inactive: 'غير ساري',
+    upcoming: 'قادم',
+    activeUpcomingGroup: 'السارية والقادمة',
+    pastGroup: 'التغييرات السابقة ({{count}})',
     clampWarning:
       '⚠ تعدّل ضوابط السلامة هذا الوقت في بعض الأيام (الحد الأدنى بعد الأذان، أو إقامة الفجر قبل الشروق).',
     edit: 'تعديل',
@@ -174,6 +177,8 @@ const ar: I18nKeys = {
     noData: 'لا تتوفر بيانات للجدول.',
   },
   ramadan: {
+    pageTitle: 'رمضان والعيد',
+    pageSubtitle: 'إدارة رؤية الهلال وأوقات صلاة العيد وقيام رمضان.',
     moonSighting: 'رؤية الهلال',
     currentHijriMonth: 'الشهر الهجري الحالي',
     monthLength: 'عدد أيام الشهر',
@@ -293,6 +298,8 @@ const ar: I18nKeys = {
     confirm: 'تأكيد',
   },
   adhanConfig: {
+    title: 'إعدادات الأذان',
+    subtitle: 'راجع إعدادات حساب أوقات الأذان والفترات الموسمية.',
     overview: 'نظرة عامة',
     periods: 'الفترات الخاصة',
     loadingAria: 'جارٍ تحميل إعدادات الأذان',
@@ -794,6 +801,7 @@ const ar: I18nKeys = {
     claudeCodeTab: 'سطر أوامر Claude Code',
     claudeDesktopTab: 'Claude Desktop (claude_desktop_config.json)',
     step3Title: '٣. إنشاء تعليمات مشروع Claude',
+    projectInstructionsTitle: 'تعليمات المشروع',
     step3Body:
       'أنشئ مشروعاً في Claude باسم "{{name}}" والصق التعليمات التالية لإبقاء المحادثات ملتزمة بضوابط مسجد الهداية.',
     step4Title: '٤. طريقة الاستخدام الآمن',

@@ -209,15 +209,22 @@ export function AdhanConfigPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      <header className="mb-5 space-y-1">
+        <h1 className="text-2xl font-semibold tracking-tight text-gray-900">
+          {t('adhanConfig.title')}
+        </h1>
+        <p className="text-sm text-gray-600">{t('adhanConfig.subtitle')}</p>
+      </header>
+
       {/* Sub-tabs */}
-      <nav className="flex border-b border-gray-200 bg-white sticky top-0 z-10">
+      <nav className="mb-5 flex border-b border-gray-200 bg-white sticky top-0 z-10">
         {(['overview', 'periods'] as ActiveTab[]).map((tab) => (
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
             className={`flex-1 py-3 text-sm font-medium text-center min-h-[44px] capitalize transition-colors ${
               activeTab === tab
-                ? 'border-b-2 border-blue-600 text-blue-600'
+                ? 'border-b-2 border-brand-500 text-brand-600'
                 : 'text-gray-500 hover:text-gray-700'
             }`}
           >
@@ -241,19 +248,19 @@ export function AdhanConfigPage() {
       {draft.hasChanges && (
         <div
           role="status"
-          className="sticky top-[49px] z-10 mx-4 mt-2 bg-blue-600 text-white rounded-xl px-4 py-2.5 flex items-center justify-between text-sm shadow-lg"
+          className="sticky top-[49px] z-10 mx-4 mt-2 bg-brand-500 text-white rounded-xl px-4 py-2.5 flex items-center justify-between text-sm shadow-lg"
         >
           <span>{t('adhanConfig.unsavedChanges')}</span>
           <div className="flex gap-3">
             <button
               onClick={draft.reset}
-              className="text-blue-200 hover:text-white underline min-h-[44px] px-2"
+              className="text-white/80 hover:text-white underline min-h-[44px] px-2"
             >
               {t('adhanConfig.discard')}
             </button>
             <button
               onClick={openReview}
-              className="bg-white text-blue-600 font-medium px-3 py-1.5 rounded-lg hover:bg-blue-50 min-h-[44px]"
+              className="bg-white text-brand-600 font-medium px-3 py-1.5 rounded-lg hover:bg-brand-50 min-h-[44px]"
             >
               {t('adhanConfig.reviewAndSave')}
             </button>
@@ -358,7 +365,7 @@ export function AdhanConfigPage() {
                 {!readOnly && (
                   <button
                     onClick={() => setGeneralDrawerOpen(true)}
-                    className="text-sm text-blue-600 hover:text-blue-700 px-2 py-1.5 min-h-[44px]"
+                    className="text-sm text-brand-600 hover:text-brand-700 px-2 py-1.5 min-h-[44px]"
                   >
                     {t('adhanConfig.edit')}
                   </button>

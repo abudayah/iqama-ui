@@ -250,6 +250,10 @@ export function RamadanEidPage() {
 
   return (
     <div id="ramadan-eid-page" className="max-w-4xl space-y-6">
+      <header className="space-y-1">
+        <h1 className="text-2xl font-semibold tracking-tight text-gray-900">{t('ramadan.pageTitle')}</h1>
+        <p className="text-sm text-gray-600">{t('ramadan.pageSubtitle')}</p>
+      </header>
       {/* ══════════════════════════════════════════════════════════════════
           Section 1: Moon Sighting — SightingCard (always visible)
       ══════════════════════════════════════════════════════════════════ */}
@@ -382,7 +386,7 @@ export function RamadanEidPage() {
                       <button
                         onClick={() => void handleConfirm()}
                         disabled={sightingSaving}
-                        className="flex-1 text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg px-3 py-2 disabled:opacity-50 min-h-[44px]"
+                        className="flex-1 text-sm font-medium text-white bg-brand-500 hover:bg-brand-600 rounded-lg px-3 py-2 disabled:opacity-50 min-h-[44px]"
                       >
                         {sightingSaving ? t('common.saving') : t('common.confirm')}
                       </button>
@@ -405,7 +409,7 @@ export function RamadanEidPage() {
                     <button
                       onClick={() => void handleConfirm()}
                       disabled={sightingSaving}
-                      className="flex-1 text-sm font-medium text-white bg-gray-700 hover:bg-gray-800 rounded-lg px-3 py-2 disabled:opacity-50 min-h-[44px]"
+                      className="flex-1 text-sm font-medium text-white bg-brand-500 hover:bg-brand-600 rounded-lg px-3 py-2 disabled:opacity-50 min-h-[44px]"
                     >
                       {sightingSaving ? t('common.saving') : t('common.confirm')}
                     </button>
@@ -525,7 +529,7 @@ export function RamadanEidPage() {
 
                     <button
                       onClick={() => handleEditEid(eidType)}
-                      className="shrink-0 text-sm text-blue-600 border border-blue-200 rounded-lg px-3 py-1.5 hover:bg-blue-50 active:bg-blue-100 min-h-[44px]"
+                      className="shrink-0 min-h-[44px] rounded-lg border border-brand-200 px-3 py-1.5 text-sm text-brand-600 transition-colors duration-150 hover:bg-brand-50 active:bg-brand-100 motion-reduce:transition-none"
                       data-testid={`edit-eid-button-${eidType}`}
                     >
                       {t('ramadan.editTimes')}
@@ -560,26 +564,37 @@ export function RamadanEidPage() {
 
           {!qiyamLoading && (
             <>
-              <div>
-                <label
-                  htmlFor="qiyam-time-input"
-                  className="block text-sm font-medium text-gray-700 mb-1"
+              <div className="flex flex-wrap items-end gap-3">
+                <div className="min-w-[10rem] flex-1">
+                  <label
+                    htmlFor="qiyam-time-input"
+                    className="mb-1 block text-sm font-medium text-gray-700"
+                  >
+                    {t('ramadan.qiyamStartTime')}
+                  </label>
+                  <input
+                    id="qiyam-time-input"
+                    type="time"
+                    step={300}
+                    value={qiyamTime}
+                    onChange={(e) => setQiyamTime(e.target.value)}
+                    className="min-h-[44px] w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                    data-testid="qiyam-time-input"
+                    aria-label={t('ramadan.qiyamStartAria')}
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={handleSaveQiyam}
+                  disabled={qiyamSaving || !qiyamTime}
+                  className="min-h-[44px] shrink-0 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-brand-600 motion-reduce:transition-none disabled:opacity-50"
+                  data-testid="save-qiyam-button"
                 >
-                  {t('ramadan.qiyamStartTime')}
-                </label>
-                <input
-                  id="qiyam-time-input"
-                  type="time"
-                  step={300}
-                  value={qiyamTime}
-                  onChange={(e) => setQiyamTime(e.target.value)}
-                  className="border border-gray-300 rounded px-3 py-2 text-sm min-h-[44px]"
-                  data-testid="qiyam-time-input"
-                  aria-label={t('ramadan.qiyamStartAria')}
-                />
+                  {qiyamSaving ? t('common.saving') : t('ramadan.saveQiyam')}
+                </button>
               </div>
 
-              <p className="text-xs text-gray-500 font-medium">{t('ramadan.qiyamActiveNights')}</p>
+              <p className="text-xs font-medium text-gray-500">{t('ramadan.qiyamActiveNights')}</p>
 
               <p className="text-xs text-gray-400">{t('ramadan.qiyamNote')}</p>
 
@@ -603,14 +618,6 @@ export function RamadanEidPage() {
                 </div>
               )}
 
-              <button
-                onClick={handleSaveQiyam}
-                disabled={qiyamSaving || !qiyamTime}
-                className="w-full bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white rounded-lg py-3 text-sm font-medium transition-colors disabled:opacity-50 min-h-[44px]"
-                data-testid="save-qiyam-button"
-              >
-                {qiyamSaving ? t('common.saving') : t('ramadan.saveQiyam')}
-              </button>
             </>
           )}
         </div>

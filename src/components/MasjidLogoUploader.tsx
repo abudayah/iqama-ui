@@ -28,6 +28,7 @@ export function MasjidLogoUploader({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [confirmRemove, setConfirmRemove] = useState(false);
 
   useEffect(() => {
     if (!file) {
@@ -83,7 +84,6 @@ export function MasjidLogoUploader({
   }
 
   async function remove() {
-    if (!window.confirm(t('logo.removeConfirm'))) return;
     setBusy(true);
     setError('');
     setNotice('');
@@ -91,6 +91,7 @@ export function MasjidLogoUploader({
       await deleteMasjidLogo();
       onChange(null, null);
       setFile(null);
+      setConfirmRemove(false);
       if (inputRef.current) inputRef.current.value = '';
       setNotice(t('logo.removed'));
     } catch (err) {
@@ -147,14 +148,40 @@ export function MasjidLogoUploader({
               </button>
             )}
             {logoUrl && !file && (
-              <button
-                type="button"
-                onClick={() => void remove()}
-                disabled={busy}
-                className="min-h-[44px] rounded-lg border border-rose-200 px-4 text-sm font-medium text-rose-700 hover:bg-rose-50 disabled:opacity-50"
-              >
-                {busy ? t('logo.removing') : t('logo.remove')}
-              </button>
+              confirmRemove ? (
+                <div
+                  role="group"
+                  aria-label={t('logo.removeConfirm')}
+                  className="flex flex-wrap items-center gap-2"
+                >
+                  <p className="basis-full text-xs text-rose-700">{t('logo.removeConfirm')}</p>
+                  <button
+                    type="button"
+                    onClick={() => void remove()}
+                    disabled={busy}
+                    className="min-h-[44px] rounded-lg bg-rose-600 px-4 text-sm font-medium text-white transition-colors duration-150 motion-reduce:transition-none hover:bg-rose-700 disabled:opacity-50"
+                  >
+                    {busy ? t('logo.removing') : t('common.confirm')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmRemove(false)}
+                    disabled={busy}
+                    className="min-h-[44px] rounded-lg border border-gray-200 px-4 text-sm font-medium text-gray-700 transition-colors duration-150 motion-reduce:transition-none hover:bg-gray-50 disabled:opacity-50"
+                  >
+                    {t('common.cancel')}
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirmRemove(true)}
+                  disabled={busy}
+                  className="min-h-[44px] rounded-lg border border-rose-200 px-4 text-sm font-medium text-rose-700 transition-colors duration-150 motion-reduce:transition-none hover:bg-rose-50 disabled:opacity-50"
+                >
+                  {t('logo.remove')}
+                </button>
+              )
             )}
           </div>
         </div>

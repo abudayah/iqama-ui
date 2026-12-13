@@ -284,7 +284,7 @@ export function PlatformMcpPage() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-base font-semibold text-gray-900">
-                  {t('mcpSetup.step3Title')}
+                  {t('mcpSetup.projectInstructionsTitle')}
                 </h2>
                 <p className="mt-1 text-sm text-gray-600">
                   {t('mcpSetup.step3Body', {

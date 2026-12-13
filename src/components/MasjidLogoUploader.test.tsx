@@ -24,4 +24,20 @@ describe('MasjidLogoUploader', () => {
     await user.upload(screen.getByLabelText('Choose image'), file);
     expect(await screen.findByRole('alert')).toHaveTextContent('The image must be 2 MB or smaller.');
   });
+
+  it('asks for confirmation inline before removing the current logo', async () => {
+    const user = userEvent.setup();
+    render(
+      <MasjidLogoUploader
+        masjidName="Central Masjid"
+        logoUrl="https://example.com/logo.png"
+        onChange={() => undefined}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Remove logo' }));
+
+    expect(screen.getByRole('button', { name: 'Confirm' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
+  });
 });

@@ -53,7 +53,7 @@ function Toggle({
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="h-5 w-5 rounded border-gray-300 text-blue-600"
+        className="h-5 w-5 rounded border-gray-300 text-brand-600"
       />
       {label}
     </label>
@@ -347,7 +347,7 @@ function SheetBody({
                 onClose();
               }}
               disabled={!valid}
-              className="flex-1 py-2 text-sm rounded-lg bg-blue-600 text-white font-medium disabled:opacity-40 min-h-[44px]"
+              className="flex-1 py-2 text-sm rounded-lg bg-brand-500 text-white font-medium disabled:opacity-40 min-h-[44px]"
             >
               {t('ruleEditor.addToChanges')}
             </button>

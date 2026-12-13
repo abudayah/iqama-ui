@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '../api/errors';
+import { useModalA11y } from '../hooks/useModalA11y';
 import type { Override, OverridePayload, PrayerName } from '../types/index';
 
 interface OverrideFormModalProps {
@@ -31,6 +33,7 @@ function parseOffsetValue(v: string): number {
 
 export function OverrideFormModal({ initial, onSave, onClose }: OverrideFormModalProps) {
   const { t } = useTranslation();
+  const dialogRef = useModalA11y(onClose);
   const [prayer, setPrayer] = useState<PrayerName>(initial?.prayer ?? 'fajr');
   const [overrideType, setOverrideType] = useState<'FIXED' | 'OFFSET'>(
     initial?.overrideType ?? 'FIXED',
@@ -96,10 +99,21 @@ export function OverrideFormModal({ initial, onSave, onClose }: OverrideFormModa
     }
   };
 
-  return (
-    <div className="fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-t-2xl sm:rounded-2xl w-full max-w-md p-6">
-        <h2 className="text-lg font-bold mb-4">
+  return createPortal(
+    <div
+      data-modal-root
+      className="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center"
+    >
+      <div className="absolute inset-0 bg-black/50" onClick={onClose} aria-hidden="true" />
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="override-form-title"
+        tabIndex={-1}
+        className="relative z-10 w-full max-w-md rounded-t-2xl bg-white p-6 outline-none sm:rounded-2xl"
+      >
+        <h2 id="override-form-title" className="mb-4 text-lg font-bold">
           {initial ? t('overrideForm.editTitle') : t('overrideForm.newTitle')}
         </h2>
 
@@ -165,7 +179,7 @@ export function OverrideFormModal({ initial, onSave, onClose }: OverrideFormModa
               <span className="text-xs text-gray-500">
                 -{Math.abs(OFFSET_MIN)} {t('overrideForm.minShort')}
               </span>
-              <span className="text-lg font-bold tabular-nums text-blue-600">
+              <span className="text-lg font-bold tabular-nums text-brand-600">
                 <bdi dir="ltr">
                   {formatOffset(offsetNum)} {t('overrideForm.minShort')}
                 </bdi>
@@ -181,7 +195,7 @@ export function OverrideFormModal({ initial, onSave, onClose }: OverrideFormModa
               step={OFFSET_STEP}
               value={offsetNum}
               onChange={(e) => handleOffsetSlider(Number(e.target.value))}
-              className="w-full h-2 accent-blue-600 cursor-pointer"
+              className="w-full h-2 accent-brand-500 cursor-pointer"
               aria-label={t('overrideForm.offsetAria')}
             />
             <div className="flex justify-between text-xs text-gray-400 mt-1 px-0.5">
@@ -233,20 +247,23 @@ export function OverrideFormModal({ initial, onSave, onClose }: OverrideFormModa
 
         <div className="flex gap-3 mt-4">
           <button
+            type="button"
             onClick={onClose}
-            className="flex-1 border border-gray-300 text-gray-700 rounded py-3 text-sm min-h-[44px]"
+            className="flex-1 border border-gray-300 text-gray-700 rounded-lg py-3 text-sm min-h-[44px] transition-colors duration-150 motion-reduce:transition-none hover:bg-gray-50"
           >
             {t('common.cancel')}
           </button>
           <button
+            type="button"
             onClick={() => void handleSubmit()}
             disabled={saving}
-            className="flex-1 bg-blue-600 text-white rounded py-3 text-sm font-medium disabled:opacity-50 min-h-[44px]"
+            className="flex-1 bg-brand-500 text-white rounded-lg py-3 text-sm font-medium transition-colors duration-150 motion-reduce:transition-none hover:bg-brand-600 disabled:opacity-50 min-h-[44px]"
           >
             {saving ? t('common.saving') : t('overrideForm.save')}
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
