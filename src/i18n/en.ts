@@ -1989,6 +1989,7 @@ const en: I18nKeys = {
     markAllRead: 'Mark all read',
     loading: 'Loading notifications…',
     empty: "You're all caught up.",
+    actionFailed: 'Notifications could not be updated. Please try again.',
   },
   mcpAuthorize: {
     eyebrow: 'Claude Remote MCP',
