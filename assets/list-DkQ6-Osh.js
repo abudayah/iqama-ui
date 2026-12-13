@@ -1,0 +1,1 @@
+import{K as e}from"./index-BsOARpeE.js";function t(t){return t.join(e.language===`ar`?`، `:`, `)}export{t};
