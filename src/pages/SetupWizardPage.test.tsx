@@ -38,7 +38,7 @@ beforeEach(() => {
 });
 
 describe('SetupWizardPage', () => {
-  it('walks through suggested rules, MCP examples, live preview, and publish', async () => {
+  it('starts with simple presets, previews phone and TV layouts, then publishes with share links', async () => {
     const user = userEvent.setup();
     let publishedCalled = false;
 
@@ -180,24 +180,29 @@ describe('SetupWizardPage', () => {
 
     await screen.findByRole('heading', { name: 'Configure iqama rules' });
 
-    // Check MCP tab shows examples
-    await user.click(screen.getByRole('tab', { name: 'Set up with Claude MCP' }));
-    expect(await screen.findByText(/Example prompts you can copy/i)).toBeInTheDocument();
-    await user.click(screen.getByRole('tab', { name: 'Visual setup' }));
+    // Select a simple preset before saving.
+    await user.click(screen.getByRole('button', { name: /15 minutes after Azan/ }));
+    expect(screen.getByRole('button', { name: /15 minutes after Azan/ })).toHaveAttribute('aria-pressed', 'true');
 
     // Save rules & advance to Preview
     await user.click(screen.getByRole('button', { name: 'Save rules & preview' }));
     await screen.findByRole('heading', { name: 'Preview live updates' });
+    expect(screen.getByRole('tab', { name: 'Phone view' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Masjid TV view' })).toBeInTheDocument();
     expect(screen.getByText(/\/masjid-al-sahaba/)).toBeInTheDocument();
 
     // Advance to Publish
     await user.click(screen.getByRole('button', { name: 'Continue to publish' }));
-    await screen.findByRole('heading', { name: 'Optional Claude MCP & publish' });
+    await screen.findByRole('heading', { name: 'Publish your masjid' });
 
     await user.click(screen.getByRole('button', { name: 'Publish masjid' }));
     await waitFor(() =>
       expect(screen.getByText('Masjid al-Sahaba is now published')).toBeInTheDocument(),
     );
     expect(publishedCalled).toBe(true);
+    expect(screen.getByText('Public link')).toBeInTheDocument();
+    expect(screen.getByText('TV widget link')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Copy public prayer page URL' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Copy TV and website widget URL' })).toBeInTheDocument();
   });
 });

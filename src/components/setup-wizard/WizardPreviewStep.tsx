@@ -47,7 +47,7 @@ export function WizardPreviewStep({ slug, masjidName, onBack, onNext }: WizardPr
               : 'text-gray-600 hover:text-gray-900',
           ].join(' ')}
         >
-          {t('masjidLinks.publicPageLabel')}
+          {t('setupWizard.phoneView')}
         </button>
         <button
           type="button"
@@ -61,7 +61,7 @@ export function WizardPreviewStep({ slug, masjidName, onBack, onNext }: WizardPr
               : 'text-gray-600 hover:text-gray-900',
           ].join(' ')}
         >
-          {t('masjidLinks.widgetLabel')}
+          {t('setupWizard.masjidTvView')}
         </button>
       </div>
 

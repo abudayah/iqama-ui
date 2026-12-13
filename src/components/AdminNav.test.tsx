@@ -26,7 +26,7 @@ describe('AdminNav', () => {
     setSessionState(null);
   });
 
-  it('renders "Ramadan & Eid" as the third tab label', () => {
+  it('renders "Ramadan & Eid" under Daily Schedule', () => {
     render(
       <MemoryRouter>
         <AdminAuthGate>
@@ -82,7 +82,8 @@ describe('AdminNav', () => {
     expect(mcpLink).toHaveAttribute('aria-current', 'page');
   });
 
-  it('shows Partner Claude MCP link for MASJID_OWNER and MASJID_EDITOR', () => {
+  it('shows Partner Claude MCP link for MASJID_OWNER and MASJID_EDITOR', async () => {
+    const user = userEvent.setup();
     for (const role of ['MASJID_OWNER', 'MASJID_EDITOR'] as const) {
       setSessionState({
         actorId: 2,
@@ -99,6 +100,7 @@ describe('AdminNav', () => {
           </AdminAuthGate>
         </MemoryRouter>,
       );
+      await user.click(screen.getByText('Integrations & API'));
       expect(screen.getByRole('link', { name: 'Claude MCP' })).toHaveAttribute(
         'href',
         '/admin/partner-mcp',
@@ -107,7 +109,7 @@ describe('AdminNav', () => {
     }
   });
 
-  it('hides Claude MCP link for PENDING_USER', () => {
+  it('hides Claude MCP link for PENDING_USER', async () => {
     setSessionState({
       actorId: 3,
       email: 'pending@example.com',
@@ -123,6 +125,7 @@ describe('AdminNav', () => {
         </AdminAuthGate>
       </MemoryRouter>,
     );
+    await userEvent.setup().click(screen.getByText('Integrations & API'));
     expect(screen.queryByRole('link', { name: 'Claude MCP' })).not.toBeInTheDocument();
   });
 
@@ -147,6 +150,35 @@ describe('AdminNav', () => {
     expect(mcpLink).toHaveAttribute('aria-current', 'page');
   });
 
+  it('shows Adhan Governance only in the Platform group for platform admins', () => {
+    const { unmount } = render(
+      <MemoryRouter initialEntries={['/admin']}>
+        <AdminAuthGate>
+          <AdminNav />
+        </AdminAuthGate>
+      </MemoryRouter>,
+    );
+    expect(screen.queryByRole('link', { name: 'Adhan Governance' })).not.toBeInTheDocument();
+    unmount();
+
+    setSessionState({
+      actorId: 4,
+      email: 'platform@example.com',
+      role: 'PLATFORM_ADMIN',
+      masjidId: null,
+      authType: 'session',
+      scopes: ['admin:read', 'admin:write'],
+    });
+    render(
+      <MemoryRouter initialEntries={['/admin/adhan']}>
+        <AdminAuthGate>
+          <AdminNav />
+        </AdminAuthGate>
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('link', { name: 'Adhan Governance' })).toHaveAttribute('href', '/admin/adhan');
+  });
+
   it('shows Help link and marks it active on /admin/help', () => {
     render(
       <MemoryRouter initialEntries={['/admin/help']}>
@@ -155,7 +187,7 @@ describe('AdminNav', () => {
         </AdminAuthGate>
       </MemoryRouter>,
     );
-    const helpLink = screen.getByRole('link', { name: 'Help' });
+    const helpLink = screen.getByRole('link', { name: 'Help & How-To' });
     expect(helpLink).toHaveAttribute('href', '/admin/help');
     expect(helpLink).toHaveAttribute('aria-current', 'page');
   });

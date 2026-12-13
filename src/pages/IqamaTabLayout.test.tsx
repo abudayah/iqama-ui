@@ -49,25 +49,32 @@ describe('Nav', () => {
     renderAt('/admin');
     const links = screen.getAllByRole('link');
     expect(links.map((l) => l.textContent)).toEqual([
-      'Iqama',
-      'Weekly View',
+      'Home',
+      'Iqama Times',
+      'Weekly Schedule',
       'Ramadan & Eid',
-      'Adhan',
-      'Masjid',
+      'Masjid & Display Links',
+      'Help & How-To',
       'Claude MCP',
-      'Help',
       'API Documentation',
     ]);
   });
 
-  it.each(['/admin', '/admin/iqama'])('highlights "Iqama" on %s', (path) => {
-    renderAt(path);
-    const link = screen.getByText('Iqama', { selector: 'a' });
+  it('highlights Home on /admin', () => {
+    renderAt('/admin');
+    const link = screen.getByRole('link', { name: 'Home' });
     expect(link).toHaveAttribute('aria-current', 'page');
     expect(link).toHaveClass('bg-brand-50', 'text-brand-500');
   });
 
-  it('marks only Weekly View as the current page on /admin/schedule', () => {
+  it('highlights Iqama Times on /admin/iqama', () => {
+    renderAt('/admin/iqama');
+    const link = screen.getByRole('link', { name: 'Iqama Times' });
+    expect(link).toHaveAttribute('aria-current', 'page');
+    expect(link).toHaveClass('bg-brand-50', 'text-brand-500');
+  });
+
+  it('marks only Weekly Schedule as the current page on /admin/schedule', () => {
     render(
       <MemoryRouter initialEntries={['/admin/schedule']}>
         <AdminAuthGate>
@@ -75,11 +82,11 @@ describe('Nav', () => {
         </AdminAuthGate>
       </MemoryRouter>,
     );
-    expect(screen.getByText('Weekly View', { selector: 'a' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Weekly Schedule' })).toHaveAttribute(
       'aria-current',
       'page',
     );
-    expect(screen.getByText('Iqama', { selector: 'a' })).not.toHaveAttribute('aria-current');
+    expect(screen.getByRole('link', { name: 'Iqama Times' })).not.toHaveAttribute('aria-current');
   });
 });
 

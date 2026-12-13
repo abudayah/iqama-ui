@@ -6,6 +6,11 @@
  */
 export interface I18nKeys {
   nav: {
+    home: string;
+    dailySchedule: string;
+    masjidSection: string;
+    platformSection: string;
+    integrationsApi: string;
     iqama: string;
     weeklyView: string;
     ramadanEid: string;
@@ -101,6 +106,15 @@ export interface I18nKeys {
     openMenu: string;
     closeMenu: string;
     toggleSidebar: string;
+    viewPublicPage: string;
+    accountMenu: string;
+    themeMenuLabel: string;
+    themeLight: string;
+    themeDark: string;
+    themeSystem: string;
+    platformAdministrator: string;
+    masjidAdministrator: string;
+    activeMasjid: string;
   };
   footer: {
     aria: string;
@@ -1011,6 +1025,19 @@ export interface I18nKeys {
     logoLabel: string;
     masjidNameLabel: string;
     slugLabel: string;
+    publicUrlLabel: string;
+    editUrl: string;
+    hideUrlEditor: string;
+    customUrlLabel: string;
+    uploadLogoButton: string;
+    changeLogoButton: string;
+    logoHint: string;
+    locationDetailsTitle: string;
+    whatHappensNextTitle: string;
+    nextStepReview: string;
+    nextStepEmail: string;
+    nextStepSetup: string;
+    howToLink: string;
     addressLabel: string;
     findCoordinates: string;
     findingCoordinates: string;
@@ -1046,6 +1073,16 @@ export interface I18nKeys {
     edit: string;
     hide: string;
     moreOptions: string;
+    presetsTitle: string;
+    presetStandardTitle: string;
+    presetStandardBody: string;
+    presetPlus15Title: string;
+    presetPlus15Body: string;
+    advancedOptions: string;
+    phoneView: string;
+    masjidTvView: string;
+    publicLinkLabel: string;
+    tvWidgetLinkLabel: string;
     saveAndPreview: string;
     mcpRulesHeading: string;
     mcpRulesBody: string;
@@ -1083,15 +1120,20 @@ export interface I18nKeys {
 
 const en: I18nKeys = {
   nav: {
-    iqama: 'Iqama',
-    weeklyView: 'Weekly View',
+    home: 'Home',
+    dailySchedule: 'Daily Schedule',
+    masjidSection: 'Masjid',
+    platformSection: 'Platform',
+    integrationsApi: 'Integrations & API',
+    iqama: 'Iqama Times',
+    weeklyView: 'Weekly Schedule',
     ramadanEid: 'Ramadan & Eid',
-    adhan: 'Adhan',
-    masjid: 'Masjid',
-    staff: 'Users & Roles',
+    adhan: 'Adhan Governance',
+    masjid: 'Masjid & Display Links',
+    staff: 'Team',
     platform: 'Platform',
     mcp: 'Claude MCP',
-    help: 'Help',
+    help: 'Help & How-To',
     apiDocs: 'API Documentation',
   },
   common: {
@@ -1178,6 +1220,15 @@ const en: I18nKeys = {
     openMenu: 'Open navigation menu',
     closeMenu: 'Close navigation menu',
     toggleSidebar: 'Toggle sidebar',
+    viewPublicPage: 'View public page',
+    accountMenu: 'Account settings',
+    themeMenuLabel: 'Color theme',
+    themeLight: 'Light',
+    themeDark: 'Dark',
+    themeSystem: 'System',
+    platformAdministrator: 'Platform administrator',
+    masjidAdministrator: 'Masjid administrator',
+    activeMasjid: 'Active masjid',
   },
   footer: {
     aria: 'Site footer',
@@ -2197,6 +2248,19 @@ const en: I18nKeys = {
     logoLabel: 'Masjid logo (optional)',
     masjidNameLabel: 'Name',
     slugLabel: 'Slug',
+    publicUrlLabel: 'Public page URL',
+    editUrl: 'Edit URL',
+    hideUrlEditor: 'Done',
+    customUrlLabel: 'Custom page URL',
+    uploadLogoButton: 'Choose a logo',
+    changeLogoButton: 'Change logo',
+    logoHint: 'PNG, JPEG or WebP, up to 2 MB.',
+    locationDetailsTitle: 'Location details (auto-detected)',
+    whatHappensNextTitle: 'What happens next',
+    nextStepReview: 'Our team reviews your masjid request.',
+    nextStepEmail: 'We email you when your request is approved.',
+    nextStepSetup: 'Sign in to finish setup and share your display.',
+    howToLink: 'Open the admin how-to guide',
     addressLabel: 'Address',
     findCoordinates: 'Find coordinates',
     findingCoordinates: 'Finding…',
@@ -2224,16 +2288,26 @@ const en: I18nKeys = {
     progressAria: 'Setup wizard progress',
     step1Label: 'Iqama rules',
     step2Label: 'Live preview',
-    step3Label: 'MCP & publish',
+    step3Label: 'Publish',
     rulesTitle: 'Configure iqama rules',
     rulesSubtitle:
-      'We pre-filled suggested rules for {{masjid}}. Adjust them below or use Claude MCP with natural language.',
+      'Choose a starting schedule for {{masjid}}. You can fine-tune individual prayer times in Advanced options.',
     rulesModeAria: 'Rule setup method',
     visualModeTab: 'Visual setup',
     mcpModeTab: 'Set up with Claude MCP',
     edit: 'Edit',
     hide: 'Hide',
     moreOptions: 'More options',
+    presetsTitle: 'Start with a simple schedule',
+    presetStandardTitle: 'Standard masjid schedule',
+    presetStandardBody: 'Fajr +20 min, most prayers +15 min, Maghrib +5 min after Azan.',
+    presetPlus15Title: '15 minutes after Azan',
+    presetPlus15Body: 'Use a consistent 15-minute gap for every prayer.',
+    advancedOptions: 'Advanced options',
+    phoneView: 'Phone view',
+    masjidTvView: 'Masjid TV view',
+    publicLinkLabel: 'Public link',
+    tvWidgetLinkLabel: 'TV widget link',
     saveAndPreview: 'Save rules & preview',
     mcpRulesHeading: 'Create rules or overrides with Claude',
     mcpRulesBody:
@@ -2252,9 +2326,9 @@ const en: I18nKeys = {
     previewModeAria: 'Preview target',
     reloadPreview: 'Reload preview',
     continueToPublish: 'Continue to publish',
-    publishTitle: 'Optional Claude MCP & publish',
+    publishTitle: 'Publish your masjid',
     publishSubtitle:
-      'Connect Claude for conversational schedule updates anytime, or publish your masjid now.',
+      'Make your prayer times available on the public page and the masjid TV display.',
     mcpOptionalTitle: 'Connect Claude MCP (optional)',
     mcpOptionalBody:
       'Manage iqama rules and overrides from Claude Desktop, Claude Web, or Claude Code.',

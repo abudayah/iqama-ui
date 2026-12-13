@@ -3,7 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
-import { MemoryRouter, useSearchParams } from 'react-router-dom';
+import { MemoryRouter, useLocation, useSearchParams } from 'react-router-dom';
 import { AdminAuthGate } from './AdminAuthGate';
 import { apiFetch } from '../api/api-client';
 import { CONFIG_KEYS } from '../types/index';
@@ -29,6 +29,10 @@ function Child() {
       </button>
     </div>
   );
+}
+function LocationProbe() {
+  const location = useLocation();
+  return <output data-testid="current-path">{location.pathname}</output>;
 }
 const server = setupServer();
 beforeAll(() => server.listen());
@@ -81,22 +85,7 @@ describe('AdminAuthGate session authentication', () => {
     await user.click(screen.getByRole('button', { name: 'Fetch' }));
     await waitFor(() => expect(screen.getByLabelText('Email')).toBeInTheDocument());
   });
-  it('routes a new Google account to masjid access request onboarding', async () => {
-    server.use(
-      http.get(`${BASE_URL}/api/v1/onboarding/masjids`, () =>
-        HttpResponse.json([
-          {
-            id: 1,
-            name: 'Masjid Al-Hidayah',
-            slug: 'masjid-al-hidayah',
-            address: 'Port Coquitlam',
-          },
-        ]),
-      ),
-      http.get(`${BASE_URL}/api/v1/onboarding/access-request`, () =>
-        HttpResponse.json({ request: null }),
-      ),
-    );
+  it('redirects a pending user with no masjid to the unified signup flow', async () => {
     setSessionState({
       actorId: 12,
       email: 'new@example.com',
@@ -105,12 +94,15 @@ describe('AdminAuthGate session authentication', () => {
       authType: 'session',
       scopes: [],
     });
-    renderGate();
-    expect(
-      await screen.findByRole('heading', { name: 'Request masjid access' }),
-    ).toBeInTheDocument();
-    expect(await screen.findByLabelText('Choose a masjid')).toBeInTheDocument();
-    expect(screen.getByLabelText('Short message — who are you?')).toBeInTheDocument();
+    render(
+      <MemoryRouter initialEntries={['/admin']}>
+        <LocationProbe />
+        <AdminAuthGate>
+          <Child />
+        </AdminAuthGate>
+      </MemoryRouter>,
+    );
+    expect(await screen.findByTestId('current-path')).toHaveTextContent('/signup');
   });
 
   it('preserves OAuth query params on /admin/mcp-authorize across login', async () => {

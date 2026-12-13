@@ -23,7 +23,7 @@ beforeEach(() => {
 });
 
 describe('SignupPage', () => {
-  it('completes Step 1 registration and Step 2 new masjid onboarding with default America/Vancouver timezone', async () => {
+  it('completes registration and simplified new-masjid onboarding using the browser timezone', async () => {
     const user = userEvent.setup();
     let onboardPayload: unknown = null;
 
@@ -88,10 +88,14 @@ describe('SignupPage', () => {
     await user.click(screen.getByRole('tab', { name: 'Register a new masjid' }));
 
     await user.type(screen.getByLabelText('Name'), 'Masjid al-Hidayah');
-    expect(screen.getByLabelText('Slug')).toHaveValue('masjid-al-hidayah');
-    expect(screen.getByLabelText('Timezone')).toHaveValue('America/Vancouver');
-
+    expect(
+      screen.getByText(`${window.location.origin}/masjid-al-hidayah`),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Edit URL' }));
+    expect(screen.getByLabelText('Custom page URL')).toHaveValue('masjid-al-hidayah');
     await user.type(screen.getByLabelText('Address'), '2626 Kingsway Ave, Port Coquitlam, BC');
+    await user.click(screen.getByText('Location details (auto-detected)'));
+    expect(screen.getByLabelText('Timezone')).toHaveValue(Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Vancouver');
     await user.type(screen.getByLabelText('Latitude'), '49.2652047');
     await user.type(screen.getByLabelText('Longitude'), '-122.7789');
     await user.click(screen.getByRole('button', { name: 'Submit masjid for approval' }));
@@ -100,10 +104,12 @@ describe('SignupPage', () => {
       expect(screen.getByRole('heading', { name: 'Request pending approval' })).toBeInTheDocument(),
     );
     expect(screen.getByText(/admin@theisbc\.ca/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'What happens next' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Open the admin how-to guide' })).toHaveAttribute('href', '/how-to');
     expect(onboardPayload).toMatchObject({
       name: 'Masjid al-Hidayah',
       slug: 'masjid-al-hidayah',
-      timezone: 'America/Vancouver',
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Vancouver',
       latitude: 49.2652047,
       longitude: -122.7789,
     });

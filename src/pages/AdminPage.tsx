@@ -20,12 +20,6 @@ import { hasPermission } from '../logic/permissions';
 import { needsMasjidSetupWizard } from '../logic/suggested-iqama-rules';
 import { fetchIqamaRules } from '../services/iqama-rules-service';
 
-const COLOR_MODES: { value: AdminColorMode; label: string }[] = [
-  { value: 'light', label: 'Light theme' },
-  { value: 'dark', label: 'Dark theme' },
-  { value: 'system', label: 'System theme' },
-];
-
 function ThemeModeIcon({ mode }: { mode: AdminColorMode }) {
   if (mode === 'light') {
     return (
@@ -247,6 +241,32 @@ export function AdminPage() {
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [mobileMenuOpen]);
 
+  // Close open account or masjid switcher menus on outside click or Escape
+  useEffect(() => {
+    const closeMenus = () => {
+      document.querySelectorAll('details[data-admin-menu][open]').forEach((el) => {
+        el.removeAttribute('open');
+      });
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node | null;
+      document.querySelectorAll('details[data-admin-menu][open]').forEach((el) => {
+        if (target && !el.contains(target)) {
+          el.removeAttribute('open');
+        }
+      });
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') closeMenus();
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, []);
+
   const selectedMasjid = masjids.find((masjid) => masjid.id === activeMasjidId);
   const currentMasjidName =
     principal.role === 'PLATFORM_ADMIN'
@@ -316,12 +336,226 @@ export function AdminPage() {
 
   const accountLabel = principal.displayName || principal.email;
   const initials = (accountLabel.slice(0, 1) || 'A').toUpperCase();
-  const isRtl = i18n.dir(i18n.language) === 'rtl';
+  const themeModes: { value: AdminColorMode; label: string }[] = [
+    { value: 'light', label: t('admin.themeLight') },
+    { value: 'dark', label: t('admin.themeDark') },
+    { value: 'system', label: t('admin.themeSystem') },
+  ];
 
-  function cycleColorMode() {
-    const order: AdminColorMode[] = ['light', 'dark', 'system'];
-    const next = order[(order.indexOf(colorMode) + 1) % order.length]!;
-    setColorMode(next);
+  function renderAccountMenu(compact = false) {
+    return (
+      <details data-admin-menu className="relative">
+        <summary
+          aria-label={t('admin.accountMenu')}
+          className={[
+            'flex min-h-[52px] cursor-pointer list-none items-center rounded-xl bg-gray-50 p-2.5 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500',
+            compact ? 'justify-center' : 'gap-3',
+          ].join(' ')}
+        >
+          <span
+            aria-hidden="true"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-100 text-sm font-semibold text-brand-700"
+          >
+            {initials}
+          </span>
+          {!compact && (
+            <>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-semibold text-gray-900">
+                  {accountLabel}
+                </span>
+                <span className="block truncate text-xs text-gray-500">
+                  {principal.role === 'PLATFORM_ADMIN'
+                    ? t('admin.platformAdministrator')
+                    : t('admin.masjidAdministrator')}
+                </span>
+              </span>
+              <svg
+                className="h-4 w-4 shrink-0 text-gray-500"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m7 10 5 5 5-5" />
+              </svg>
+            </>
+          )}
+        </summary>
+        <div className="absolute bottom-full start-0 z-50 mb-2 w-64 max-w-[calc(100vw-2rem)] rounded-xl border border-gray-200 bg-white p-3 shadow-theme-lg">
+          <div className="mb-2 border-b border-gray-100 px-2 pb-3">
+            <p className="truncate text-sm font-semibold text-gray-900">{accountLabel}</p>
+            <p className="mt-0.5 text-xs text-gray-500">
+              {principal.role === 'PLATFORM_ADMIN'
+                ? t('admin.platformAdministrator')
+                : t('admin.masjidAdministrator')}
+            </p>
+          </div>
+          <div role="group" aria-label={t('admin.themeMenuLabel')} className="space-y-1">
+            {themeModes.map((item) => (
+              <button
+                key={item.value}
+                type="button"
+                onClick={() => setColorMode(item.value)}
+                aria-pressed={colorMode === item.value}
+                className={[
+                  'flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors duration-150 motion-reduce:transition-none',
+                  colorMode === item.value
+                    ? 'bg-brand-50 text-brand-700'
+                    : 'text-gray-700 hover:bg-gray-50',
+                ].join(' ')}
+              >
+                <ThemeModeIcon mode={item.value} />
+                <span className="flex-1 text-start">{item.label}</span>
+                {colorMode === item.value && <span aria-hidden="true">✓</span>}
+              </button>
+            ))}
+          </div>
+          <div className="my-2 border-t border-gray-100" />
+          <button
+            type="button"
+            data-testid="lang-toggle"
+            onClick={() => toggleLang()}
+            aria-label={
+              i18n.language === 'ar' ? t('lang.switchToEnglish') : t('lang.switchToArabic')
+            }
+            className="flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-gray-700 transition-colors duration-150 hover:bg-gray-50 motion-reduce:transition-none"
+          >
+            <svg
+              className="h-4 w-4 text-gray-500"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z" />
+            </svg>
+            <span>{i18n.language === 'ar' ? 'EN' : 'العربية'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleSignOut()}
+            className="flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-rose-700 transition-colors duration-150 hover:bg-rose-50 motion-reduce:transition-none"
+          >
+            <svg
+              className="h-4 w-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <path d="m16 17 5-5-5-5M21 12H9" />
+            </svg>
+            {t('admin.signOut')}
+          </button>
+        </div>
+      </details>
+    );
+  }
+
+  function renderMasjidSwitcher(compact = false) {
+    if (principal.role !== 'PLATFORM_ADMIN' || masjids.length === 0) return null;
+    return (
+      <details
+        data-admin-menu
+        className={['relative min-w-0', compact ? 'w-full flex-1' : ''].join(' ')}
+      >
+        <summary
+          aria-label={t('admin.activeMasjid')}
+          className={[
+            'flex min-h-[44px] cursor-pointer list-none items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 shadow-theme-xs transition-colors duration-150 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 motion-reduce:transition-none',
+            compact ? 'w-full justify-between' : 'max-w-[220px]',
+          ].join(' ')}
+        >
+          <span className="min-w-0 flex-1 truncate">
+            {selectedMasjid?.name ?? t('admin.activeMasjid')}
+          </span>
+          <svg
+            className="h-4 w-4 shrink-0 text-gray-500"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m7 10 5 5 5-5" />
+          </svg>
+        </summary>
+        <div
+          role="listbox"
+          aria-label={t('admin.activeMasjid')}
+          className="absolute end-0 top-full z-50 mt-2 max-h-72 w-64 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border border-gray-200 bg-white p-1.5 shadow-theme-lg"
+        >
+          {masjids.map((masjid) => (
+            <button
+              key={masjid.id}
+              type="button"
+              role="option"
+              aria-selected={masjid.id === activeMasjidId}
+              tabIndex={masjid.id === activeMasjidId ? 0 : -1}
+              onClick={(event) => {
+                setActiveMasjidId(masjid.id);
+                setSavedMasjidSlug(masjid.slug);
+                const details = event.currentTarget.closest('details');
+                details?.removeAttribute('open');
+                details?.querySelector('summary')?.focus();
+              }}
+              onKeyDown={(event) => {
+                const options = Array.from(
+                  event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>(
+                    '[role="option"]',
+                  ) ?? [],
+                );
+                const current = options.indexOf(event.currentTarget);
+                if (
+                  event.key === 'ArrowDown' ||
+                  event.key === 'ArrowUp' ||
+                  event.key === 'Home' ||
+                  event.key === 'End'
+                ) {
+                  event.preventDefault();
+                  const next =
+                    event.key === 'Home'
+                      ? 0
+                      : event.key === 'End'
+                        ? options.length - 1
+                        : (current + (event.key === 'ArrowDown' ? 1 : -1) + options.length) %
+                          options.length;
+                  options[next]?.focus();
+                } else if (event.key === 'Escape') {
+                  event.preventDefault();
+                  const details = event.currentTarget.closest('details');
+                  details?.removeAttribute('open');
+                  details?.querySelector('summary')?.focus();
+                }
+              }}
+              className={[
+                'flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg px-3 text-start text-sm transition-colors duration-150 motion-reduce:transition-none',
+                masjid.id === activeMasjidId
+                  ? 'bg-brand-50 font-semibold text-brand-700'
+                  : 'text-gray-700 hover:bg-gray-50',
+              ].join(' ')}
+            >
+              <span className="min-w-0 truncate">{masjid.name}</span>
+              {masjid.id === activeMasjidId && <span aria-hidden="true">✓</span>}
+            </button>
+          ))}
+        </div>
+      </details>
+    );
   }
 
   async function handleSignOut() {
@@ -348,8 +582,10 @@ export function AdminPage() {
       >
         <div
           className={[
-            'flex h-16 shrink-0 items-center border-b border-gray-200',
-            sidebarCollapsed ? 'justify-center px-3' : 'px-5',
+            'flex shrink-0 border-b border-gray-200',
+            sidebarCollapsed
+              ? 'flex-col items-center gap-1 px-2 py-2'
+              : 'h-16 items-center justify-between gap-3 px-5',
           ].join(' ')}
         >
           <BrandMark
@@ -358,37 +594,33 @@ export function AdminPage() {
             compact={sidebarCollapsed}
             logoUrl={currentLogoUrl}
           />
+          <button
+            type="button"
+            onClick={() => setSidebarCollapsed((prev) => !prev)}
+            aria-label={t('admin.toggleSidebar')}
+            aria-pressed={sidebarCollapsed}
+            className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg text-gray-500 transition-colors duration-150 hover:bg-gray-100 hover:text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 motion-reduce:transition-none"
+          >
+            <svg
+              className="h-5 w-5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 6h16M4 12h16M4 18h10" />
+            </svg>
+          </button>
         </div>
 
         <div className="flex-1 overflow-y-auto px-3 py-5">
           <AdminNav collapsed={sidebarCollapsed} />
         </div>
 
-        <div className="border-t border-gray-200 p-3">
-          <div
-            className={[
-              'flex items-center rounded-xl bg-gray-50 p-2.5',
-              sidebarCollapsed ? 'justify-center' : 'gap-3',
-            ].join(' ')}
-          >
-            <span
-              aria-hidden="true"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-100 text-sm font-semibold text-brand-700"
-            >
-              {initials}
-            </span>
-            {!sidebarCollapsed && (
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold text-gray-900">{accountLabel}</p>
-                <p className="truncate text-xs text-gray-500">
-                  {principal.role === 'PLATFORM_ADMIN'
-                    ? 'Platform administrator'
-                    : 'Masjid administrator'}
-                </p>
-              </div>
-            )}
-          </div>
-        </div>
+        <div className="border-t border-gray-200 p-3">{renderAccountMenu(sidebarCollapsed)}</div>
       </aside>
 
       {/* Mobile Slide-Over Drawer */}
@@ -437,31 +669,13 @@ export function AdminPage() {
             </div>
 
             <div className="space-y-2 border-t border-gray-200 p-4">
-              <div className="flex items-center gap-3 rounded-xl bg-gray-50 p-2.5">
-                <span
-                  aria-hidden="true"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-100 text-sm font-semibold text-brand-700"
-                >
-                  {initials}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-gray-900">{accountLabel}</p>
-                  <p className="truncate text-xs text-gray-500">
-                    {principal.role === 'PLATFORM_ADMIN'
-                      ? 'Platform administrator'
-                      : 'Masjid administrator'}
-                  </p>
-                </div>
-              </div>
+              {renderAccountMenu(false)}
               <Link
-                to="/"
+                to={currentMasjidSlug ? `/${encodeURIComponent(currentMasjidSlug)}` : '/'}
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 transition-colors duration-150 hover:bg-gray-50 motion-reduce:transition-none"
               >
-                <span aria-hidden="true" className={isRtl ? 'scale-x-[-1]' : undefined}>
-                  ←
-                </span>
-                <span>{t('admin.back')}</span>
+                <span>{t('admin.viewPublicPage')} ↗</span>
               </Link>
             </div>
           </aside>
@@ -496,28 +710,6 @@ export function AdminPage() {
                 </svg>
               </button>
 
-              {/* Desktop sidebar collapse toggle */}
-              <button
-                type="button"
-                onClick={() => setSidebarCollapsed((prev) => !prev)}
-                aria-label={t('admin.toggleSidebar')}
-                aria-pressed={sidebarCollapsed}
-                className="hidden min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-gray-200 text-gray-500 transition hover:bg-gray-100 hover:text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 lg:inline-flex"
-              >
-                <svg
-                  className="h-5 w-5"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M4 6h16M4 12h16M4 18h10" />
-                </svg>
-              </button>
-
               {/* Mobile brand */}
               <div className="flex min-w-0 items-center gap-2 lg:hidden">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-brand-500 text-xs font-bold text-white">
@@ -535,99 +727,19 @@ export function AdminPage() {
                   {currentMasjidName}
                 </span>
               </div>
-
-              {/* Desktop Back to display link */}
-              <Link
-                to="/"
-                aria-label={t('admin.backAria')}
-                className="hidden min-h-[44px] items-center gap-2 rounded-lg px-2.5 text-sm font-medium text-gray-500 transition hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 lg:inline-flex"
-              >
-                <span aria-hidden="true" className={isRtl ? 'scale-x-[-1]' : undefined}>
-                  ←
-                </span>
-                <span>{t('admin.back')}</span>
-              </Link>
             </div>
 
-            {/* Right controls */}
-            <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+            {/* Primary workspace actions */}
+            <div className="flex min-w-0 shrink-0 items-center gap-2 sm:gap-3">
               <NotificationBell />
-              {principal.role === 'PLATFORM_ADMIN' && (
-                <div className="hidden items-center sm:flex">
-                  <select
-                    aria-label="Active masjid"
-                    value={activeMasjidId ?? ''}
-                    onChange={(event) => {
-                      const masjidId = event.target.value ? Number(event.target.value) : null;
-                      setActiveMasjidId(masjidId);
-                      const masjid = masjids.find((item) => item.id === masjidId);
-                      if (masjid) setSavedMasjidSlug(masjid.slug);
-                    }}
-                    className="min-h-[40px] max-w-[220px] rounded-lg border border-gray-300 bg-white px-3 text-sm font-medium text-gray-800 shadow-theme-xs outline-none transition focus:border-brand-300 focus:ring-4 focus:ring-brand-500/10"
-                  >
-                    {masjids.map((masjid) => (
-                      <option key={masjid.id} value={masjid.id}>
-                        {masjid.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
-
-              {/* Color mode segmented control (sm+) */}
-              <div
-                role="group"
-                aria-label="Color theme"
-                className="hidden items-center rounded-lg border border-gray-200 bg-gray-50 p-0.5 sm:inline-flex"
-              >
-                {COLOR_MODES.map((item) => {
-                  const active = colorMode === item.value;
-                  return (
-                    <button
-                      key={item.value}
-                      type="button"
-                      onClick={() => setColorMode(item.value)}
-                      aria-label={item.label}
-                      aria-pressed={active}
-                      title={item.label}
-                      className={[
-                        'inline-flex h-9 w-9 items-center justify-center rounded-md transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500',
-                        active
-                          ? 'bg-white text-brand-500 shadow-theme-xs'
-                          : 'text-gray-500 hover:text-gray-900',
-                      ].join(' ')}
-                    >
-                      <ThemeModeIcon mode={item.value} />
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Mobile single-button theme cycle (< sm) */}
-              <button
-                type="button"
-                onClick={cycleColorMode}
-                aria-label={`Color theme: ${colorMode}`}
-                title={`Theme: ${colorMode}`}
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 shadow-theme-xs transition hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 sm:hidden"
-              >
-                <ThemeModeIcon mode={colorMode} />
-              </button>
-
-              <button
-                type="button"
-                data-testid="lang-toggle"
-                onClick={() => toggleLang()}
-                aria-label={
-                  i18n.language === 'ar' ? t('lang.switchToEnglish') : t('lang.switchToArabic')
-                }
-                title={
-                  i18n.language === 'ar' ? t('lang.switchToEnglish') : t('lang.switchToArabic')
-                }
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 shadow-theme-xs transition hover:bg-gray-50 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+              <div className="hidden min-w-0 sm:flex">{renderMasjidSwitcher(false)}</div>
+              <Link
+                to={currentMasjidSlug ? `/${encodeURIComponent(currentMasjidSlug)}` : '/'}
+                aria-label={t('admin.viewPublicPage')}
+                className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 shadow-theme-xs transition-colors duration-150 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 motion-reduce:transition-none"
               >
                 <svg
-                  className="h-4 w-4 text-gray-500"
+                  className="h-4 w-4"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -636,63 +748,20 @@ export function AdminPage() {
                   strokeLinejoin="round"
                   aria-hidden="true"
                 >
-                  <circle cx="12" cy="12" r="10" />
-                  <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z" />
+                  <path d="M14 5h5v5M19 5l-9 9" />
+                  <path d="M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5" />
                 </svg>
-                <span>{i18n.language === 'ar' ? 'EN' : 'العربية'}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => void handleSignOut()}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 shadow-theme-xs transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
-              >
-                <svg
-                  className="hidden h-4 w-4 sm:block"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                  <polyline points="16 17 21 12 16 7" />
-                  <line x1="21" y1="12" x2="9" y2="12" />
-                </svg>
-                <span>{t('admin.signOut')}</span>
-              </button>
+                <span className="hidden md:inline">{t('admin.viewPublicPage')}</span>
+              </Link>
             </div>
           </div>
 
-          {/* Mobile-only Active Masjid Context Bar for Platform Admins */}
           {principal.role === 'PLATFORM_ADMIN' && masjids.length > 0 && (
-            <div className="flex items-center gap-2 border-t border-gray-100 bg-gray-50/80 px-4 py-2 sm:hidden">
-              <label
-                htmlFor="mobile-active-masjid"
-                className="shrink-0 text-xs font-medium text-gray-500"
-              >
-                Masjid
-              </label>
-              <select
-                id="mobile-active-masjid"
-                aria-label="Active masjid"
-                value={activeMasjidId ?? ''}
-                onChange={(event) => {
-                  const masjidId = event.target.value ? Number(event.target.value) : null;
-                  setActiveMasjidId(masjidId);
-                  const masjid = masjids.find((item) => item.id === masjidId);
-                  if (masjid) setSavedMasjidSlug(masjid.slug);
-                }}
-                className="min-h-[40px] min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-3 text-sm font-medium text-gray-800 shadow-theme-xs outline-none focus:border-brand-300 focus:ring-4 focus:ring-brand-500/10"
-              >
-                {masjids.map((masjid) => (
-                  <option key={masjid.id} value={masjid.id}>
-                    {masjid.name}
-                  </option>
-                ))}
-              </select>
+            <div className="flex items-center gap-3 border-t border-gray-100 bg-gray-50/80 px-4 py-2 sm:hidden">
+              <span className="shrink-0 text-xs font-medium text-gray-500">
+                {t('admin.activeMasjid')}
+              </span>
+              {renderMasjidSwitcher(true)}
             </div>
           )}
         </header>

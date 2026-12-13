@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CopyButton } from '../CopyButton';
 import { RuleFields } from '../iqama-rules/RuleFields';
 import { inputCls } from '../iqama-rules/styles';
 import { formatTime12 } from '../../i18n/format-time';
@@ -8,10 +7,7 @@ import { translateCatalogIdentity } from '../../i18n/rule-catalog';
 import { describeRule } from '../../logic/iqama-rules';
 import { emptyObject, emptyValue, pruneEmpty } from '../../logic/rule-defaults';
 import { modifierAllowedFor, validateRule } from '../../logic/rule-validator';
-import { SUGGESTED_IQAMA_RULES } from '../../logic/suggested-iqama-rules';
 import { previewIqamaRules, saveIqamaRules } from '../../services/iqama-rules-service';
-import { fetchPartnerMcpSetup, type PartnerMcpSetupInfo } from '../../services/mcp-service';
-import { getConfig } from '../../store/config-store';
 import type { PrayerName } from '../../types/index';
 import type {
   IqamaCatalog,
@@ -21,8 +17,6 @@ import type {
   RuleSet,
 } from '../../types/iqama-rules';
 
-type SetupMode = 'visual' | 'mcp';
-
 interface WizardRulesStepProps {
   config: IqamaRulesConfig;
   catalog: IqamaCatalog;
@@ -31,26 +25,28 @@ interface WizardRulesStepProps {
   onComplete: () => void;
 }
 
-const MCP_RULE_EXAMPLES = [
-  {
-    titleKey: 'setupWizard.mcpExampleFajrTitle',
-    prompt:
-      'Set Fajr iqama to 60 minutes after Azan, rounded up to the nearest 5 minutes, with a minimum 15-minute gap and weekly lock.',
-  },
-  {
-    titleKey: 'setupWizard.mcpExampleDhuhrTitle',
-    prompt: 'Set Dhuhr iqama to 1:30 PM fixed time, and 5 minutes earlier on Fridays.',
-  },
-  {
-    titleKey: 'setupWizard.mcpExampleAsrTitle',
-    prompt:
-      'Set Asr iqama to 4:00 PM starting the first Friday of January, 6:00 PM on March 15, and 5:00 PM starting the first Friday of September.',
-  },
-  {
-    titleKey: 'setupWizard.mcpExampleOverrideTitle',
-    prompt: 'Override Maghrib iqama to 10 minutes after Azan for this Friday only.',
-  },
-] as const;
+type PresetId = 'standard' | 'plus15' | 'custom';
+
+function offsetPreset(minutes: number): RuleSet {
+  const rule = (): PrayerRule => ({ base: { type: 'OFFSET', minutes } });
+  return {
+    fajr: rule(),
+    dhuhr: rule(),
+    asr: rule(),
+    maghrib: rule(),
+    isha: rule(),
+  };
+}
+
+function standardPreset(): RuleSet {
+  return {
+    fajr: { base: { type: 'OFFSET', minutes: 20 } },
+    dhuhr: { base: { type: 'OFFSET', minutes: 15 } },
+    asr: { base: { type: 'OFFSET', minutes: 15 } },
+    maghrib: { base: { type: 'OFFSET', minutes: 5 } },
+    isha: { base: { type: 'OFFSET', minutes: 15 } },
+  };
+}
 
 export function WizardRulesStep({
   config,
@@ -60,17 +56,14 @@ export function WizardRulesStep({
   onComplete,
 }: WizardRulesStepProps) {
   const { t, i18n } = useTranslation();
-  const [mode, setMode] = useState<SetupMode>('visual');
-  const [rules, setRules] = useState<RuleSet>(() => config.latest?.rules ?? SUGGESTED_IQAMA_RULES);
+  const [selectedPreset, setSelectedPreset] = useState<PresetId>(
+    config.latest?.rules ? 'custom' : 'standard',
+  );
+  const [rules, setRules] = useState<RuleSet>(() => config.latest?.rules ?? standardPreset());
   const [expandedPrayer, setExpandedPrayer] = useState<PrayerName | null>('fajr');
   const [preview, setPreview] = useState<IqamaPreviewResponse | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-
-  // MCP mode state
-  const [mcpInfo, setMcpInfo] = useState<PartnerMcpSetupInfo | null>(null);
-  const [mcpLoading, setMcpLoading] = useState(false);
-  const [checkingRules, setCheckingRules] = useState(false);
 
   const effectiveFrom = config.defaultEffectiveFrom || config.today;
 
@@ -87,7 +80,7 @@ export function WizardRulesStep({
 
   // Debounced live preview for today's Azan -> Iqama times
   useEffect(() => {
-    if (mode !== 'visual' || !allValid) return;
+    if (!allValid) return;
     let cancelled = false;
     const timer = window.setTimeout(() => {
       previewIqamaRules(rules, effectiveFrom)
@@ -102,25 +95,7 @@ export function WizardRulesStep({
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [mode, rules, effectiveFrom, allValid]);
-
-  useEffect(() => {
-    if (mode !== 'mcp' || mcpInfo) return;
-    setMcpLoading(true);
-    fetchPartnerMcpSetup()
-      .then(setMcpInfo)
-      .catch(() => undefined)
-      .finally(() => setMcpLoading(false));
-  }, [mode, mcpInfo]);
-
-  const apiOrigin = useMemo(() => {
-    const raw = getConfig().baseUrl || window.location.origin;
-    return raw.replace(/\/+$/, '');
-  }, []);
-
-  const connectorUrl = mcpInfo
-    ? mcpInfo.setupGuides.connectorUrl.split('<API_BASE_URL>').join(apiOrigin)
-    : '';
+  }, [rules, effectiveFrom, allValid]);
 
   async function handleSaveAndContinue() {
     if (!allValid) return;
@@ -151,12 +126,6 @@ export function WizardRulesStep({
     }
   }
 
-  function handleCheckMcpRules() {
-    setCheckingRules(true);
-    onRefresh();
-    window.setTimeout(() => setCheckingRules(false), 600);
-  }
-
   const todayPreview = preview?.days[0]?.prayers;
 
   return (
@@ -168,41 +137,47 @@ export function WizardRulesStep({
         </p>
       </div>
 
-      {/* Connected segmented toggle: Visual setup vs Claude MCP */}
-      <div
-        role="tablist"
-        aria-label={t('setupWizard.rulesModeAria')}
-        className="grid grid-cols-2 rounded-xl border border-gray-200 bg-gray-100 p-1"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === 'visual'}
-          onClick={() => setMode('visual')}
-          className={[
-            'min-h-[44px] rounded-lg px-3 text-sm font-medium transition-colors',
-            mode === 'visual'
-              ? 'bg-white text-gray-900 shadow-theme-xs'
-              : 'text-gray-600 hover:text-gray-900',
-          ].join(' ')}
-        >
-          {t('setupWizard.visualModeTab')}
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === 'mcp'}
-          onClick={() => setMode('mcp')}
-          className={[
-            'min-h-[44px] rounded-lg px-3 text-sm font-medium transition-colors',
-            mode === 'mcp'
-              ? 'bg-white text-gray-900 shadow-theme-xs'
-              : 'text-gray-600 hover:text-gray-900',
-          ].join(' ')}
-        >
-          {t('setupWizard.mcpModeTab')}
-        </button>
-      </div>
+      <section className="space-y-3" aria-labelledby="wizard-presets-title">
+        <h3 id="wizard-presets-title" className="text-sm font-semibold text-gray-900">
+          {t('setupWizard.presetsTitle')}
+        </h3>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {(
+            [
+              {
+                id: 'standard',
+                title: t('setupWizard.presetStandardTitle'),
+                body: t('setupWizard.presetStandardBody'),
+              },
+              {
+                id: 'plus15',
+                title: t('setupWizard.presetPlus15Title'),
+                body: t('setupWizard.presetPlus15Body'),
+              },
+            ] as const
+          ).map((preset) => (
+            <button
+              key={preset.id}
+              type="button"
+              aria-pressed={selectedPreset === preset.id}
+              onClick={() => {
+                setSelectedPreset(preset.id);
+                setRules(preset.id === 'standard' ? standardPreset() : offsetPreset(15));
+                setPreview(null);
+              }}
+              className={[
+                'min-h-[88px] rounded-xl border p-4 text-start transition-colors duration-150 motion-reduce:transition-none',
+                selectedPreset === preset.id
+                  ? 'border-brand-500 bg-brand-50 ring-1 ring-brand-500'
+                  : 'border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50',
+              ].join(' ')}
+            >
+              <span className="block text-sm font-semibold text-gray-900">{preset.title}</span>
+              <span className="mt-1 block text-xs leading-5 text-gray-600">{preset.body}</span>
+            </button>
+          ))}
+        </div>
+      </section>
 
       {error && (
         <div
@@ -213,9 +188,30 @@ export function WizardRulesStep({
         </div>
       )}
 
-      {mode === 'visual' ? (
-        <div className="space-y-6">
-          <div className="divide-y divide-gray-200 rounded-2xl border border-gray-200 bg-white">
+      <div className="space-y-6">
+        {todayPreview && (
+          <div className="grid grid-cols-5 gap-2 rounded-xl border border-gray-200 bg-white p-3 text-center">
+            {catalog.prayers.map(({ name }) => {
+              const dayTimes = todayPreview[name];
+              return (
+                <div key={name} className="min-w-0">
+                  <p className="truncate text-xs font-medium text-gray-500">
+                    {t(`prayers.${name}`)}
+                  </p>
+                  <p className="mt-0.5 text-sm font-semibold tabular-nums text-gray-900" dir="ltr">
+                    {dayTimes ? formatTime12(dayTimes.proposed.iqama) : '—'}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        <details className="rounded-2xl border border-gray-200 bg-white">
+          <summary className="min-h-[52px] cursor-pointer px-5 py-4 text-sm font-semibold text-gray-900">
+            {t('setupWizard.advancedOptions')}
+          </summary>
+          <div className="mt-3 divide-y divide-gray-200 border-t border-gray-100">
             {catalog.prayers.map(({ name }) => {
               const rule = rules[name];
               const ruleObj = rule as unknown as Record<string, unknown>;
@@ -275,6 +271,7 @@ export function WizardRulesStep({
                           onChange={(e) => {
                             const bt = catalog.baseTypes.find((b) => b.type === e.target.value);
                             if (!bt) return;
+                            setSelectedPreset('custom');
                             setRules((prev) => ({
                               ...prev,
                               [name]: {
@@ -301,15 +298,16 @@ export function WizardRulesStep({
                           errors={errors}
                           fields={baseType.fields}
                           value={baseValues}
-                          onChange={(v) =>
+                          onChange={(v) => {
+                            setSelectedPreset('custom');
                             setRules((prev) => ({
                               ...prev,
                               [name]: {
                                 ...prev[name],
                                 base: { type: baseType.type, ...v },
                               } as PrayerRule,
-                            }))
-                          }
+                            }));
+                          }}
                         />
                       )}
 
@@ -332,6 +330,7 @@ export function WizardRulesStep({
                                       checked={on}
                                       onChange={(e) => {
                                         const checked = e.target.checked;
+                                        setSelectedPreset('custom');
                                         setRules((prev) => {
                                           const nextRule = { ...prev[name] } as Record<
                                             string,
@@ -381,75 +380,19 @@ export function WizardRulesStep({
               );
             })}
           </div>
+        </details>
 
-          <div className="flex justify-end">
-            <button
-              type="button"
-              disabled={saving || !allValid}
-              onClick={() => void handleSaveAndContinue()}
-              className="min-h-[44px] w-full rounded-lg bg-brand-500 px-6 py-2.5 text-sm font-semibold text-white shadow-theme-xs transition-colors hover:bg-brand-600 disabled:opacity-50 sm:w-auto"
-            >
-              {saving ? t('common.saving') : t('setupWizard.saveAndPreview')}
-            </button>
-          </div>
+        <div className="flex justify-end">
+          <button
+            type="button"
+            disabled={saving || !allValid}
+            onClick={() => void handleSaveAndContinue()}
+            className="min-h-[44px] w-full rounded-lg bg-brand-500 px-6 py-2.5 text-sm font-semibold text-white shadow-theme-xs transition-colors hover:bg-brand-600 disabled:opacity-50 sm:w-auto"
+          >
+            {saving ? t('common.saving') : t('setupWizard.saveAndPreview')}
+          </button>
         </div>
-      ) : (
-        <div className="space-y-6 rounded-2xl border border-gray-200 bg-white p-5 sm:p-6">
-          <div>
-            <h3 className="text-base font-semibold text-gray-900">
-              {t('setupWizard.mcpRulesHeading')}
-            </h3>
-            <p className="mt-1 text-sm text-gray-600">{t('setupWizard.mcpRulesBody')}</p>
-          </div>
-
-          {mcpLoading ? (
-            <p className="text-sm text-gray-500">{t('common.loading')}</p>
-          ) : connectorUrl ? (
-            <div className="space-y-1.5">
-              <p className="text-xs font-medium text-gray-700">{t('partnerMcp.connectorTitle')}</p>
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5">
-                <code dir="ltr" className="break-all font-mono text-xs font-medium text-gray-900">
-                  {connectorUrl}
-                </code>
-                <CopyButton value={connectorUrl} label={t('partnerMcp.copyConnectorAria')} />
-              </div>
-            </div>
-          ) : null}
-
-          <div className="space-y-3">
-            <p className="text-sm font-medium text-gray-900">{t('setupWizard.mcpExamplesTitle')}</p>
-            <ul className="divide-y divide-gray-100 rounded-xl border border-gray-200">
-              {MCP_RULE_EXAMPLES.map((ex) => (
-                <li key={ex.titleKey} className="flex items-start justify-between gap-3 p-3.5">
-                  <div className="min-w-0">
-                    <p className="text-xs font-semibold text-gray-700">{t(ex.titleKey)}</p>
-                    <p className="mt-1 text-sm text-gray-800">&ldquo;{ex.prompt}&rdquo;</p>
-                  </div>
-                  <CopyButton value={ex.prompt} label={t('setupWizard.copyPromptAria')} />
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <button
-              type="button"
-              onClick={() => setMode('visual')}
-              className="min-h-[44px] rounded-lg border border-gray-300 px-4 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50"
-            >
-              {t('setupWizard.switchToVisual')}
-            </button>
-            <button
-              type="button"
-              onClick={handleCheckMcpRules}
-              disabled={checkingRules}
-              className="min-h-[44px] rounded-lg bg-brand-500 px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-600 disabled:opacity-50"
-            >
-              {checkingRules ? t('common.loading') : t('setupWizard.checkSavedRules')}
-            </button>
-          </div>
-        </div>
-      )}
+      </div>
     </div>
   );
 }

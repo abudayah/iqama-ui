@@ -1,8 +1,8 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { Navigate } from 'react-router-dom';
 import { AuthError } from '../api/errors';
 import { fetchMe, logout } from '../services/auth-service';
 import { ApiKeyEntryScreen } from './ApiKeyEntryScreen';
-import { OnboardingPage } from '../pages/OnboardingPage';
 import { useAdminColorMode } from '../hooks/useAdminColorMode';
 import {
   getSessionState,
@@ -129,7 +129,9 @@ export function AdminAuthGate({ children }: AdminAuthGateProps) {
         onAuthenticated={(session) => setSessionState(session, session.masjidId)}
       />
     );
-  if (principal.role === 'PENDING_USER' && principal.masjidId === null) return <OnboardingPage />;
+  if (principal.role === 'PENDING_USER' && principal.masjidId === null) {
+    return <Navigate to="/signup" replace />;
+  }
   return (
     <AdminAuthContext.Provider value={context!}>
       <AuthErrorContext.Provider value={() => setSessionState(null)}>
