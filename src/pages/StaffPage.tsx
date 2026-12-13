@@ -211,7 +211,7 @@ export function StaffPage() {
                         onChange={(e) =>
                           void handleRoleChange(m, e.target.value as MasjidStaffRole)
                         }
-                        className="min-h-[36px] rounded-lg border border-gray-200 bg-white px-2.5 text-xs font-medium text-gray-700 disabled:opacity-50"
+                        className="min-h-[44px] rounded-lg border border-gray-200 bg-white px-2.5 text-xs font-medium text-gray-700 disabled:opacity-50"
                       >
                         <option value="MASJID_OWNER">Owner</option>
                         <option value="MASJID_ADMIN">Admin</option>
@@ -223,7 +223,7 @@ export function StaffPage() {
                           setResetId(resetId === m.id ? null : m.id);
                           setResetPassword('');
                         }}
-                        className="min-h-[36px] rounded-lg border border-gray-200 bg-white px-2.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
+                        className="min-h-[44px] rounded-lg border border-gray-200 bg-white px-2.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
                       >
                         Reset password
                       </button>
@@ -231,7 +231,7 @@ export function StaffPage() {
                         <button
                           type="button"
                           onClick={() => void handleToggleActive(m)}
-                          className="min-h-[36px] rounded-lg border border-gray-200 bg-white px-2.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
+                          className="min-h-[44px] rounded-lg border border-gray-200 bg-white px-2.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
                         >
                           {m.isActive ? 'Deactivate' : 'Activate'}
                         </button>
