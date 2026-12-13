@@ -64,6 +64,26 @@ describe('NotificationBell', () => {
     expect(platformService.markAllNotificationsRead).toHaveBeenCalledTimes(1);
   });
 
+  it('does not mark a notification read locally when the API request fails', async () => {
+    const user = userEvent.setup();
+    vi.mocked(platformService.markNotificationRead).mockRejectedValueOnce(new Error('offline'));
+    render(<MemoryRouter><NotificationBell /></MemoryRouter>);
+    await user.click(await screen.findByRole('button', { name: /Notifications, 1 unread/i }));
+    await user.click(await screen.findByText('New masjid onboarding request'));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Notifications could not be updated');
+    expect(screen.getByRole('button', { name: /Notifications, 1 unread/i })).toBeInTheDocument();
+  });
+
+  it('keeps the unread count when mark-all-read fails', async () => {
+    const user = userEvent.setup();
+    vi.mocked(platformService.markAllNotificationsRead).mockRejectedValueOnce(new Error('offline'));
+    render(<MemoryRouter><NotificationBell /></MemoryRouter>);
+    await user.click(await screen.findByRole('button', { name: /Notifications, 1 unread/i }));
+    await user.click(await screen.findByRole('button', { name: /Mark all read/i }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Notifications could not be updated');
+    expect(screen.getByRole('button', { name: /Notifications, 1 unread/i })).toBeInTheDocument();
+  });
+
   it('refreshes unread count on window focus', async () => {
     render(
       <MemoryRouter>
