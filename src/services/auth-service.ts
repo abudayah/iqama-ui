@@ -9,11 +9,13 @@ export interface LoginResponse {
     avatarUrl?: string | null;
     role: AdminRole;
     masjidId: number | null;
+    emailVerified?: boolean;
     permissions?: Permission[];
     masjid: { id: number; slug: string; name: string; status?: MasjidStatus } | null;
   };
   expiresAt: string;
   onboardingRequired?: boolean;
+  emailVerificationRequired?: boolean;
 }
 
 export interface GoogleAuthResponse extends LoginResponse {
@@ -51,10 +53,45 @@ export function principalFromLogin(response: LoginResponse): AuthPrincipal {
     role: account.role,
     masjidId: account.masjidId,
     masjidStatus: account.masjid?.status ?? null,
+    ...(account.emailVerified !== undefined ? { emailVerified: account.emailVerified } : {}),
     authType: 'session',
     scopes: [],
     ...(account.permissions ? { permissions: account.permissions } : {}),
   };
+}
+
+export interface RegisterPayload {
+  email: string;
+  password: string;
+  displayName: string;
+  turnstileToken?: string;
+}
+
+export async function registerAccount(payload: RegisterPayload): Promise<LoginResponse> {
+  return apiFetch<LoginResponse>('/api/v1/auth/register', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function verifyEmailCode(payload: {
+  email: string;
+  code: string;
+}): Promise<LoginResponse> {
+  return apiFetch<LoginResponse>('/api/v1/auth/verify-email', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function resendVerificationEmail(email: string): Promise<{ sent: boolean }> {
+  return apiFetch<{ sent: boolean }>('/api/v1/auth/resend-verification', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email }),
+  });
 }
 
 export async function login(email: string, password: string): Promise<LoginResponse> {
@@ -80,6 +117,17 @@ export async function completeMasjidOnboarding(
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
+  });
+}
+
+export async function uploadOnboardingMasjidLogo(
+  file: File,
+): Promise<{ logoUrl: string; logoUpdatedAt?: string }> {
+  const body = new FormData();
+  body.append('file', file);
+  return apiFetch<{ logoUrl: string; logoUpdatedAt?: string }>('/api/v1/onboarding/masjid/logo', {
+    method: 'POST',
+    body,
   });
 }
 

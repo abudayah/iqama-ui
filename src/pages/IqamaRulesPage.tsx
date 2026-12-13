@@ -271,9 +271,15 @@ export function IqamaRulesPage() {
         {!latest && (
           <div
             role="alert"
-            className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-sm text-amber-800"
+            className="flex flex-wrap items-center justify-between gap-3 bg-amber-50 border border-amber-200 rounded-xl p-3 text-sm text-amber-800"
           >
-            {t('rules.noRules')}
+            <span>{t('rules.noRules')}</span>
+            <a
+              href="/admin/setup"
+              className="inline-flex min-h-[44px] items-center rounded-lg bg-amber-900 px-3.5 text-xs font-semibold text-white hover:bg-amber-950"
+            >
+              {t('setupWizard.openWizardLink')}
+            </a>
           </div>
         )}
         {latest && !baseline && (

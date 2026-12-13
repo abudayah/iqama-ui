@@ -1,0 +1,181 @@
+import { describe, it, expect, beforeAll, afterEach, afterAll, beforeEach } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
+import { http, HttpResponse } from 'msw';
+import { setupServer } from 'msw/node';
+import { SignupPage } from './SignupPage';
+import { CONFIG_KEYS } from '../types/index';
+import { setSessionState } from '../store/session-store';
+
+const BASE_URL = 'https://api.example.com';
+const server = setupServer();
+
+beforeAll(() => server.listen());
+afterEach(() => {
+  server.resetHandlers();
+  localStorage.clear();
+  setSessionState(null);
+});
+afterAll(() => server.close());
+beforeEach(() => {
+  localStorage.setItem(CONFIG_KEYS.BASE_URL, BASE_URL);
+});
+
+describe('SignupPage', () => {
+  it('completes Step 1 registration and Step 2 new masjid onboarding with default America/Vancouver timezone', async () => {
+    const user = userEvent.setup();
+    let onboardPayload: unknown = null;
+
+    server.use(
+      http.get(`${BASE_URL}/api/v1/auth/me`, () =>
+        HttpResponse.json({ message: 'Unauthorized' }, { status: 401 }),
+      ),
+      http.post(`${BASE_URL}/api/v1/auth/register`, () =>
+        HttpResponse.json({
+          account: {
+            id: 99,
+            email: 'imam@masjid.ca',
+            displayName: 'Bilal Ahmad',
+            role: 'PENDING_USER',
+            masjidId: null,
+            masjid: null,
+          },
+          expiresAt: '2026-12-31T00:00:00Z',
+          onboardingRequired: true,
+        }),
+      ),
+      http.get(`${BASE_URL}/api/v1/onboarding/masjids`, () =>
+        HttpResponse.json([
+          {
+            id: 1,
+            name: 'Masjid Al-Noor',
+            slug: 'masjid-al-noor',
+            address: 'Surrey, BC',
+          },
+        ]),
+      ),
+      http.get(`${BASE_URL}/api/v1/onboarding/access-request`, () =>
+        HttpResponse.json({ request: null }),
+      ),
+      http.post(`${BASE_URL}/api/v1/onboarding/masjid`, async ({ request }) => {
+        onboardPayload = await request.json();
+        return HttpResponse.json({
+          masjid: {
+            id: 5,
+            name: 'Masjid al-Hidayah',
+            slug: 'masjid-al-hidayah',
+            status: 'PENDING_APPROVAL',
+          },
+          status: 'PENDING_APPROVAL',
+          approvalRequired: true,
+        });
+      }),
+    );
+
+    render(
+      <MemoryRouter>
+        <SignupPage />
+      </MemoryRouter>,
+    );
+
+    await user.type(await screen.findByLabelText('Full name'), 'Bilal Ahmad');
+    await user.type(screen.getByLabelText('Email'), 'imam@masjid.ca');
+    await user.type(screen.getByLabelText('Password'), 'strongpassword123');
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+
+    await screen.findByRole('heading', { name: 'Associate your masjid' });
+    await user.click(screen.getByRole('tab', { name: 'Register a new masjid' }));
+
+    await user.type(screen.getByLabelText('Name'), 'Masjid al-Hidayah');
+    expect(screen.getByLabelText('Slug')).toHaveValue('masjid-al-hidayah');
+    expect(screen.getByLabelText('Timezone')).toHaveValue('America/Vancouver');
+
+    await user.type(screen.getByLabelText('Address'), '2626 Kingsway Ave, Port Coquitlam, BC');
+    await user.type(screen.getByLabelText('Latitude'), '49.2652047');
+    await user.type(screen.getByLabelText('Longitude'), '-122.7789');
+    await user.click(screen.getByRole('button', { name: 'Submit masjid for approval' }));
+
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { name: 'Request pending approval' })).toBeInTheDocument(),
+    );
+    expect(screen.getByText(/admin@theisbc\.ca/i)).toBeInTheDocument();
+    expect(onboardPayload).toMatchObject({
+      name: 'Masjid al-Hidayah',
+      slug: 'masjid-al-hidayah',
+      timezone: 'America/Vancouver',
+      latitude: 49.2652047,
+      longitude: -122.7789,
+    });
+  });
+
+  it('requires email verification when emailVerificationRequired is true and supports resend', async () => {
+    const user = userEvent.setup();
+    let resendCalled = false;
+
+    server.use(
+      http.get(`${BASE_URL}/api/v1/auth/me`, () =>
+        HttpResponse.json({ message: 'Unauthorized' }, { status: 401 }),
+      ),
+      http.post(`${BASE_URL}/api/v1/auth/register`, () =>
+        HttpResponse.json({
+          account: {
+            id: 100,
+            email: 'verify@masjid.ca',
+            displayName: 'Tariq',
+            role: 'PENDING_USER',
+            masjidId: null,
+            emailVerified: false,
+            masjid: null,
+          },
+          expiresAt: '2026-12-31T00:00:00Z',
+          onboardingRequired: true,
+          emailVerificationRequired: true,
+        }),
+      ),
+      http.post(`${BASE_URL}/api/v1/auth/resend-verification`, () => {
+        resendCalled = true;
+        return HttpResponse.json({ sent: true });
+      }),
+      http.post(`${BASE_URL}/api/v1/auth/verify-email`, () =>
+        HttpResponse.json({
+          account: {
+            id: 100,
+            email: 'verify@masjid.ca',
+            displayName: 'Tariq',
+            role: 'PENDING_USER',
+            masjidId: null,
+            emailVerified: true,
+            masjid: null,
+          },
+          expiresAt: '2026-12-31T00:00:00Z',
+          onboardingRequired: true,
+        }),
+      ),
+      http.get(`${BASE_URL}/api/v1/onboarding/masjids`, () => HttpResponse.json([])),
+      http.get(`${BASE_URL}/api/v1/onboarding/access-request`, () =>
+        HttpResponse.json({ request: null }),
+      ),
+    );
+
+    render(
+      <MemoryRouter>
+        <SignupPage />
+      </MemoryRouter>,
+    );
+
+    await user.type(await screen.findByLabelText('Full name'), 'Tariq');
+    await user.type(screen.getByLabelText('Email'), 'verify@masjid.ca');
+    await user.type(screen.getByLabelText('Password'), 'strongpassword123');
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+
+    await screen.findByRole('heading', { name: 'Verify your email' });
+    await user.click(screen.getByRole('button', { name: 'Resend code' }));
+    await waitFor(() => expect(resendCalled).toBe(true));
+
+    await user.type(screen.getByLabelText('Verification code'), '654321');
+    await user.click(screen.getByRole('button', { name: 'Verify email' }));
+
+    await screen.findByRole('heading', { name: 'Associate your masjid' });
+  });
+});

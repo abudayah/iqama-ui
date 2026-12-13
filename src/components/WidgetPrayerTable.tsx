@@ -330,7 +330,7 @@ export function WidgetPrayerTable({
   countdownMode,
   tick: _tick,
 }: WidgetPrayerTableProps) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const nextIsToday = nextSchedule === todaySchedule;
   const nextIsTomorrow = nextSchedule === tomorrowSchedule && tomorrowSchedule !== null;
 
@@ -346,20 +346,6 @@ export function WidgetPrayerTable({
           isToday={true}
           isNextSection={nextIsToday}
         />
-      </div>
-
-      <div className="px-3 py-1 text-end">
-        <a
-          href={(() => {
-            const url = new URL(window.location.href);
-            url.searchParams.set('lang', i18n.language === 'ar' ? 'en' : 'ar');
-            return url.toString();
-          })()}
-          aria-label={t('widgetLang.switchAria')}
-          className="inline-flex min-h-[44px] items-center text-xs text-gray-500 underline"
-        >
-          {t('widgetLang.switch')}
-        </a>
       </div>
 
       {/* Divider */}

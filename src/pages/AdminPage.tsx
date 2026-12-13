@@ -16,6 +16,9 @@ import { buildBrandThemeVars } from '../logic/masjid-theme';
 import { getConfig } from '../store/config-store';
 import { getSavedMasjidSlug, setSavedMasjidSlug } from '../store/masjid-store';
 import { resolveInitialAdminMasjidId } from '../logic/admin-masjid-selection';
+import { hasPermission } from '../logic/permissions';
+import { needsMasjidSetupWizard } from '../logic/suggested-iqama-rules';
+import { fetchIqamaRules } from '../services/iqama-rules-service';
 
 const COLOR_MODES: { value: AdminColorMode; label: string }[] = [
   { value: 'light', label: 'Light theme' },
@@ -145,10 +148,43 @@ export function AdminPage() {
         .finally(() => setMasjidsLoaded(true));
     } else {
       fetchMasjidProfile()
-        .then(setActiveProfile)
+        .then((profile) => {
+          setActiveProfile(profile);
+          setSavedMasjidSlug(profile.slug);
+        })
         .catch(() => setActiveProfile(null));
     }
   }, [principal.role, activeMasjidId, setActiveMasjidId]);
+
+  useEffect(() => {
+    if (
+      principal.role === 'PLATFORM_ADMIN' ||
+      !hasPermission(principal, 'masjid:iqama:write') ||
+      pathname.startsWith('/admin/setup')
+    ) {
+      return;
+    }
+    if (activeMasjidId !== null) {
+      try {
+        if (sessionStorage.getItem(`iqama-setup-wizard-dismissed:${activeMasjidId}`) === '1') {
+          return;
+        }
+      } catch {
+        // ignore storage errors
+      }
+    }
+    let active = true;
+    fetchIqamaRules()
+      .then((cfg) => {
+        if (active && needsMasjidSetupWizard(cfg)) {
+          navigate('/admin/setup', { replace: true });
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [principal, activeMasjidId, pathname, navigate]);
 
   // Listen for profile saves & live theme previews from MasjidSettingsPage
   useEffect(() => {

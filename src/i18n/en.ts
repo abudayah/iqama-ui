@@ -60,6 +60,7 @@ export interface I18nKeys {
     baseUrl: string;
     invalidUrl: string;
     howToLink: string;
+    signupLink: string;
   };
   simulator: {
     activeAria: string;
@@ -967,6 +968,108 @@ export interface I18nKeys {
     howToBannerBody: string;
     howToBannerLink: string;
   };
+  signup: {
+    progressAria: string;
+    stepAccount: string;
+    stepMasjid: string;
+    stepApproval: string;
+    accountTitle: string;
+    accountSubtitle: string;
+    orEmail: string;
+    fullNameLabel: string;
+    emailLabel: string;
+    passwordLabel: string;
+    creatingAccount: string;
+    continueButton: string;
+    emailRegisterUnavailable: string;
+    registerFailed: string;
+    verifyTitle: string;
+    verifySubtitle: string;
+    verifyCodeLabel: string;
+    verifyCodePlaceholder: string;
+    verifyButton: string;
+    verifying: string;
+    verifyFailed: string;
+    resendCode: string;
+    resendCooldown: string;
+    resendSent: string;
+    resendFailed: string;
+    masjidTitle: string;
+    masjidSubtitle: string;
+    masjidModeAria: string;
+    joinExistingTab: string;
+    registerNewTab: string;
+    logoLabel: string;
+    masjidNameLabel: string;
+    slugLabel: string;
+    addressLabel: string;
+    findCoordinates: string;
+    findingCoordinates: string;
+    coordinatesMatched: string;
+    latitudeLabel: string;
+    longitudeLabel: string;
+    timezoneLabel: string;
+    customTimezoneOption: string;
+    customTimezoneLabel: string;
+    themeColorLabel: string;
+    autoFromLogo: string;
+    submittingMasjid: string;
+    submitMasjidButton: string;
+    masjidSubmitFailed: string;
+    pendingTitle: string;
+    pendingBody: string;
+    yourMasjidFallback: string;
+  };
+  setupWizard: {
+    pageTitle: string;
+    pageSubtitle: string;
+    exitWizard: string;
+    loadFailed: string;
+    progressAria: string;
+    step1Label: string;
+    step2Label: string;
+    step3Label: string;
+    rulesTitle: string;
+    rulesSubtitle: string;
+    rulesModeAria: string;
+    visualModeTab: string;
+    mcpModeTab: string;
+    edit: string;
+    hide: string;
+    moreOptions: string;
+    saveAndPreview: string;
+    mcpRulesHeading: string;
+    mcpRulesBody: string;
+    mcpExamplesTitle: string;
+    mcpExampleFajrTitle: string;
+    mcpExampleDhuhrTitle: string;
+    mcpExampleAsrTitle: string;
+    mcpExampleOverrideTitle: string;
+    copyPromptAria: string;
+    switchToVisual: string;
+    checkSavedRules: string;
+    previewTitle: string;
+    previewSubtitle: string;
+    previewModeAria: string;
+    reloadPreview: string;
+    continueToPublish: string;
+    publishTitle: string;
+    publishSubtitle: string;
+    mcpOptionalTitle: string;
+    mcpOptionalBody: string;
+    mcpFullGuide: string;
+    mcpStep1: string;
+    mcpStep2: string;
+    mcpStep3: string;
+    publishButton: string;
+    publishing: string;
+    publishFailed: string;
+    publishedHeading: string;
+    publishedBody: string;
+    viewPublicPage: string;
+    goToDashboard: string;
+    openWizardLink: string;
+  };
 }
 
 const en: I18nKeys = {
@@ -1025,6 +1128,7 @@ const en: I18nKeys = {
     baseUrl: 'API Base URL',
     invalidUrl: 'Invalid URL',
     howToLink: 'Need help getting started? View the Admin How-To Guide',
+    signupLink: 'Need an account? Sign up / register your masjid',
   },
   simulator: {
     activeAria: 'Simulator mode active',
@@ -2036,6 +2140,119 @@ const en: I18nKeys = {
     howToBannerTitle: 'New partner masjid?',
     howToBannerBody: 'View the step-by-step visual guide with screenshots and a printable PDF.',
     howToBannerLink: 'Open Admin How-To Guide',
+  },
+  signup: {
+    progressAria: 'Signup progress',
+    stepAccount: 'Account',
+    stepMasjid: 'Masjid',
+    stepApproval: 'Approval',
+    accountTitle: 'Request access',
+    accountSubtitle:
+      'Create an account to join an existing masjid team or register a new masjid on Iqama.',
+    orEmail: 'Or continue with email',
+    fullNameLabel: 'Full name',
+    emailLabel: 'Email',
+    passwordLabel: 'Password',
+    creatingAccount: 'Creating account…',
+    continueButton: 'Continue',
+    emailRegisterUnavailable:
+      'Email registration is not enabled on this server yet. Please use Google Sign-In or contact admin@theisbc.ca.',
+    registerFailed: 'Unable to create your account. Please try again.',
+    verifyTitle: 'Verify your email',
+    verifySubtitle:
+      'We sent a verification code from {{sender}} to {{email}}. Enter the code below to continue.',
+    verifyCodeLabel: 'Verification code',
+    verifyCodePlaceholder: '123456',
+    verifyButton: 'Verify email',
+    verifying: 'Verifying…',
+    verifyFailed: 'Invalid or expired verification code. Please try again.',
+    resendCode: 'Resend code',
+    resendCooldown: 'Resend in {{seconds}}s',
+    resendSent: 'A new verification code was sent to {{email}}.',
+    resendFailed: 'Unable to resend verification code.',
+    masjidTitle: 'Associate your masjid',
+    masjidSubtitle:
+      'Select your masjid from the list, or register a new masjid for platform manager approval.',
+    masjidModeAria: 'Masjid association mode',
+    joinExistingTab: 'Join existing masjid',
+    registerNewTab: 'Register a new masjid',
+    logoLabel: 'Masjid logo (optional)',
+    masjidNameLabel: 'Name',
+    slugLabel: 'Slug',
+    addressLabel: 'Address',
+    findCoordinates: 'Find coordinates',
+    findingCoordinates: 'Finding…',
+    coordinatesMatched: 'Coordinates updated from: {{name}}',
+    latitudeLabel: 'Latitude',
+    longitudeLabel: 'Longitude',
+    timezoneLabel: 'Timezone',
+    customTimezoneOption: 'Custom IANA timezone…',
+    customTimezoneLabel: 'Custom IANA timezone',
+    themeColorLabel: 'Theme color',
+    autoFromLogo: 'Auto from logo',
+    submittingMasjid: 'Submitting masjid…',
+    submitMasjidButton: 'Submit masjid for approval',
+    masjidSubmitFailed: 'Unable to submit masjid registration. Please try again.',
+    pendingTitle: 'Request pending approval',
+    pendingBody:
+      'Your request for {{masjid}} has been submitted. Once a platform manager approves it, you will receive an email from {{email}} with a link to sign in.',
+    yourMasjidFallback: 'your masjid',
+  },
+  setupWizard: {
+    pageTitle: 'Set up {{masjid}}',
+    pageSubtitle: 'Configure your initial iqama rules, preview live times, and publish.',
+    exitWizard: 'Exit wizard',
+    loadFailed: 'Unable to load setup wizard.',
+    progressAria: 'Setup wizard progress',
+    step1Label: 'Iqama rules',
+    step2Label: 'Live preview',
+    step3Label: 'MCP & publish',
+    rulesTitle: 'Configure iqama rules',
+    rulesSubtitle:
+      'We pre-filled suggested rules for {{masjid}}. Adjust them below or use Claude MCP with natural language.',
+    rulesModeAria: 'Rule setup method',
+    visualModeTab: 'Visual setup',
+    mcpModeTab: 'Set up with Claude MCP',
+    edit: 'Edit',
+    hide: 'Hide',
+    moreOptions: 'More options',
+    saveAndPreview: 'Save rules & preview',
+    mcpRulesHeading: 'Create rules or overrides with Claude',
+    mcpRulesBody:
+      'Connect Claude to your masjid using the URL below, then ask Claude to set up your rules or add date overrides.',
+    mcpExamplesTitle: 'Example prompts you can copy',
+    mcpExampleFajrTitle: 'Fajr offset with rounding',
+    mcpExampleDhuhrTitle: 'Dhuhr fixed time + Friday adjustment',
+    mcpExampleAsrTitle: 'Seasonal Asr schedule',
+    mcpExampleOverrideTitle: 'One-off Friday override',
+    copyPromptAria: 'Copy prompt',
+    switchToVisual: 'Switch to visual setup',
+    checkSavedRules: 'Check for saved rules',
+    previewTitle: 'Preview live updates',
+    previewSubtitle:
+      'Verify how your public display and embeddable widget look with your saved iqama rules.',
+    previewModeAria: 'Preview target',
+    reloadPreview: 'Reload preview',
+    continueToPublish: 'Continue to publish',
+    publishTitle: 'Optional Claude MCP & publish',
+    publishSubtitle:
+      'Connect Claude for conversational schedule updates anytime, or publish your masjid now.',
+    mcpOptionalTitle: 'Connect Claude MCP (optional)',
+    mcpOptionalBody:
+      'Manage iqama rules and overrides from Claude Desktop, Claude Web, or Claude Code.',
+    mcpFullGuide: 'Full MCP guide',
+    mcpStep1: 'Copy your masjid Connector URL below.',
+    mcpStep2: 'In Claude, open Settings → Connectors → Add custom connector and paste the URL.',
+    mcpStep3: 'Ask Claude: "Show my masjid iqama rules for this week."',
+    publishButton: 'Publish masjid',
+    publishing: 'Publishing…',
+    publishFailed: 'Unable to publish masjid. Please try again.',
+    publishedHeading: '{{masjid}} is now published',
+    publishedBody:
+      'Your masjid now appears in the public masjid dropdown so anyone can view your prayer times.',
+    viewPublicPage: 'View public page',
+    goToDashboard: 'Go to admin dashboard',
+    openWizardLink: 'Open setup wizard',
   },
 };
 

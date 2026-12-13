@@ -7,6 +7,7 @@ import { MasjidOnboardingRequestsPanel } from '../components/MasjidOnboardingReq
 import { MasjidLinksCard } from '../components/MasjidLinksCard';
 import { useAddressGeocode } from '../hooks/useAddressGeocode';
 import { normalizeThemeColor } from '../logic/masjid-theme';
+import { slugifyMasjidName } from '../logic/slug';
 import {
   listMasjids,
   provisionMasjid,
@@ -30,15 +31,6 @@ import {
 
 const INPUT_CLASS =
   'mt-1.5 block w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10 min-h-[44px]';
-
-function slugifyMasjidName(name: string): string {
-  return name
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-}
 
 function StatusBadge({
   status,

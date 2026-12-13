@@ -127,10 +127,10 @@ export function ApiKeyEntryScreen({ onAuthenticated }: ApiKeyEntryScreenProps) {
         </button>
         <p className="mt-4 text-center text-xs text-gray-500">
           <a
-            href="/how-to"
+            href="/signup"
             className="inline-flex min-h-[44px] items-center font-medium text-brand-600 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
           >
-            {t('gate.howToLink')}
+            {t('gate.signupLink')}
           </a>
         </p>
       </form>

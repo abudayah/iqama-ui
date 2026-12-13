@@ -53,6 +53,12 @@ const AdminHelpPage = lazy(() =>
   import('./pages/AdminHelpPage').then((m) => ({ default: m.AdminHelpPage })),
 );
 const HowToPage = lazy(() => import('./pages/HowToPage').then((m) => ({ default: m.HowToPage })));
+const SignupPage = lazy(() =>
+  import('./pages/SignupPage').then((m) => ({ default: m.SignupPage })),
+);
+const SetupWizardPage = lazy(() =>
+  import('./pages/SetupWizardPage').then((m) => ({ default: m.SetupWizardPage })),
+);
 
 function RouteFallback() {
   return (
@@ -164,8 +170,17 @@ function AppRoutes() {
                 </PermissionGate>
               }
             />
+            <Route
+              path="setup"
+              element={
+                <PermissionGate permission="masjid:iqama:write">
+                  <SetupWizardPage />
+                </PermissionGate>
+              }
+            />
           </Route>
           <Route path="/how-to" element={<HowToPage />} />
+          <Route path="/signup" element={<SignupPage />} />
           <Route path="/:masjidSlug" element={<PrayerViewerPage />} />
         </Routes>
       </Suspense>
