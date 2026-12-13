@@ -451,8 +451,15 @@ export function PlatformPage() {
         </button>
       </div>
 
+      <nav aria-label="Platform administration sections" className="sticky top-16 z-20 -mx-4 flex gap-2 overflow-x-auto border-b border-gray-200 bg-gray-50/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+        <a href="#platform-overview" className="min-h-[44px] shrink-0 rounded-lg px-3 py-2 text-sm font-medium text-gray-700 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Overview</a>
+        <a href="#platform-onboarding" className="min-h-[44px] shrink-0 rounded-lg px-3 py-2 text-sm font-medium text-gray-700 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Onboarding</a>
+        <a href="#platform-access-requests" className="min-h-[44px] shrink-0 rounded-lg px-3 py-2 text-sm font-medium text-gray-700 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Access requests</a>
+        <a href="#platform-masjids" className="min-h-[44px] shrink-0 rounded-lg px-3 py-2 text-sm font-medium text-gray-700 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Masjids</a>
+      </nav>
+
       {/* Summary Metric Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div id="platform-overview" className="scroll-mt-36 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="rounded-2xl border border-gray-200 bg-white p-5">
           <div className="flex items-center justify-between">
             <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gray-100 text-gray-700">
@@ -541,10 +548,10 @@ export function PlatformPage() {
         </div>
       )}
 
-      <MasjidOnboardingRequestsPanel />
+      <div id="platform-onboarding" className="scroll-mt-36"><MasjidOnboardingRequestsPanel /></div>
 
       {/* Pending Access Requests */}
-      <div className="rounded-2xl border border-gray-200 bg-white">
+      <div id="platform-access-requests" className="scroll-mt-36 rounded-2xl border border-gray-200 bg-white">
         <div className="flex items-center justify-between border-b border-gray-200 px-5 py-4">
           <div className="flex items-center gap-2.5">
             <h2 className="text-base font-semibold text-gray-900">Access requests</h2>
@@ -696,7 +703,7 @@ export function PlatformPage() {
       </div>
 
       {/* Masjids Table / Cards Container */}
-      <div className="rounded-2xl border border-gray-200 bg-white">
+      <div id="platform-masjids" className="scroll-mt-36 rounded-2xl border border-gray-200 bg-white">
         <div className="flex flex-col gap-3 border-b border-gray-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2.5">
             <h2 className="text-base font-semibold text-gray-900">Masjids</h2>
