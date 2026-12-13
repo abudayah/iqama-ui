@@ -14,9 +14,11 @@ import { useTranslation } from 'react-i18next';
 import { useIqamaRules } from '../hooks/useIqamaRules';
 import { overlappingPrayers, useIqamaRulesDraft } from '../hooks/useIqamaRulesDraft';
 import { previewIqamaRules, saveIqamaRules } from '../services/iqama-rules-service';
+import { fetchScheduleForDate } from '../services/schedule-service';
+import { formatTime12 } from '../i18n/format-time';
 import { ApiError } from '../api/errors';
 import { canonicalJson, changedPrayers } from '../logic/iqama-rules';
-import type { PrayerName } from '../types/index';
+import type { DailySchedule, PrayerName } from '../types/index';
 import type { IqamaPreviewResponse, PrayerRule, RuleSet } from '../types/iqama-rules';
 import { RuleCard } from '../components/iqama-rules/RuleCard';
 import { RuleSheet } from '../components/iqama-rules/RuleSheet';
@@ -60,6 +62,20 @@ export function IqamaRulesPage() {
     dateMoved: null,
   });
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [todaySchedule, setTodaySchedule] = useState<DailySchedule | null>(null);
+
+  useEffect(() => {
+    if (!config?.today) return;
+    let active = true;
+    fetchScheduleForDate(config.today)
+      .then((s) => {
+        if (active) setTodaySchedule(s);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [config?.today]);
 
   const latest = config?.latest ?? null;
   const baseline: RuleSet | null = latest?.rules ?? null;
@@ -330,7 +346,6 @@ export function IqamaRulesPage() {
                 </button>
               </div>
             )}
-            <VersionsPanel config={config} />
             <div className="space-y-2">
               {catalog.prayers.map(({ name }) => (
                 <RuleCard
@@ -338,10 +353,14 @@ export function IqamaRulesPage() {
                   prayer={name}
                   rule={proposed[name]}
                   edited={name in draft.prayers}
+                  todayIqama={
+                    todaySchedule?.[name]?.iqama ? formatTime12(todaySchedule[name].iqama) : null
+                  }
                   onClick={() => setSheetPrayer(name)}
                 />
               ))}
             </div>
+            <VersionsPanel config={config} />
           </>
         )}
 

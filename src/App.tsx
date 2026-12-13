@@ -9,6 +9,9 @@ const AdminAuthGate = lazy(() =>
   import('./components/AdminAuthGate').then((m) => ({ default: m.AdminAuthGate })),
 );
 const AdminPage = lazy(() => import('./pages/AdminPage').then((m) => ({ default: m.AdminPage })));
+const AdminHomePage = lazy(() =>
+  import('./pages/AdminHomePage').then((m) => ({ default: m.AdminHomePage })),
+);
 const OverridesPage = lazy(() =>
   import('./pages/OverridesPage').then((m) => ({ default: m.OverridesPage })),
 );
@@ -93,20 +96,21 @@ function AppRoutes() {
               </AdminAuthGate>
             }
           >
-            <Route element={<IqamaTabLayout />}>
+            <Route index element={<AdminHomePage />} />
+            <Route path="iqama" element={<IqamaTabLayout />}>
               <Route
                 index
                 element={
-                  <PermissionGate permission="masjid:overrides:write">
-                    <OverridesPage />
+                  <PermissionGate permission="masjid:iqama:write">
+                    <IqamaRulesPage />
                   </PermissionGate>
                 }
               />
               <Route
-                path="iqama"
+                path="overrides"
                 element={
-                  <PermissionGate permission="masjid:iqama:write">
-                    <IqamaRulesPage />
+                  <PermissionGate permission="masjid:overrides:write">
+                    <OverridesPage />
                   </PermissionGate>
                 }
               />

@@ -33,9 +33,10 @@ function renderAt(path: string) {
         <AdminNav />
         <Routes>
           <Route path="/admin" element={<Outlet />}>
-            <Route element={<IqamaTabLayout />}>
-              <Route index element={<p>overrides-view</p>} />
-              <Route path="iqama" element={<IqamaRulesPage />} />
+            <Route index element={<p>home-view</p>} />
+            <Route path="iqama" element={<IqamaTabLayout />}>
+              <Route index element={<IqamaRulesPage />} />
+              <Route path="overrides" element={<p>overrides-view</p>} />
             </Route>
           </Route>
         </Routes>
@@ -91,31 +92,35 @@ describe('Nav', () => {
 });
 
 describe('Iqama tab segmented control', () => {
-  it('defaults to Overrides at /admin', () => {
-    renderAt('/admin');
-    expect(screen.getByRole('tab', { name: 'Overrides' })).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByRole('tab', { name: 'Rules' })).toHaveAttribute('aria-selected', 'false');
-    expect(screen.getByText('overrides-view')).toBeInTheDocument();
-  });
-
-  it('shows Rules at /admin/iqama', async () => {
+  it('shows Rules at /admin/iqama by default', async () => {
     renderAt('/admin/iqama');
     expect(screen.getByRole('tab', { name: 'Rules' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: 'Overrides' })).toHaveAttribute(
+      'aria-selected',
+      'false',
+    );
     expect(await screen.findByTestId('rule-card-fajr')).toBeInTheDocument();
+  });
+
+  it('shows Overrides at /admin/iqama/overrides', () => {
+    renderAt('/admin/iqama/overrides');
+    expect(screen.getByRole('tab', { name: 'Overrides' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByText('overrides-view')).toBeInTheDocument();
   });
 
   it('switches by click and by arrow keys', async () => {
     const user = userEvent.setup();
-    renderAt('/admin');
-    await user.click(screen.getByRole('tab', { name: 'Rules' }));
+    renderAt('/admin/iqama');
     expect(await screen.findByTestId('rule-card-fajr')).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'Rules' })).toHaveAttribute('aria-selected', 'true');
-    screen.getByRole('tab', { name: 'Rules' }).focus();
-    await user.keyboard('{ArrowLeft}');
+    await user.click(screen.getByRole('tab', { name: 'Overrides' }));
     expect(screen.getByText('overrides-view')).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'Overrides' })).toHaveFocus();
-    await user.keyboard('{ArrowRight}');
+    expect(screen.getByRole('tab', { name: 'Overrides' })).toHaveAttribute('aria-selected', 'true');
+    screen.getByRole('tab', { name: 'Overrides' }).focus();
+    await user.keyboard('{ArrowLeft}');
     expect(await screen.findByTestId('rule-card-fajr')).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Rules' })).toHaveFocus();
+    await user.keyboard('{ArrowRight}');
+    expect(screen.getByText('overrides-view')).toBeInTheDocument();
   });
 
   it('keeps the unsaved Rules draft when switching to Overrides and back', async () => {
@@ -139,7 +144,7 @@ describe('Iqama tab segmented control', () => {
   });
 
   it('has no dot without changes', () => {
-    renderAt('/admin');
+    renderAt('/admin/iqama');
     expect(screen.queryByTestId('rules-unsaved-dot')).toBeNull();
   });
 });
