@@ -15,6 +15,7 @@ import { fetchScheduleForDate } from '../services/schedule-service';
 import type { DailySchedule, PrayerName } from '../types/index';
 
 const PRAYERS: PrayerName[] = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+const stripProtocol = (url: string) => url.replace(/^https?:\/\//, '');
 
 function getTodayIso(): string {
   const now = new Date();
@@ -25,7 +26,7 @@ function getTodayIso(): string {
 }
 
 export function AdminHomePage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { principal, activeMasjidId } = useAdminAuth();
   const canEditRules = hasPermission(principal, 'masjid:iqama:write');
   const canEditOverrides = hasPermission(principal, 'masjid:overrides:write');
@@ -181,20 +182,43 @@ export function AdminHomePage() {
             aria-labelledby="quick-actions-heading"
             className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6"
           >
-            <h2 id="quick-actions-heading" className="mb-3 text-base font-semibold text-gray-900">
+            <h2 id="quick-actions-heading" className="mb-2 text-base font-semibold text-gray-900">
               {t('adminHome.quickActionsTitle')}
             </h2>
-            <div className="space-y-3">
+            <div className="-mx-2 divide-y divide-gray-100">
               {(canEditRules || canEditOverrides) && (
                 <Link
                   to={iqamaTarget}
-                  className="block min-h-[44px] rounded-xl border border-gray-200 p-3.5 transition-colors duration-150 hover:border-brand-300 hover:bg-gray-50 motion-reduce:transition-none"
+                  className="flex min-h-[44px] items-center gap-3 rounded-xl px-2 py-3 transition-colors duration-150 hover:bg-gray-50 motion-reduce:transition-none"
                 >
-                  <span className="block text-sm font-semibold text-gray-900">
-                    {t('adminHome.changeIqamaAction')}
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+                    <svg
+                      className="h-4 w-4"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.75"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="M12 7v5l3 2" />
+                    </svg>
                   </span>
-                  <span className="mt-0.5 block text-xs text-gray-500">
-                    {t('adminHome.changeIqamaHint')}
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-semibold text-gray-900">
+                      {t('adminHome.changeIqamaAction')}
+                    </span>
+                    <span className="mt-0.5 block text-xs text-gray-500">
+                      {t('adminHome.changeIqamaHint')}
+                    </span>
+                  </span>
+                  <span
+                    className={`shrink-0 text-gray-400 ${i18n.dir(i18n.language) === 'rtl' ? 'rotate-180' : ''}`}
+                    aria-hidden="true"
+                  >
+                    ›
                   </span>
                 </Link>
               )}
@@ -203,13 +227,36 @@ export function AdminHomePage() {
                 <button
                   type="button"
                   onClick={() => setOverrideModalOpen(true)}
-                  className="block min-h-[44px] w-full rounded-xl border border-gray-200 p-3.5 text-start transition-colors duration-150 hover:border-brand-300 hover:bg-gray-50 motion-reduce:transition-none"
+                  className="flex min-h-[44px] w-full items-center gap-3 rounded-xl px-2 py-3 text-start transition-colors duration-150 hover:bg-gray-50 motion-reduce:transition-none"
                 >
-                  <span className="block text-sm font-semibold text-gray-900">
-                    {t('adminHome.addOverrideAction')}
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
+                    <svg
+                      className="h-4 w-4"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.75"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <rect x="3" y="4" width="18" height="17" rx="2.5" />
+                      <path d="M16 2v4M8 2v4M3 10h18M12 14v4M10 16h4" />
+                    </svg>
                   </span>
-                  <span className="mt-0.5 block text-xs text-gray-500">
-                    {t('adminHome.addOverrideHint')}
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-semibold text-gray-900">
+                      {t('adminHome.addOverrideAction')}
+                    </span>
+                    <span className="mt-0.5 block text-xs text-gray-500">
+                      {t('adminHome.addOverrideHint')}
+                    </span>
+                  </span>
+                  <span
+                    className={`shrink-0 text-gray-400 ${i18n.dir(i18n.language) === 'rtl' ? 'rotate-180' : ''}`}
+                    aria-hidden="true"
+                  >
+                    ›
                   </span>
                 </button>
               )}
@@ -221,21 +268,111 @@ export function AdminHomePage() {
               aria-labelledby="share-links-heading"
               className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6"
             >
-              <h2 id="share-links-heading" className="mb-3 text-base font-semibold text-gray-900">
+              <h2 id="share-links-heading" className="mb-2 text-base font-semibold text-gray-900">
                 {t('adminHome.shareLinksTitle')}
               </h2>
-              <div className="space-y-3">
-                <div className="flex items-center justify-between gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2">
-                  <span className="truncate text-xs font-medium text-gray-700">
-                    {t('adminHome.publicPageShort')}
-                  </span>
-                  <CopyButton value={links.publicUrl} label={t('masjidLinks.copyPublicAria')} />
+              <div className="divide-y divide-gray-100">
+                <div className="flex items-center justify-between gap-3 py-3 first:pt-1 last:pb-1">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-600">
+                      <svg
+                        className="h-4 w-4"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.75"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z" />
+                      </svg>
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-gray-900">
+                        {t('adminHome.publicPageShort')}
+                      </p>
+                      <code dir="ltr" className="block truncate font-mono text-xs text-gray-500">
+                        {stripProtocol(links.publicUrl)}
+                      </code>
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <a
+                      href={links.publicUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={t('masjidLinks.openLink')}
+                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 transition-colors duration-150 hover:bg-gray-50 motion-reduce:transition-none"
+                    >
+                      <svg
+                        className="h-4 w-4"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.75"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M14 5h5v5M19 5l-9 9" />
+                        <path d="M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5" />
+                      </svg>
+                    </a>
+                    <CopyButton value={links.publicUrl} label={t('masjidLinks.copyPublicAria')} />
+                  </div>
                 </div>
-                <div className="flex items-center justify-between gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2">
-                  <span className="truncate text-xs font-medium text-gray-700">
-                    {t('adminHome.tvWidgetShort')}
-                  </span>
-                  <CopyButton value={links.widgetUrl} label={t('masjidLinks.copyWidgetAria')} />
+                <div className="flex items-center justify-between gap-3 py-3 first:pt-1 last:pb-1">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-600">
+                      <svg
+                        className="h-4 w-4"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.75"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <rect x="2" y="3" width="20" height="14" rx="2" />
+                        <path d="M8 21h8M12 17v4" />
+                      </svg>
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-gray-900">
+                        {t('adminHome.tvWidgetShort')}
+                      </p>
+                      <code dir="ltr" className="block truncate font-mono text-xs text-gray-500">
+                        {stripProtocol(links.widgetUrl)}
+                      </code>
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <a
+                      href={links.widgetUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={t('masjidLinks.openLink')}
+                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 transition-colors duration-150 hover:bg-gray-50 motion-reduce:transition-none"
+                    >
+                      <svg
+                        className="h-4 w-4"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.75"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M14 5h5v5M19 5l-9 9" />
+                        <path d="M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5" />
+                      </svg>
+                    </a>
+                    <CopyButton value={links.widgetUrl} label={t('masjidLinks.copyWidgetAria')} />
+                  </div>
                 </div>
               </div>
             </section>

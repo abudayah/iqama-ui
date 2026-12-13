@@ -110,6 +110,9 @@ describe('AdminHomePage', () => {
     expect(fajrRow).toHaveTextContent('06:30 AM');
     expect(await within(fajrRow).findByText('Override')).toBeInTheDocument();
 
+    expect(screen.getByText(/^[^/]+\/masjid-al-hidayah$/)).toBeInTheDocument();
+    expect(screen.getByText(/\/widget\/masjid-al-hidayah$/)).toBeInTheDocument();
+
     await user.click(screen.getByRole('button', { name: /Add temporary override/i }));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
