@@ -1952,7 +1952,6 @@ const en: I18nKeys = {
     loading: 'Loading masjids…',
     loadFailed: 'Could not load the masjid list.',
     empty: 'No masjids match your search.',
-    actionFailed: 'Notifications could not be updated. Please try again.',
     notFoundTitle: 'Masjid not found',
     notFoundBody: 'We could not find an active masjid for "{{slug}}".',
     chooseAnother: 'Choose a masjid',
