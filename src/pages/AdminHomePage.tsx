@@ -10,6 +10,7 @@ import { formatTime12 } from '../i18n/format-time';
 import { isActive } from '../logic/is-active';
 import { buildMasjidLinks } from '../logic/masjid-links';
 import { hasPermission } from '../logic/permissions';
+import { isSetupWizardCompleted, needsMasjidSetupWizard } from '../logic/suggested-iqama-rules';
 import { fetchMasjidProfile, type MasjidProfile } from '../services/platform-service';
 import { fetchScheduleForDate } from '../services/schedule-service';
 import type { DailySchedule, PrayerName } from '../types/index';
@@ -83,8 +84,8 @@ export function AdminHomePage() {
 
   const showSetupCard =
     canEditRules &&
-    (profile?.status === 'PENDING_APPROVAL' ||
-      (rulesConfig !== null && rulesConfig.latest === null));
+    !isSetupWizardCompleted(activeMasjidId) &&
+    (profile?.status === 'PENDING_APPROVAL' || needsMasjidSetupWizard(rulesConfig));
 
   const iqamaTarget = canEditRules ? '/admin/iqama' : '/admin/iqama/overrides';
 

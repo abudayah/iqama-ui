@@ -47,5 +47,9 @@ describe('AdminHelpPage', () => {
       'href',
       '/admin/masjid#public-links',
     );
+    expect(screen.getByRole('link', { name: 'Open setup wizard' })).toHaveAttribute(
+      'href',
+      '/admin/setup',
+    );
   });
 });

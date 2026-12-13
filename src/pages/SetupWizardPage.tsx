@@ -6,6 +6,7 @@ import { WizardPreviewStep } from '../components/setup-wizard/WizardPreviewStep'
 import { WizardPublishStep } from '../components/setup-wizard/WizardPublishStep';
 import { WizardRulesStep } from '../components/setup-wizard/WizardRulesStep';
 import { useIqamaRules } from '../hooks/useIqamaRules';
+import { markSetupWizardCompleted } from '../logic/suggested-iqama-rules';
 import { fetchMasjidProfile, type MasjidProfile } from '../services/platform-service';
 
 type WizardStep = 1 | 2 | 3;
@@ -33,6 +34,7 @@ export function SetupWizardPage() {
   }, [activeMasjidId, t]);
 
   function exitWizard() {
+    markSetupWizardCompleted(activeMasjidId);
     if (activeMasjidId !== null) {
       try {
         sessionStorage.setItem(`iqama-setup-wizard-dismissed:${activeMasjidId}`, '1');
@@ -133,7 +135,10 @@ export function SetupWizardPage() {
           catalog={catalog}
           masjidName={profile.name}
           onRefresh={refresh}
-          onComplete={() => setStep(2)}
+          onComplete={() => {
+            markSetupWizardCompleted(activeMasjidId);
+            setStep(2);
+          }}
         />
       )}
 
@@ -150,7 +155,10 @@ export function SetupWizardPage() {
         <WizardPublishStep
           profile={profile}
           onBack={() => setStep(2)}
-          onPublished={(updated) => setProfile(updated)}
+          onPublished={(updated) => {
+            markSetupWizardCompleted(activeMasjidId);
+            setProfile(updated);
+          }}
         />
       )}
     </section>
