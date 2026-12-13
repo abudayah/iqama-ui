@@ -36,5 +36,35 @@ describe('suggested-iqama-rules', () => {
         ],
       }),
     ).toBe(false);
+    expect(
+      needsMasjidSetupWizard({
+        ...emptyConfig,
+        versions: [
+          {
+            id: 1,
+            effectiveFrom: '2026-01-01',
+            settings: '{}',
+            createdBy: 'system',
+            reason: 'Initial rules (same as the legacy rules)',
+            createdAt: '2026-01-01T00:00:00Z',
+          },
+        ],
+      }),
+    ).toBe(true);
+    expect(
+      needsMasjidSetupWizard({
+        ...emptyConfig,
+        versions: [
+          {
+            id: 1,
+            effectiveFrom: '2026-01-01',
+            settings: '{}',
+            createdBy: 'imam@masjid.ca',
+            reason: 'Initial setup wizard',
+            createdAt: '2026-01-01T00:00:00Z',
+          },
+        ],
+      }),
+    ).toBe(false);
   });
 });

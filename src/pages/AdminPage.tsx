@@ -17,7 +17,7 @@ import { getConfig } from '../store/config-store';
 import { getSavedMasjidSlug, setSavedMasjidSlug } from '../store/masjid-store';
 import { resolveInitialAdminMasjidId } from '../logic/admin-masjid-selection';
 import { hasPermission } from '../logic/permissions';
-import { needsMasjidSetupWizard } from '../logic/suggested-iqama-rules';
+import { isSetupWizardCompleted, needsMasjidSetupWizard } from '../logic/suggested-iqama-rules';
 import { fetchIqamaRules } from '../services/iqama-rules-service';
 
 function ThemeModeIcon({ mode }: { mode: AdminColorMode }) {
@@ -159,6 +159,9 @@ export function AdminPage() {
       return;
     }
     if (activeMasjidId !== null) {
+      if (isSetupWizardCompleted(activeMasjidId)) {
+        return;
+      }
       try {
         if (sessionStorage.getItem(`iqama-setup-wizard-dismissed:${activeMasjidId}`) === '1') {
           return;
