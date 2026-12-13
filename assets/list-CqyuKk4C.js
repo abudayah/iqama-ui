@@ -1,0 +1,1 @@
+import{q as e}from"./index-B-v-wGi7.js";function t(t){return t.join(e.language===`ar`?`، `:`, `)}export{t};
