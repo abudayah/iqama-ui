@@ -49,8 +49,11 @@ export function isAutoSeededInitialVersion(config: IqamaRulesConfig): boolean {
   if (!v) return false;
   const reason = (v.reason ?? '').trim();
   if (/wizard/i.test(reason)) return false;
-  const createdBySystem = /^(system|seed|migration|platform|legacy)$/i.test(v.createdBy.trim());
-  const initialSeedReason = /^(initial rules|seed|default|legacy)/i.test(reason);
+  const createdBySystem = /^(system|seed|migration|platform|onboarding|legacy)(:\S+)?$/i.test(
+    v.createdBy.trim(),
+  );
+  const initialSeedReason =
+    /^(initial(\s+(rules|self-service|partner))?|seed|default|legacy)/i.test(reason);
   return createdBySystem || initialSeedReason;
 }
 
