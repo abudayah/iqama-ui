@@ -838,6 +838,7 @@ export interface I18nKeys {
     markAllRead: string;
     loading: string;
     empty: string;
+    actionFailed: string;
   };
   mcpAuthorize: {
     eyebrow: string;
@@ -1987,6 +1988,7 @@ const en: I18nKeys = {
     markAllRead: 'Mark all read',
     loading: 'Loading notifications…',
     empty: "You're all caught up.",
+    actionFailed: 'Notifications could not be updated. Please try again.',
   },
   mcpAuthorize: {
     eyebrow: 'Claude Remote MCP',

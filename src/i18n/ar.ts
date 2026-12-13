@@ -944,6 +944,7 @@ const ar: I18nKeys = {
     markAllRead: 'تحديد الكل كمقروء',
     loading: 'جارٍ تحميل الإشعارات…',
     empty: 'لا توجد إشعارات جديدة.',
+    actionFailed: 'تعذّر تحديث الإشعارات. يرجى المحاولة مرة أخرى.',
   },
   mcpAuthorize: {
     eyebrow: 'ربط Claude Remote MCP',
