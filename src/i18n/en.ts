@@ -1059,6 +1059,18 @@ export interface I18nKeys {
     edit: string;
     hide: string;
     moreOptions: string;
+    presetsTitle: string;
+    presetStandardTitle: string;
+    presetStandardBody: string;
+    presetPlus15Title: string;
+    presetPlus15Body: string;
+    presetPlus10Title: string;
+    presetPlus10Body: string;
+    advancedOptions: string;
+    phoneView: string;
+    masjidTvView: string;
+    publicLinkLabel: string;
+    tvWidgetLinkLabel: string;
     saveAndPreview: string;
     mcpRulesHeading: string;
     mcpRulesBody: string;
@@ -2250,16 +2262,28 @@ const en: I18nKeys = {
     progressAria: 'Setup wizard progress',
     step1Label: 'Iqama rules',
     step2Label: 'Live preview',
-    step3Label: 'MCP & publish',
+    step3Label: 'Publish',
     rulesTitle: 'Configure iqama rules',
     rulesSubtitle:
-      'We pre-filled suggested rules for {{masjid}}. Adjust them below or use Claude MCP with natural language.',
+      'Choose a starting schedule for {{masjid}}. You can fine-tune individual prayer times in Advanced options.',
     rulesModeAria: 'Rule setup method',
     visualModeTab: 'Visual setup',
     mcpModeTab: 'Set up with Claude MCP',
     edit: 'Edit',
     hide: 'Hide',
     moreOptions: 'More options',
+    presetsTitle: 'Start with a simple schedule',
+    presetStandardTitle: 'Standard masjid schedule',
+    presetStandardBody: 'Fajr +20 min, most prayers +15 min, Maghrib +5 min after Azan.',
+    presetPlus15Title: '15 minutes after Azan',
+    presetPlus15Body: 'Use a consistent 15-minute gap for every prayer.',
+    presetPlus10Title: '10 minutes after Azan',
+    presetPlus10Body: 'Use a consistent 10-minute gap for every prayer.',
+    advancedOptions: 'Advanced options',
+    phoneView: 'Phone view',
+    masjidTvView: 'Masjid TV view',
+    publicLinkLabel: 'Public link',
+    tvWidgetLinkLabel: 'TV widget link',
     saveAndPreview: 'Save rules & preview',
     mcpRulesHeading: 'Create rules or overrides with Claude',
     mcpRulesBody:
@@ -2278,9 +2302,9 @@ const en: I18nKeys = {
     previewModeAria: 'Preview target',
     reloadPreview: 'Reload preview',
     continueToPublish: 'Continue to publish',
-    publishTitle: 'Optional Claude MCP & publish',
+    publishTitle: 'Publish your masjid',
     publishSubtitle:
-      'Connect Claude for conversational schedule updates anytime, or publish your masjid now.',
+      'Make your prayer times available on the public page and the masjid TV display.',
     mcpOptionalTitle: 'Connect Claude MCP (optional)',
     mcpOptionalBody:
       'Manage iqama rules and overrides from Claude Desktop, Claude Web, or Claude Code.',
