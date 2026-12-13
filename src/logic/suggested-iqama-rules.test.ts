@@ -66,5 +66,35 @@ describe('suggested-iqama-rules', () => {
         ],
       }),
     ).toBe(false);
+    expect(
+      needsMasjidSetupWizard({
+        ...emptyConfig,
+        versions: [
+          {
+            id: 1,
+            effectiveFrom: '2026-11-13',
+            settings: '{}',
+            createdBy: 'onboarding:42',
+            reason: 'Initial self-service masjid defaults',
+            createdAt: '2026-12-13T00:00:00Z',
+          },
+        ],
+      }),
+    ).toBe(true);
+    expect(
+      needsMasjidSetupWizard({
+        ...emptyConfig,
+        versions: [
+          {
+            id: 1,
+            effectiveFrom: '2026-11-13',
+            settings: '{}',
+            createdBy: 'platform:1',
+            reason: 'Initial partner masjid defaults',
+            createdAt: '2026-12-13T00:00:00Z',
+          },
+        ],
+      }),
+    ).toBe(true);
   });
 });
