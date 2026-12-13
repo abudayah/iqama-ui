@@ -104,12 +104,7 @@ export function OverrideFormModal({ initial, onSave, onClose }: OverrideFormModa
       data-modal-root
       className="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center"
     >
-      <button
-        type="button"
-        aria-label={t('common.cancel')}
-        onClick={onClose}
-        className="absolute inset-0 bg-black/50"
-      />
+      <div className="absolute inset-0 bg-black/50" onClick={onClose} aria-hidden="true" />
       <div
         ref={dialogRef}
         role="dialog"
@@ -252,15 +247,17 @@ export function OverrideFormModal({ initial, onSave, onClose }: OverrideFormModa
 
         <div className="flex gap-3 mt-4">
           <button
+            type="button"
             onClick={onClose}
-            className="flex-1 border border-gray-300 text-gray-700 rounded py-3 text-sm min-h-[44px]"
+            className="flex-1 border border-gray-300 text-gray-700 rounded-lg py-3 text-sm min-h-[44px] transition-colors duration-150 motion-reduce:transition-none hover:bg-gray-50"
           >
             {t('common.cancel')}
           </button>
           <button
+            type="button"
             onClick={() => void handleSubmit()}
             disabled={saving}
-            className="flex-1 bg-brand-500 text-white rounded py-3 text-sm font-medium disabled:opacity-50 min-h-[44px]"
+            className="flex-1 bg-brand-500 text-white rounded-lg py-3 text-sm font-medium transition-colors duration-150 motion-reduce:transition-none hover:bg-brand-600 disabled:opacity-50 min-h-[44px]"
           >
             {saving ? t('common.saving') : t('overrideForm.save')}
           </button>

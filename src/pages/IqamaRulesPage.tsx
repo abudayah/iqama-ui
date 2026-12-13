@@ -263,7 +263,7 @@ export function IqamaRulesPage() {
         </div>
       )}
 
-      <header className="space-y-1">
+      <header className="mb-5 space-y-1">
         <h1 className="text-2xl font-semibold tracking-tight text-gray-900">{t('rules.title')}</h1>
         <p className="text-sm text-gray-600" data-testid="public-schedule-note">
           {t('rules.publicScheduleNote')}
@@ -271,7 +271,6 @@ export function IqamaRulesPage() {
       </header>
 
       <div className="space-y-4">
-
         {!latest && (
           <div
             role="alert"
@@ -332,9 +331,6 @@ export function IqamaRulesPage() {
               </div>
             )}
             <VersionsPanel config={config} />
-            <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-              {t('rules.title')}
-            </h3>
             <div className="space-y-2">
               {catalog.prayers.map(({ name }) => (
                 <RuleCard

@@ -210,12 +210,14 @@ export function AdhanConfigPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       <header className="mb-5 space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight text-gray-900">{t('adhanConfig.title')}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-gray-900">
+          {t('adhanConfig.title')}
+        </h1>
         <p className="text-sm text-gray-600">{t('adhanConfig.subtitle')}</p>
       </header>
 
       {/* Sub-tabs */}
-      <nav className="flex border-b border-gray-200 bg-white sticky top-0 z-10">
+      <nav className="mb-5 flex border-b border-gray-200 bg-white sticky top-0 z-10">
         {(['overview', 'periods'] as ActiveTab[]).map((tab) => (
           <button
             key={tab}

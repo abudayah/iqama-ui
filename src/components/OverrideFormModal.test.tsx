@@ -268,13 +268,22 @@ describe('OverrideFormModal — overlap error', () => {
   });
 });
 
-
 describe('OverrideFormModal accessibility', () => {
-  it('exposes the editor as an accessible modal dialog', () => {
+  it('exposes the editor as an accessible modal dialog with a single Cancel button', () => {
     render(<OverrideFormModal onSave={noop} onClose={vi.fn()} />);
 
     const dialog = screen.getByRole('dialog');
     expect(dialog).toHaveAttribute('aria-modal', 'true');
     expect(dialog).toHaveAccessibleName('New Override');
+    expect(screen.getAllByRole('button', { name: 'Cancel' })).toHaveLength(1);
+  });
+
+  it('closes on Escape key press', async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    render(<OverrideFormModal onSave={noop} onClose={onClose} />);
+
+    await user.keyboard('{Escape}');
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

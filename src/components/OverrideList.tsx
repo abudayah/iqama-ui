@@ -12,23 +12,33 @@ interface OverrideListProps {
   onRemove: (id: number) => Promise<void>;
 }
 
+const toDateOnly = (d: string) => d.split('T')[0] ?? d;
+
 export function OverrideList({ overrides, today, onUpdate, onRemove }: OverrideListProps) {
   const { t } = useTranslation();
   const [editingOverride, setEditingOverride] = useState<Override | null>(null);
   const [pendingDeleteId, setPendingDeleteId] = useState<number | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const clamped = useOverrideClamps(overrides, today);
 
-  const activeUpcoming = overrides.filter((override) => !override.endDate || override.endDate >= today);
-  const past = overrides.filter((override) => !!override.endDate && override.endDate < today);
+  const activeUpcoming = overrides.filter(
+    (override) => !override.endDate || toDateOnly(override.endDate) >= today,
+  );
+  const past = overrides.filter(
+    (override) => !!override.endDate && toDateOnly(override.endDate) < today,
+  );
 
   const confirmDelete = async () => {
     if (pendingDeleteId === null) return;
     const id = pendingDeleteId;
     setDeletingId(id);
+    setDeleteError(null);
     try {
       await onRemove(id);
       setPendingDeleteId(null);
+    } catch (err) {
+      setDeleteError(err instanceof Error ? err.message : t('overrideForm.errors.saveFailed'));
     } finally {
       setDeletingId(null);
     }
@@ -46,6 +56,14 @@ export function OverrideList({ overrides, today, onUpdate, onRemove }: OverrideL
   return (
     <>
       <div id="override-list" className="space-y-4">
+        {deleteError && (
+          <div
+            role="alert"
+            className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+          >
+            {deleteError}
+          </div>
+        )}
         {activeUpcoming.length > 0 && (
           <section aria-labelledby="active-upcoming-overrides">
             <h2 id="active-upcoming-overrides" className="mb-2 text-sm font-semibold text-gray-900">
@@ -59,11 +77,17 @@ export function OverrideList({ overrides, today, onUpdate, onRemove }: OverrideL
                   today={today}
                   clamped={clamped.has(override.id)}
                   onEdit={setEditingOverride}
-                  onDelete={(id) => setPendingDeleteId(id)}
+                  onDelete={(id) => {
+                    setDeleteError(null);
+                    setPendingDeleteId(id);
+                  }}
                   confirmingDelete={pendingDeleteId === override.id}
                   deleting={deletingId === override.id}
                   onConfirmDelete={() => void confirmDelete()}
-                  onCancelDelete={() => setPendingDeleteId(null)}
+                  onCancelDelete={() => {
+                    setDeleteError(null);
+                    setPendingDeleteId(null);
+                  }}
                 />
               ))}
             </div>
@@ -82,11 +106,17 @@ export function OverrideList({ overrides, today, onUpdate, onRemove }: OverrideL
                   today={today}
                   clamped={clamped.has(override.id)}
                   onEdit={setEditingOverride}
-                  onDelete={(id) => setPendingDeleteId(id)}
+                  onDelete={(id) => {
+                    setDeleteError(null);
+                    setPendingDeleteId(id);
+                  }}
                   confirmingDelete={pendingDeleteId === override.id}
                   deleting={deletingId === override.id}
                   onConfirmDelete={() => void confirmDelete()}
-                  onCancelDelete={() => setPendingDeleteId(null)}
+                  onCancelDelete={() => {
+                    setDeleteError(null);
+                    setPendingDeleteId(null);
+                  }}
                 />
               ))}
             </div>
