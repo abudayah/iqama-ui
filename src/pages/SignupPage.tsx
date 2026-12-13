@@ -841,9 +841,14 @@ export function SignupPage() {
                     className={INPUT_CLASS}
                   />
                   <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-gray-50 px-3 py-2.5">
-                    <code dir="ltr" className="min-w-0 break-all text-xs text-gray-700">
-                      https://iqama.theisbc.ca/{slug || 'your-masjid'}
-                    </code>
+                    <span className="min-w-0">
+                      <span className="mb-0.5 block text-[11px] font-medium text-gray-500">
+                        {t('signup.publicUrlLabel')}
+                      </span>
+                      <code dir="ltr" className="block break-all text-xs text-gray-700">
+                        {window.location.origin}/{slug || 'your-masjid'}
+                      </code>
+                    </span>
                     <button
                       type="button"
                       aria-expanded={slugEditorOpen}

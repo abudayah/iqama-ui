@@ -88,7 +88,9 @@ describe('SignupPage', () => {
     await user.click(screen.getByRole('tab', { name: 'Register a new masjid' }));
 
     await user.type(screen.getByLabelText('Name'), 'Masjid al-Hidayah');
-    expect(screen.getByText('https://iqama.theisbc.ca/masjid-al-hidayah')).toBeInTheDocument();
+    expect(
+      screen.getByText(`${window.location.origin}/masjid-al-hidayah`),
+    ).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Edit URL' }));
     expect(screen.getByLabelText('Custom page URL')).toHaveValue('masjid-al-hidayah');
     await user.type(screen.getByLabelText('Address'), '2626 Kingsway Ave, Port Coquitlam, BC');

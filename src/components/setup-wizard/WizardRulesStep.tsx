@@ -196,7 +196,12 @@ export function WizardRulesStep({
       )}
 
       <div className="space-y-6">
-        <details className="rounded-2xl border border-gray-200 bg-white">
+        <details
+          className="rounded-2xl border border-gray-200 bg-white"
+          onToggle={(event) => {
+            if (event.currentTarget.open) setSelectedPreset('custom');
+          }}
+        >
           <summary className="min-h-[52px] cursor-pointer px-5 py-4 text-sm font-semibold text-gray-900">
             {t('setupWizard.advancedOptions')}
           </summary>

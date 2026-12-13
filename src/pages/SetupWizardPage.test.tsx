@@ -202,7 +202,7 @@ describe('SetupWizardPage', () => {
     expect(publishedCalled).toBe(true);
     expect(screen.getByText('Public link')).toBeInTheDocument();
     expect(screen.getByText('TV widget link')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Copy public prayer times link' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Copy widget link' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Copy public prayer page URL' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Copy TV and website widget URL' })).toBeInTheDocument();
   });
 });
