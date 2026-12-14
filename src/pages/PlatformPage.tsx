@@ -5,9 +5,12 @@ import { useTranslation } from 'react-i18next';
 import { useAdminAuth } from '../components/AdminAuthGate';
 import { MasjidOnboardingRequestsPanel } from '../components/MasjidOnboardingRequestsPanel';
 import { MasjidLinksCard } from '../components/MasjidLinksCard';
+import { MasjidPlaceSearch } from '../components/MasjidPlaceSearch';
 import { useAddressGeocode } from '../hooks/useAddressGeocode';
 import { normalizeThemeColor } from '../logic/masjid-theme';
 import { slugifyMasjidName } from '../logic/slug';
+import { normalizeWebsiteUrl } from '../logic/website-url';
+import type { PlaceDetails } from '../services/places-service';
 import {
   listMasjids,
   provisionMasjid,
@@ -129,6 +132,7 @@ export function PlatformPage() {
   const [form, setForm] = useState({
     name: '',
     address: '',
+    websiteUrl: '',
     latitude: '',
     longitude: '',
     timezone: 'America/Vancouver',
@@ -137,6 +141,8 @@ export function PlatformPage() {
   });
   const generatedSlug = slugifyMasjidName(form.name);
   const [provisionAddressDirty, setProvisionAddressDirty] = useState(false);
+  const [provisionExpanded, setProvisionExpanded] = useState(false);
+  const [provisionLocationOpen, setProvisionLocationOpen] = useState(false);
 
   const handleProvisionGeocode = useCallback(
     ({ latitude, longitude }: { latitude: number; longitude: number }) => {
@@ -160,6 +166,29 @@ export function PlatformPage() {
     dirty: showProvision && provisionAddressDirty,
     onResolve: handleProvisionGeocode,
   });
+
+  const closeProvisionModal = useCallback(() => {
+    setShowProvision(false);
+    setProvisionExpanded(false);
+    setProvisionLocationOpen(false);
+    setProvisionAddressDirty(false);
+    resetProvisionGeocode();
+    setError('');
+  }, [resetProvisionGeocode]);
+
+  const handleProvisionPlaceSelect = useCallback((details: PlaceDetails) => {
+    setProvisionAddressDirty(false);
+    setForm((prev) => ({
+      ...prev,
+      name: details.name,
+      address: details.address,
+      latitude: String(details.latitude),
+      longitude: String(details.longitude),
+      ...(details.websiteUrl ? { websiteUrl: details.websiteUrl } : {}),
+      ...(details.timezone ? { timezone: details.timezone } : {}),
+    }));
+    setProvisionExpanded(true);
+  }, []);
 
   async function refresh() {
     setLoading(true);
@@ -330,23 +359,31 @@ export function PlatformPage() {
           setOneTimeKey('');
           setCopiedKey(false);
         } else if (showProvision) {
-          setShowProvision(false);
+          closeProvisionModal();
         }
       }
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [showProvision, oneTimeKey]);
+  }, [showProvision, oneTimeKey, closeProvisionModal]);
 
   async function provision(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError('');
     setStatusMessage('');
+
+    const normalizedWebsite = normalizeWebsiteUrl(form.websiteUrl);
+    if (!normalizedWebsite.valid) {
+      setError('Enter a valid website URL (for example, https://yourmasjid.org).');
+      return;
+    }
+
     try {
       const result = await provisionMasjid({
         name: form.name,
         slug: generatedSlug,
         ...(form.address ? { address: form.address } : {}),
+        ...(normalizedWebsite.value ? { websiteUrl: normalizedWebsite.value } : {}),
         latitude: Number(form.latitude),
         longitude: Number(form.longitude),
         timezone: form.timezone,
@@ -355,12 +392,11 @@ export function PlatformPage() {
       });
       setOneTimeKey(result.apiCredential?.key ?? '');
       setCopiedKey(false);
-      setShowProvision(false);
-      setProvisionAddressDirty(false);
-      resetProvisionGeocode();
+      closeProvisionModal();
       setForm({
         name: '',
         address: '',
+        websiteUrl: '',
         latitude: '',
         longitude: '',
         timezone: 'America/Vancouver',
@@ -1652,7 +1688,7 @@ export function PlatformPage() {
               </div>
               <button
                 type="button"
-                onClick={() => setShowProvision(false)}
+                onClick={closeProvisionModal}
                 aria-label="Close modal"
                 className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600"
               >
@@ -1669,37 +1705,76 @@ export function PlatformPage() {
               </div>
             )}
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              {(
-                [
-                  ['name', 'Masjid name', false],
-                  ['slug', 'Slug', false],
-                  ['address', 'Address', true],
-                  ['latitude', 'Latitude', false],
-                  ['longitude', 'Longitude', false],
-                  ['timezone', 'IANA timezone', true],
-                  ['adminEmail', 'Admin email', false],
-                  ['adminPassword', 'Admin password (11+ chars)', false],
-                ] as const
-              ).map(([key, label, fullWidth]) =>
-                key === 'slug' ? (
-                  <label key={key} className="block text-sm font-medium text-gray-700">
-                    {label}
-                    <input
-                      readOnly
-                      tabIndex={-1}
-                      value={generatedSlug}
-                      placeholder="Auto-generated from name"
-                      className="mt-1.5 block min-h-[44px] w-full rounded-lg border border-gray-200 bg-gray-50 px-3.5 py-2.5 font-mono text-sm text-gray-500"
-                    />
-                  </label>
-                ) : key === 'address' ? (
-                  <div key={key} className="sm:col-span-2">
+            <div className="space-y-4">
+              <div className={provisionExpanded ? 'border-b border-gray-100 pb-4' : ''}>
+                <MasjidPlaceSearch
+                  id="provision-place-search"
+                  onSelect={handleProvisionPlaceSelect}
+                />
+              </div>
+
+              {!provisionExpanded ? (
+                <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
+                  <button
+                    type="button"
+                    onClick={() => setProvisionExpanded(true)}
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-lg px-2 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-50 hover:text-gray-900"
+                  >
+                    <svg
+                      className="h-4 w-4 text-gray-400"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M12 5v14" />
+                      <path d="M5 12h14" />
+                    </svg>
+                    <span>Can't find your masjid? Enter details manually</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={closeProvisionModal}
+                    className="min-h-[44px] rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <label className="block text-sm font-medium text-gray-700">
+                      Masjid name
+                      <input
+                        required
+                        minLength={2}
+                        value={form.name}
+                        onChange={(e) => setForm({ ...form, name: e.target.value })}
+                        placeholder="Masjid al-Hidayah"
+                        className={INPUT_CLASS}
+                      />
+                    </label>
+                    <label className="block text-sm font-medium text-gray-700">
+                      Slug
+                      <input
+                        readOnly
+                        tabIndex={-1}
+                        value={generatedSlug}
+                        placeholder="Auto-generated from name"
+                        className="mt-1.5 block min-h-[44px] w-full rounded-lg border border-gray-200 bg-gray-50 px-3.5 py-2.5 font-mono text-sm text-gray-500"
+                      />
+                    </label>
+                  </div>
+
+                  <div>
                     <label
                       htmlFor="provision-address"
                       className="block text-sm font-medium text-gray-700"
                     >
-                      {label}
+                      Address
                     </label>
                     <div className="mt-1.5 flex flex-col gap-2 sm:flex-row">
                       <input
@@ -1713,14 +1788,16 @@ export function PlatformPage() {
                         placeholder="e.g. 123 Main St, Vancouver, BC"
                         className="block min-h-[44px] flex-1 rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
                       />
-                      <button
-                        type="button"
-                        onClick={lookupProvisionAddress}
-                        disabled={lookingUpAddress || form.address.trim().length < 5}
-                        className="min-h-[44px] shrink-0 rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm font-medium text-gray-700 shadow-theme-xs transition hover:bg-gray-50 disabled:opacity-50"
-                      >
-                        {lookingUpAddress ? 'Looking up…' : 'Find coordinates'}
-                      </button>
+                      {(provisionAddressDirty || !form.latitude || !form.longitude) && (
+                        <button
+                          type="button"
+                          onClick={lookupProvisionAddress}
+                          disabled={lookingUpAddress || form.address.trim().length < 5}
+                          className="min-h-[44px] shrink-0 rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm font-medium text-gray-700 shadow-theme-xs transition-colors hover:bg-gray-50 disabled:opacity-50"
+                        >
+                          {lookingUpAddress ? 'Looking up…' : 'Find coordinates'}
+                        </button>
+                      )}
                     </div>
                     {lookingUpAddress && (
                       <p className="mt-1.5 text-xs text-gray-500" role="status">
@@ -1738,45 +1815,105 @@ export function PlatformPage() {
                       </p>
                     )}
                   </div>
-                ) : (
-                  <label
-                    key={key}
-                    className={[
-                      'block text-sm font-medium text-gray-700',
-                      fullWidth ? 'sm:col-span-2' : '',
-                    ].join(' ')}
-                  >
-                    {label}
+
+                  <div>
+                    <label
+                      htmlFor="provision-website"
+                      className="block text-sm font-medium text-gray-700"
+                    >
+                      Masjid website (optional)
+                    </label>
                     <input
-                      required
-                      minLength={key === 'adminPassword' ? 11 : undefined}
-                      type={
-                        key === 'adminPassword'
-                          ? 'password'
-                          : key === 'adminEmail'
-                            ? 'email'
-                            : 'text'
-                      }
-                      value={form[key]}
-                      onChange={(e) => setForm({ ...form, [key]: e.target.value })}
+                      id="provision-website"
+                      type="url"
+                      value={form.websiteUrl}
+                      onChange={(e) => setForm({ ...form, websiteUrl: e.target.value })}
+                      placeholder="https://yourmasjid.org"
                       className={INPUT_CLASS}
                     />
-                  </label>
-                ),
-              )}
-            </div>
+                  </div>
 
-            <div className="mt-6 flex flex-col-reverse gap-2 border-t border-gray-100 pt-4 sm:flex-row sm:justify-end">
-              <button
-                type="button"
-                onClick={() => setShowProvision(false)}
-                className="min-h-[44px] rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50"
-              >
-                Cancel
-              </button>
-              <button className="min-h-[44px] rounded-lg bg-brand-500 px-5 py-2 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600">
-                Provision
-              </button>
+                  <details
+                    open={provisionLocationOpen || Boolean(addressLookupError)}
+                    onToggle={(e) => setProvisionLocationOpen(e.currentTarget.open)}
+                    className="rounded-xl border border-gray-200 bg-gray-50/60 px-4 py-3"
+                  >
+                    <summary className="min-h-[44px] cursor-pointer py-2 text-sm font-semibold text-gray-800">
+                      Location details (auto-detected)
+                    </summary>
+                    <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <label className="block text-sm font-medium text-gray-700">
+                        Latitude
+                        <input
+                          required
+                          type="number"
+                          min="-90"
+                          max="90"
+                          step="any"
+                          value={form.latitude}
+                          onChange={(e) => setForm({ ...form, latitude: e.target.value })}
+                          placeholder="49.2652047"
+                          className={INPUT_CLASS + ' tabular-nums'}
+                        />
+                      </label>
+                      <label className="block text-sm font-medium text-gray-700">
+                        Longitude
+                        <input
+                          required
+                          type="number"
+                          min="-180"
+                          max="180"
+                          step="any"
+                          value={form.longitude}
+                          onChange={(e) => setForm({ ...form, longitude: e.target.value })}
+                          placeholder="-122.7789"
+                          className={INPUT_CLASS + ' tabular-nums'}
+                        />
+                      </label>
+                    </div>
+                  </details>
+
+                  <div className="border-t border-gray-100 pt-4">
+                    <h3 className="text-sm font-semibold text-gray-900">Initial administrator</h3>
+                    <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <label className="block text-sm font-medium text-gray-700">
+                        Admin email
+                        <input
+                          required
+                          type="email"
+                          value={form.adminEmail}
+                          onChange={(e) => setForm({ ...form, adminEmail: e.target.value })}
+                          className={INPUT_CLASS}
+                        />
+                      </label>
+                      <label className="block text-sm font-medium text-gray-700">
+                        Admin password (11+ chars)
+                        <input
+                          required
+                          minLength={11}
+                          type="password"
+                          value={form.adminPassword}
+                          onChange={(e) => setForm({ ...form, adminPassword: e.target.value })}
+                          className={INPUT_CLASS}
+                        />
+                      </label>
+                    </div>
+                  </div>
+
+                  <div className="mt-6 flex flex-col-reverse gap-2 border-t border-gray-100 pt-4 sm:flex-row sm:justify-end">
+                    <button
+                      type="button"
+                      onClick={closeProvisionModal}
+                      className="min-h-[44px] rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50"
+                    >
+                      Cancel
+                    </button>
+                    <button className="min-h-[44px] rounded-lg bg-brand-500 px-5 py-2 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600">
+                      Create masjid
+                    </button>
+                  </div>
+                </>
+              )}
             </div>
           </form>
         </div>
