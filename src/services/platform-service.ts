@@ -41,8 +41,8 @@ export interface ProvisionMasjidPayload {
   longitude: number;
   timezone: string;
   themeColor?: string;
-  adminEmail: string;
-  adminPassword: string;
+  adminEmail?: string;
+  adminPassword?: string;
   apiKeyName?: string;
 }
 export interface ProvisionMasjidResponse {
