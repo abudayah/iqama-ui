@@ -87,6 +87,11 @@ describe('SignupPage', () => {
     await screen.findByRole('heading', { name: 'Associate your masjid' });
     await user.click(screen.getByRole('tab', { name: 'Register a new masjid' }));
 
+    expect(screen.queryByLabelText('Name')).not.toBeInTheDocument();
+    await user.click(
+      screen.getByRole('button', { name: "Can't find your masjid? Enter details manually" }),
+    );
+
     await user.type(screen.getByLabelText('Name'), 'Masjid al-Hidayah');
     expect(screen.getByText(`${window.location.origin}/masjid-al-hidayah`)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Edit URL' }));
@@ -252,6 +257,7 @@ describe('SignupPage', () => {
     );
 
     await screen.findByRole('heading', { name: 'Associate your masjid' });
+    expect(screen.queryByLabelText('Name')).not.toBeInTheDocument();
 
     const searchInput = await screen.findByRole('combobox');
     await user.type(searchInput, 'Masjid Al-Noor');

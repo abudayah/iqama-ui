@@ -1183,6 +1183,7 @@ const ar: I18nKeys = {
     websitePlaceholder: 'https://yourmasjid.org',
     websiteHint: 'يتم تعبئته تلقائياً من خرائط Google عند توفره.',
     websiteInvalid: 'أدخل رابط موقع صحيحاً (مثال: https://yourmasjid.org).',
+    enterManuallyButton: 'لم تجد مسجدك؟ أدخل التفاصيل يدوياً',
   },
   placeSearch: {
     label: 'ابحث عن مسجدك في خرائط Google',
