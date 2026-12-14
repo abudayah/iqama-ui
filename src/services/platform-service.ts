@@ -6,6 +6,7 @@ export interface PlatformMasjid {
   name: string;
   slug: string;
   address?: string | null;
+  websiteUrl?: string | null;
   latitude: number;
   longitude: number;
   timezone: string;
@@ -21,6 +22,7 @@ export interface MasjidProfile {
   name: string;
   slug: string;
   address?: string | null;
+  websiteUrl?: string | null;
   latitude: number;
   longitude: number;
   timezone: string;
@@ -35,6 +37,7 @@ export interface ProvisionMasjidPayload {
   name: string;
   slug: string;
   address?: string;
+  websiteUrl?: string | null;
   latitude: number;
   longitude: number;
   timezone: string;
@@ -81,6 +84,7 @@ export const updateMasjid = (
       PlatformMasjid,
       | 'name'
       | 'address'
+      | 'websiteUrl'
       | 'latitude'
       | 'longitude'
       | 'timezone'

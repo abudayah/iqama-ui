@@ -4,6 +4,14 @@ export interface GeocodeResult {
   displayName: string;
 }
 
+export interface PhotonPlaceResult {
+  id: string;
+  name: string;
+  address: string;
+  latitude: number;
+  longitude: number;
+}
+
 interface PhotonFeature {
   geometry?: { coordinates?: [number, number] };
   properties?: {
@@ -126,4 +134,50 @@ export async function geocodeAddress(
     if (signal?.aborted) throw err;
     throw primaryError instanceof Error ? primaryError : err;
   }
+}
+
+/**
+ * Searches OpenStreetMap Photon for up to `limit` places matching a name or address.
+ * Used as a free fallback when Google Places is not configured on the engine.
+ */
+export async function searchPlacesWithPhoton(
+  query: string,
+  limit = 5,
+  signal?: AbortSignal,
+): Promise<PhotonPlaceResult[]> {
+  const trimmed = query.trim();
+  if (trimmed.length < 3) return [];
+
+  const url = `${PHOTON_ENDPOINT}?limit=${limit}&q=${encodeURIComponent(trimmed)}`;
+  const response = await fetch(url, {
+    ...(signal ? { signal } : {}),
+  });
+  if (!response.ok) {
+    throw new Error(`Place search failed (HTTP ${response.status}).`);
+  }
+
+  const data = (await response.json()) as PhotonResponse;
+  const features = data.features ?? [];
+  const results: PhotonPlaceResult[] = [];
+
+  for (let i = 0; i < features.length; i += 1) {
+    const feature = features[i];
+    const coords = feature?.geometry?.coordinates;
+    if (!coords || coords.length < 2) continue;
+    const [longitude, latitude] = coords;
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) continue;
+
+    const props = feature?.properties;
+    const address = formatPhotonDisplayName(props, trimmed);
+    const name = props?.name?.trim() || address.split(',')[0]?.trim() || trimmed;
+    results.push({
+      id: `osm-${i}-${latitude.toFixed(5)}-${longitude.toFixed(5)}`,
+      name,
+      address,
+      latitude: Number(latitude.toFixed(6)),
+      longitude: Number(longitude.toFixed(6)),
+    });
+  }
+
+  return results;
 }

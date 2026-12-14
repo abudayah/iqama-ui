@@ -4,9 +4,12 @@ import { useTranslation } from 'react-i18next';
 import { useAdminAuth } from '../components/AdminAuthGate';
 import { MasjidLogoUploader } from '../components/MasjidLogoUploader';
 import { MasjidLinksCard } from '../components/MasjidLinksCard';
+import { MasjidPlaceSearch } from '../components/MasjidPlaceSearch';
 import { hasPermission } from '../logic/permissions';
 import { useAddressGeocode } from '../hooks/useAddressGeocode';
 import { DEFAULT_THEME_COLOR, normalizeThemeColor, THEME_PRESETS } from '../logic/masjid-theme';
+import { normalizeWebsiteUrl } from '../logic/website-url';
+import type { PlaceDetails } from '../services/places-service';
 import {
   fetchMasjidProfile,
   saveMasjidProfile,
@@ -24,9 +27,9 @@ export function MasjidSettingsPage() {
   const [draft, setDraft] = useState({
     name: '',
     address: '',
+    websiteUrl: '',
     latitude: '',
     longitude: '',
-    timezone: '',
     themeColor: DEFAULT_THEME_COLOR,
   });
   const [loading, setLoading] = useState(true);
@@ -45,6 +48,18 @@ export function MasjidSettingsPage() {
     },
     [],
   );
+
+  const handlePlaceSelect = useCallback((details: PlaceDetails) => {
+    setAddressDirty(false);
+    setDraft((prev) => ({
+      ...prev,
+      name: prev.name.trim() ? prev.name : details.name,
+      address: details.address,
+      latitude: String(details.latitude),
+      longitude: String(details.longitude),
+      ...(details.websiteUrl ? { websiteUrl: details.websiteUrl } : {}),
+    }));
+  }, []);
 
   const {
     lookingUp,
@@ -70,9 +85,9 @@ export function MasjidSettingsPage() {
         setDraft({
           name: value.name,
           address: value.address ?? '',
+          websiteUrl: value.websiteUrl ?? '',
           latitude: String(value.latitude),
           longitude: String(value.longitude),
-          timezone: value.timezone,
           themeColor: normalizeThemeColor(value.themeColor),
         });
       })
@@ -102,6 +117,13 @@ export function MasjidSettingsPage() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!profile) return;
+    const normalizedWebsite = normalizeWebsiteUrl(draft.websiteUrl);
+    if (!normalizedWebsite.valid) {
+      setError(t('masjidSettings.websiteInvalid'));
+      return;
+    }
+
     setSaving(true);
     setError('');
     setSuccess(false);
@@ -109,9 +131,10 @@ export function MasjidSettingsPage() {
       const updated = await saveMasjidProfile({
         name: draft.name.trim(),
         ...(draft.address.trim() ? { address: draft.address.trim() } : {}),
+        websiteUrl: normalizedWebsite.value || null,
         latitude: Number(draft.latitude),
         longitude: Number(draft.longitude),
-        timezone: draft.timezone.trim(),
+        timezone: profile.timezone,
         themeColor: normalizeThemeColor(draft.themeColor),
       });
       setProfile(updated);
@@ -130,9 +153,9 @@ export function MasjidSettingsPage() {
     Boolean(profile) &&
     (draft.name !== profile!.name ||
       draft.address !== (profile!.address ?? '') ||
+      draft.websiteUrl !== (profile!.websiteUrl ?? '') ||
       draft.latitude !== String(profile!.latitude) ||
       draft.longitude !== String(profile!.longitude) ||
-      draft.timezone !== profile!.timezone ||
       normalizeThemeColor(draft.themeColor) !== normalizeThemeColor(profile!.themeColor));
 
   useEffect(() => {
@@ -150,9 +173,9 @@ export function MasjidSettingsPage() {
     setDraft({
       name: profile.name,
       address: profile.address ?? '',
+      websiteUrl: profile.websiteUrl ?? '',
       latitude: String(profile.latitude),
       longitude: String(profile.longitude),
-      timezone: profile.timezone,
       themeColor: normalizeThemeColor(profile.themeColor),
     });
     setAddressDirty(false);
@@ -237,6 +260,12 @@ export function MasjidSettingsPage() {
         </div>
 
         <div className="space-y-4 p-5 sm:p-6">
+          {canEditProfile && (
+            <div className="border-b border-gray-100 pb-4">
+              <MasjidPlaceSearch id="masjid-settings-place-search" onSelect={handlePlaceSelect} />
+            </div>
+          )}
+
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <label className="block text-sm font-medium text-gray-700">
               {t('masjidSettings.nameLabel')}
@@ -328,13 +357,14 @@ export function MasjidSettingsPage() {
             </label>
           </div>
 
-          <label className="block text-sm font-medium text-gray-700">
-            {t('masjidSettings.timezoneLabel')}
+          <label htmlFor="masjid-website" className="block text-sm font-medium text-gray-700">
+            {t('masjidSettings.websiteLabel')}
             <input
-              required
-              value={draft.timezone}
-              onChange={(e) => setDraft({ ...draft, timezone: e.target.value })}
-              placeholder="America/Vancouver"
+              id="masjid-website"
+              type="url"
+              value={draft.websiteUrl}
+              onChange={(e) => setDraft({ ...draft, websiteUrl: e.target.value })}
+              placeholder={t('masjidSettings.websitePlaceholder')}
               className={INPUT_CLASS}
             />
           </label>

@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { ApiError, AuthError } from '../api/errors';
 import { GoogleSignInButton } from '../components/GoogleSignInButton';
 import { LangToggle } from '../components/LangToggle';
+import { MasjidPlaceSearch } from '../components/MasjidPlaceSearch';
 import { TurnstileWidget } from '../components/TurnstileWidget';
 import { useAddressGeocode } from '../hooks/useAddressGeocode';
 import { extractPrimaryColorFromFile } from '../logic/extract-logo-color';
@@ -14,6 +15,8 @@ import {
   normalizeThemeColor,
 } from '../logic/masjid-theme';
 import { slugifyMasjidName } from '../logic/slug';
+import { normalizeWebsiteUrl } from '../logic/website-url';
+import type { PlaceDetails } from '../services/places-service';
 import {
   completeMasjidOnboarding,
   fetchMe,
@@ -37,22 +40,6 @@ type MasjidMode = 'existing' | 'new';
 
 const INPUT_CLASS =
   'mt-1.5 block min-h-[44px] w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10';
-
-const TIMEZONE_OPTIONS = [
-  'America/Vancouver',
-  'America/Edmonton',
-  'America/Winnipeg',
-  'America/Toronto',
-  'America/Halifax',
-  'America/New_York',
-  'America/Chicago',
-  'America/Denver',
-  'America/Los_Angeles',
-  'Europe/London',
-  'Asia/Dubai',
-  'Asia/Riyadh',
-  'UTC',
-] as const;
 
 const MAX_LOGO_BYTES = 2 * 1024 * 1024;
 const ACCEPTED_LOGO_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
@@ -105,10 +92,10 @@ export function SignupPage() {
   const [locationDetailsOpen, setLocationDetailsOpen] = useState(false);
   const [address, setAddress] = useState('');
   const [addressDirty, setAddressDirty] = useState(false);
+  const [websiteUrl, setWebsiteUrl] = useState('');
   const [latitude, setLatitude] = useState('');
   const [longitude, setLongitude] = useState('');
   const [timezone, setTimezone] = useState(detectBrowserTimezone);
-  const [customTimezone, setCustomTimezone] = useState('');
   const [themeColor, setThemeColor] = useState(DEFAULT_THEME_COLOR);
   const [colorAutoExtracted, setColorAutoExtracted] = useState(false);
 
@@ -124,6 +111,26 @@ export function SignupPage() {
       setLongitude(String(lng));
     },
     [],
+  );
+
+  const handlePlaceSelect = useCallback(
+    (details: PlaceDetails) => {
+      setMasjidName(details.name);
+      if (!slugTouched) {
+        setSlug(slugifyMasjidName(details.name));
+      }
+      setAddress(details.address);
+      setAddressDirty(false);
+      setLatitude(String(details.latitude));
+      setLongitude(String(details.longitude));
+      if (details.websiteUrl) {
+        setWebsiteUrl(details.websiteUrl);
+      }
+      if (details.timezone) {
+        setTimezone(details.timezone);
+      }
+    },
+    [slugTouched],
   );
 
   const { lookingUp, matchedName, lookupError, lookupNow } = useAddressGeocode({
@@ -373,9 +380,15 @@ export function SignupPage() {
 
   async function handleNewMasjidSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const resolvedTimezone = (timezone === '__custom__' ? customTimezone : timezone).trim();
+    const resolvedTimezone = timezone.trim() || detectBrowserTimezone();
     const resolvedSlug = slugifyMasjidName(slug || masjidName);
     if (!masjidName.trim() || !resolvedSlug || !resolvedTimezone) return;
+
+    const normalizedWebsite = normalizeWebsiteUrl(websiteUrl);
+    if (!normalizedWebsite.valid) {
+      setError(t('signup.websiteInvalid'));
+      return;
+    }
 
     setSubmittingMasjid(true);
     setError('');
@@ -384,6 +397,7 @@ export function SignupPage() {
         name: masjidName.trim(),
         slug: resolvedSlug,
         ...(address.trim() ? { address: address.trim() } : {}),
+        ...(normalizedWebsite.value ? { websiteUrl: normalizedWebsite.value } : {}),
         latitude: Number(latitude),
         longitude: Number(longitude),
         timezone: resolvedTimezone,
@@ -796,6 +810,10 @@ export function SignupPage() {
               </form>
             ) : (
               <form onSubmit={handleNewMasjidSubmit} className="mt-6 space-y-5">
+                <div className="border-b border-gray-100 pb-5">
+                  <MasjidPlaceSearch id="signup-place-search" onSelect={handlePlaceSelect} />
+                </div>
+
                 {/* Logo preview and styled upload control */}
                 <div className="flex flex-col gap-4 border-b border-gray-100 pb-5 sm:flex-row sm:items-center">
                   <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-gray-200 bg-gray-50 text-xl font-semibold text-gray-500">
@@ -979,42 +997,25 @@ export function SignupPage() {
                         />
                       </div>
                     </div>
-                    <div>
-                      <label
-                        htmlFor="signup-timezone"
-                        className="block text-sm font-medium text-gray-700"
-                      >
-                        {t('signup.timezoneLabel')}
-                      </label>
-                      <select
-                        id="signup-timezone"
-                        value={timezone}
-                        onChange={(e) => setTimezone(e.target.value)}
-                        className={INPUT_CLASS}
-                      >
-                        {!(TIMEZONE_OPTIONS as readonly string[]).includes(timezone) && (
-                          <option value={timezone}>{timezone}</option>
-                        )}
-                        {TIMEZONE_OPTIONS.map((tz) => (
-                          <option key={tz} value={tz}>
-                            {tz}
-                          </option>
-                        ))}
-                        <option value="__custom__">{t('signup.customTimezoneOption')}</option>
-                      </select>
-                      {timezone === '__custom__' && (
-                        <input
-                          required
-                          value={customTimezone}
-                          onChange={(e) => setCustomTimezone(e.target.value)}
-                          placeholder="America/Vancouver"
-                          aria-label={t('signup.customTimezoneLabel')}
-                          className={INPUT_CLASS + ' mt-2'}
-                        />
-                      )}
-                    </div>
                   </div>
                 </details>
+                <div>
+                  <label
+                    htmlFor="signup-website"
+                    className="block text-sm font-medium text-gray-700"
+                  >
+                    {t('signup.websiteLabel')}
+                  </label>
+                  <input
+                    id="signup-website"
+                    type="url"
+                    value={websiteUrl}
+                    onChange={(e) => setWebsiteUrl(e.target.value)}
+                    placeholder={t('signup.websitePlaceholder')}
+                    className={INPUT_CLASS}
+                  />
+                  <p className="mt-1.5 text-xs text-gray-500">{t('signup.websiteHint')}</p>
+                </div>
                 <div>
                   <label
                     htmlFor="signup-theme-color"
