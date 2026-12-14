@@ -1,1 +1,0 @@
-import{q as e}from"./index-DOqwSllM.js";function t(t){return t.join(e.language===`ar`?`، `:`, `)}export{t};
