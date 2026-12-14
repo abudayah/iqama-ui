@@ -1,1 +1,0 @@
-import{q as e}from"./index-Bv5yKEM5.js";function t(t){return t.join(e.language===`ar`?`، `:`, `)}export{t};
