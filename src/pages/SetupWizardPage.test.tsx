@@ -25,8 +25,8 @@ beforeEach(() => {
   setSessionState(
     {
       actorId: 1,
-      email: 'imam@sahaba.ca',
-      role: 'MASJID_OWNER',
+      email: 'platform@iqama.ca',
+      role: 'PLATFORM_ADMIN',
       masjidId: 7,
       masjidStatus: 'PENDING_APPROVAL',
       authType: 'session',
@@ -182,7 +182,10 @@ describe('SetupWizardPage', () => {
 
     // Select a simple preset before saving.
     await user.click(screen.getByRole('button', { name: /15 minutes after Azan/ }));
-    expect(screen.getByRole('button', { name: /15 minutes after Azan/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: /15 minutes after Azan/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
 
     // Save rules & advance to Preview
     await user.click(screen.getByRole('button', { name: 'Save rules & preview' }));
@@ -203,6 +206,8 @@ describe('SetupWizardPage', () => {
     expect(screen.getByText('Public link')).toBeInTheDocument();
     expect(screen.getByText('TV widget link')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Copy public prayer page URL' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Copy TV and website widget URL' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Copy TV and website widget URL' }),
+    ).toBeInTheDocument();
   });
 });

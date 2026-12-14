@@ -289,4 +289,32 @@ describe('SignupPage', () => {
       timezone: 'America/Vancouver',
     });
   });
+
+  it('keeps a pending-approval masjid owner on the pending screen instead of entering admin', async () => {
+    server.use(
+      http.get(`${BASE_URL}/api/v1/auth/me`, () =>
+        HttpResponse.json({
+          actorId: 102,
+          email: 'owner@pendingmasjid.ca',
+          displayName: 'Bilal',
+          role: 'MASJID_OWNER',
+          masjidId: 8,
+          masjidStatus: 'PENDING_APPROVAL',
+          emailVerified: true,
+          authType: 'session',
+          scopes: [],
+        }),
+      ),
+    );
+
+    render(
+      <MemoryRouter>
+        <SignupPage />
+      </MemoryRouter>,
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'Request pending approval' }),
+    ).toBeInTheDocument();
+  });
 });

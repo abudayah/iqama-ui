@@ -195,6 +195,13 @@ export function SignupPage() {
           if (!active) return;
           const principal = principalFromLogin(response);
           setSessionState(principal, principal.masjidId);
+          if (
+            principal.role !== 'PLATFORM_ADMIN' &&
+            principal.masjidStatus === 'PENDING_APPROVAL'
+          ) {
+            setStep('pending');
+            return;
+          }
           if (principal.role !== 'PENDING_USER' || principal.masjidId !== null) {
             navigate('/admin', { replace: true });
             return;
@@ -218,6 +225,10 @@ export function SignupPage() {
       .then(async (principal) => {
         if (!active) return;
         setSessionState(principal, principal.masjidId);
+        if (principal.role !== 'PLATFORM_ADMIN' && principal.masjidStatus === 'PENDING_APPROVAL') {
+          setStep('pending');
+          return;
+        }
         if (principal.role !== 'PENDING_USER' || principal.masjidId !== null) {
           navigate('/admin', { replace: true });
           return;
@@ -427,7 +438,11 @@ export function SignupPage() {
     setStatusNotice('');
     try {
       const updated = await fetchMe();
-      if (updated.role !== 'PENDING_USER' || updated.masjidId !== null) {
+      if (
+        updated.role !== 'PENDING_USER' &&
+        updated.masjidId !== null &&
+        updated.masjidStatus !== 'PENDING_APPROVAL'
+      ) {
         setSessionState(updated, updated.masjidId);
         navigate('/admin', { replace: true });
         return;

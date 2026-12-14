@@ -105,6 +105,30 @@ describe('AdminAuthGate session authentication', () => {
     expect(await screen.findByTestId('current-path')).toHaveTextContent('/signup');
   });
 
+  it('redirects a pending-approval masjid owner to /signup instead of allowing admin access', async () => {
+    setSessionState(
+      {
+        actorId: 13,
+        email: 'owner@pending.com',
+        role: 'MASJID_OWNER',
+        masjidId: 8,
+        masjidStatus: 'PENDING_APPROVAL',
+        authType: 'session',
+        scopes: [],
+      },
+      8,
+    );
+    render(
+      <MemoryRouter initialEntries={['/admin']}>
+        <LocationProbe />
+        <AdminAuthGate>
+          <Child />
+        </AdminAuthGate>
+      </MemoryRouter>,
+    );
+    expect(await screen.findByTestId('current-path')).toHaveTextContent('/signup');
+  });
+
   it('preserves OAuth query params on /admin/mcp-authorize across login', async () => {
     const user = userEvent.setup();
     server.use(

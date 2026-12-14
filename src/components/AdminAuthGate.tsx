@@ -129,7 +129,10 @@ export function AdminAuthGate({ children }: AdminAuthGateProps) {
         onAuthenticated={(session) => setSessionState(session, session.masjidId)}
       />
     );
-  if (principal.role === 'PENDING_USER' && principal.masjidId === null) {
+  if (
+    (principal.role === 'PENDING_USER' && principal.masjidId === null) ||
+    (principal.role !== 'PLATFORM_ADMIN' && principal.masjidStatus === 'PENDING_APPROVAL')
+  ) {
     return <Navigate to="/signup" replace />;
   }
   return (
