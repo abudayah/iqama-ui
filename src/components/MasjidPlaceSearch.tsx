@@ -181,6 +181,19 @@ export function MasjidPlaceSearch({
         {label ?? t('placeSearch.label')}
       </label>
       <div className="relative mt-1.5">
+        <svg
+          className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
         <input
           id={inputId}
           type="search"
@@ -199,7 +212,7 @@ export function MasjidPlaceSearch({
           }}
           onKeyDown={handleKeyDown}
           placeholder={placeholder ?? t('placeSearch.placeholder')}
-          className="block min-h-[44px] w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+          className="block min-h-[44px] w-full rounded-lg border border-gray-300 bg-white pe-3.5 ps-10 py-2.5 text-sm text-gray-900 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
         />
 
         {open && predictions.length > 0 && (
@@ -223,16 +236,31 @@ export function MasjidPlaceSearch({
                   }}
                   onMouseEnter={() => setActiveIndex(index)}
                   className={[
-                    'flex min-h-[44px] cursor-pointer flex-col justify-center rounded-lg px-3 py-2 text-start transition-colors',
+                    'flex min-h-[44px] cursor-pointer items-start gap-2.5 rounded-lg px-3 py-2 text-start transition-colors',
                     isActive ? 'bg-brand-50 text-brand-900' : 'text-gray-800 hover:bg-gray-50',
                   ].join(' ')}
                 >
-                  <span className="truncate text-sm font-medium">{prediction.name}</span>
-                  {prediction.secondaryText && (
-                    <span className="truncate text-xs text-gray-500">
-                      {prediction.secondaryText}
-                    </span>
-                  )}
+                  <svg
+                    className="mt-0.5 h-4 w-4 shrink-0 text-gray-400"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                    <circle cx="12" cy="10" r="3" />
+                  </svg>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-medium">{prediction.name}</span>
+                    {prediction.secondaryText && (
+                      <span className="block truncate text-xs text-gray-500">
+                        {prediction.secondaryText}
+                      </span>
+                    )}
+                  </span>
                 </li>
               );
             })}

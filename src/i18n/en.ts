@@ -1061,6 +1061,7 @@ export interface I18nKeys {
     websitePlaceholder: string;
     websiteHint: string;
     websiteInvalid: string;
+    enterManuallyButton: string;
   };
   placeSearch: {
     label: string;
@@ -2417,6 +2418,7 @@ const en: I18nKeys = {
     websitePlaceholder: 'https://yourmasjid.org',
     websiteHint: 'Auto-filled from Google Maps when available.',
     websiteInvalid: 'Enter a valid website URL (for example, https://yourmasjid.org).',
+    enterManuallyButton: "Can't find your masjid? Enter details manually",
   },
   placeSearch: {
     label: 'Find your masjid on Google Maps',

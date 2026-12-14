@@ -83,6 +83,7 @@ export function SignupPage() {
   const [joinMessage, setJoinMessage] = useState('');
 
   // Step 2b: New masjid
+  const [newMasjidExpanded, setNewMasjidExpanded] = useState(false);
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreviewUrl, setLogoPreviewUrl] = useState<string | null>(null);
   const [masjidName, setMasjidName] = useState('');
@@ -129,6 +130,7 @@ export function SignupPage() {
       if (details.timezone) {
         setTimezone(details.timezone);
       }
+      setNewMasjidExpanded(true);
     },
     [slugTouched],
   );
@@ -810,252 +812,283 @@ export function SignupPage() {
               </form>
             ) : (
               <form onSubmit={handleNewMasjidSubmit} className="mt-6 space-y-5">
-                <div className="border-b border-gray-100 pb-5">
+                <div className={newMasjidExpanded ? 'border-b border-gray-100 pb-5' : ''}>
                   <MasjidPlaceSearch id="signup-place-search" onSelect={handlePlaceSelect} />
                 </div>
 
-                {/* Logo preview and styled upload control */}
-                <div className="flex flex-col gap-4 border-b border-gray-100 pb-5 sm:flex-row sm:items-center">
-                  <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-gray-200 bg-gray-50 text-xl font-semibold text-gray-500">
-                    {logoPreviewUrl ? (
-                      <img src={logoPreviewUrl} alt="" className="h-full w-full object-contain" />
-                    ) : (
-                      (masjidName.trim().slice(0, 1) || 'M').toUpperCase()
-                    )}
-                  </div>
-                  <div className="min-w-0 flex-1 space-y-2">
-                    <p className="text-sm font-medium text-gray-700">{t('signup.logoLabel')}</p>
-                    <input
-                      id="signup-logo"
-                      type="file"
-                      accept="image/png,image/jpeg,image/webp"
-                      onChange={(e) => void handleLogoChange(e.target.files?.[0])}
-                      className="peer sr-only"
-                    />
-                    <label
-                      htmlFor="signup-logo"
-                      className="inline-flex min-h-[44px] cursor-pointer items-center rounded-lg border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-700 shadow-theme-xs transition-colors duration-150 hover:bg-gray-50 peer-focus-visible:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-brand-500 peer-focus-visible:ring-offset-2"
-                    >
-                      {logoFile ? t('signup.changeLogoButton') : t('signup.uploadLogoButton')}
-                    </label>
-                    <p className="text-xs text-gray-500">
-                      {logoFile?.name ?? t('signup.logoHint')}
-                    </p>
-                  </div>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="signup-masjid-name"
-                    className="block text-sm font-medium text-gray-700"
+                {!newMasjidExpanded ? (
+                  <button
+                    type="button"
+                    onClick={() => setNewMasjidExpanded(true)}
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-lg px-2 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-50 hover:text-gray-900"
                   >
-                    {t('signup.masjidNameLabel')}
-                  </label>
-                  <input
-                    id="signup-masjid-name"
-                    required
-                    minLength={2}
-                    value={masjidName}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setMasjidName(val);
-                      if (!slugTouched) setSlug(slugifyMasjidName(val));
-                    }}
-                    placeholder="Masjid al-Hidayah"
-                    className={INPUT_CLASS}
-                  />
-                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-gray-50 px-3 py-2.5">
-                    <span className="min-w-0">
-                      <span className="mb-0.5 block text-[11px] font-medium text-gray-500">
-                        {t('signup.publicUrlLabel')}
-                      </span>
-                      <code dir="ltr" className="block break-all text-xs text-gray-700">
-                        {window.location.origin}/{slug || 'your-masjid'}
-                      </code>
-                    </span>
-                    <button
-                      type="button"
-                      aria-expanded={slugEditorOpen}
-                      onClick={() => setSlugEditorOpen((open) => !open)}
-                      className="min-h-[44px] shrink-0 rounded-md px-2 text-sm font-semibold text-brand-600 transition-colors duration-150 hover:bg-white"
+                    <svg
+                      className="h-4 w-4 text-gray-400"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
                     >
-                      {slugEditorOpen ? t('signup.hideUrlEditor') : t('signup.editUrl')}
-                    </button>
-                  </div>
-                  {slugEditorOpen && (
-                    <div className="mt-2">
+                      <path d="M12 5v14" />
+                      <path d="M5 12h14" />
+                    </svg>
+                    <span>{t('signup.enterManuallyButton')}</span>
+                  </button>
+                ) : (
+                  <>
+                    {/* Logo preview and styled upload control */}
+                    <div className="flex flex-col gap-4 border-b border-gray-100 pb-5 sm:flex-row sm:items-center">
+                      <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-gray-200 bg-gray-50 text-xl font-semibold text-gray-500">
+                        {logoPreviewUrl ? (
+                          <img
+                            src={logoPreviewUrl}
+                            alt=""
+                            className="h-full w-full object-contain"
+                          />
+                        ) : (
+                          (masjidName.trim().slice(0, 1) || 'M').toUpperCase()
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1 space-y-2">
+                        <p className="text-sm font-medium text-gray-700">{t('signup.logoLabel')}</p>
+                        <input
+                          id="signup-logo"
+                          type="file"
+                          accept="image/png,image/jpeg,image/webp"
+                          onChange={(e) => void handleLogoChange(e.target.files?.[0])}
+                          className="peer sr-only"
+                        />
+                        <label
+                          htmlFor="signup-logo"
+                          className="inline-flex min-h-[44px] cursor-pointer items-center rounded-lg border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-700 shadow-theme-xs transition-colors duration-150 hover:bg-gray-50 peer-focus-visible:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-brand-500 peer-focus-visible:ring-offset-2"
+                        >
+                          {logoFile ? t('signup.changeLogoButton') : t('signup.uploadLogoButton')}
+                        </label>
+                        <p className="text-xs text-gray-500">
+                          {logoFile?.name ?? t('signup.logoHint')}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div>
                       <label
-                        htmlFor="signup-masjid-slug"
+                        htmlFor="signup-masjid-name"
                         className="block text-sm font-medium text-gray-700"
                       >
-                        {t('signup.customUrlLabel')}
+                        {t('signup.masjidNameLabel')}
                       </label>
                       <input
-                        id="signup-masjid-slug"
+                        id="signup-masjid-name"
                         required
-                        pattern="[a-z0-9-]+"
-                        value={slug}
+                        minLength={2}
+                        value={masjidName}
                         onChange={(e) => {
-                          setSlugTouched(true);
-                          setSlug(slugifyMasjidName(e.target.value));
+                          const val = e.target.value;
+                          setMasjidName(val);
+                          if (!slugTouched) setSlug(slugifyMasjidName(val));
                         }}
-                        placeholder="masjid-al-hidayah"
-                        className={INPUT_CLASS + ' font-mono'}
+                        placeholder="Masjid al-Hidayah"
+                        className={INPUT_CLASS}
                       />
+                      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-gray-50 px-3 py-2.5">
+                        <span className="min-w-0">
+                          <span className="mb-0.5 block text-[11px] font-medium text-gray-500">
+                            {t('signup.publicUrlLabel')}
+                          </span>
+                          <code dir="ltr" className="block break-all text-xs text-gray-700">
+                            {window.location.origin}/{slug || 'your-masjid'}
+                          </code>
+                        </span>
+                        <button
+                          type="button"
+                          aria-expanded={slugEditorOpen}
+                          onClick={() => setSlugEditorOpen((open) => !open)}
+                          className="min-h-[44px] shrink-0 rounded-md px-2 text-sm font-semibold text-brand-600 transition-colors duration-150 hover:bg-white"
+                        >
+                          {slugEditorOpen ? t('signup.hideUrlEditor') : t('signup.editUrl')}
+                        </button>
+                      </div>
+                      {slugEditorOpen && (
+                        <div className="mt-2">
+                          <label
+                            htmlFor="signup-masjid-slug"
+                            className="block text-sm font-medium text-gray-700"
+                          >
+                            {t('signup.customUrlLabel')}
+                          </label>
+                          <input
+                            id="signup-masjid-slug"
+                            required
+                            pattern="[a-z0-9-]+"
+                            value={slug}
+                            onChange={(e) => {
+                              setSlugTouched(true);
+                              setSlug(slugifyMasjidName(e.target.value));
+                            }}
+                            placeholder="masjid-al-hidayah"
+                            className={INPUT_CLASS + ' font-mono'}
+                          />
+                        </div>
+                      )}
                     </div>
-                  )}
-                </div>
 
-                <div>
-                  <label
-                    htmlFor="signup-address"
-                    className="block text-sm font-medium text-gray-700"
-                  >
-                    {t('signup.addressLabel')}
-                  </label>
-                  <div className="mt-1.5 flex flex-col gap-2 sm:flex-row">
-                    <input
-                      id="signup-address"
-                      required
-                      value={address}
-                      onChange={(e) => {
-                        setAddressDirty(true);
-                        setAddress(e.target.value);
-                      }}
-                      placeholder="2626 Kingsway Ave, Port Coquitlam, BC"
-                      className="block min-h-[44px] flex-1 rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
-                    />
-                    <button
-                      type="button"
-                      onClick={lookupNow}
-                      disabled={lookingUp || address.trim().length < 5}
-                      className="min-h-[44px] shrink-0 rounded-lg border border-gray-300 bg-white px-3.5 text-sm font-medium text-gray-700 shadow-theme-xs transition-colors hover:bg-gray-50 disabled:opacity-50"
+                    <div>
+                      <label
+                        htmlFor="signup-address"
+                        className="block text-sm font-medium text-gray-700"
+                      >
+                        {t('signup.addressLabel')}
+                      </label>
+                      <div className="mt-1.5 flex flex-col gap-2 sm:flex-row">
+                        <input
+                          id="signup-address"
+                          required
+                          value={address}
+                          onChange={(e) => {
+                            setAddressDirty(true);
+                            setAddress(e.target.value);
+                          }}
+                          placeholder="2626 Kingsway Ave, Port Coquitlam, BC"
+                          className="block min-h-[44px] flex-1 rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+                        />
+                        <button
+                          type="button"
+                          onClick={lookupNow}
+                          disabled={lookingUp || address.trim().length < 5}
+                          className="min-h-[44px] shrink-0 rounded-lg border border-gray-300 bg-white px-3.5 text-sm font-medium text-gray-700 shadow-theme-xs transition-colors hover:bg-gray-50 disabled:opacity-50"
+                        >
+                          {lookingUp ? t('signup.findingCoordinates') : t('signup.findCoordinates')}
+                        </button>
+                      </div>
+                      {matchedName && !lookingUp && (
+                        <p className="mt-1.5 text-xs text-emerald-700" role="status">
+                          {t('signup.coordinatesMatched', { name: matchedName })}
+                        </p>
+                      )}
+                      {lookupError && !lookingUp && (
+                        <p className="mt-1.5 text-xs text-amber-700" role="status">
+                          {lookupError}
+                        </p>
+                      )}
+                    </div>
+
+                    <details
+                      open={locationDetailsOpen || Boolean(lookupError)}
+                      onToggle={(e) => setLocationDetailsOpen(e.currentTarget.open)}
+                      className="rounded-xl border border-gray-200 bg-gray-50/60 px-4 py-3"
                     >
-                      {lookingUp ? t('signup.findingCoordinates') : t('signup.findCoordinates')}
-                    </button>
-                  </div>
-                  {matchedName && !lookingUp && (
-                    <p className="mt-1.5 text-xs text-emerald-700" role="status">
-                      {t('signup.coordinatesMatched', { name: matchedName })}
-                    </p>
-                  )}
-                  {lookupError && !lookingUp && (
-                    <p className="mt-1.5 text-xs text-amber-700" role="status">
-                      {lookupError}
-                    </p>
-                  )}
-                </div>
-
-                <details
-                  open={locationDetailsOpen || Boolean(lookupError)}
-                  onToggle={(e) => setLocationDetailsOpen(e.currentTarget.open)}
-                  className="rounded-xl border border-gray-200 bg-gray-50/60 px-4 py-3"
-                >
-                  <summary className="min-h-[44px] cursor-pointer py-2 text-sm font-semibold text-gray-800">
-                    {t('signup.locationDetailsTitle')}
-                  </summary>
-                  <div className="mt-3 space-y-4">
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                      <div>
-                        <label
-                          htmlFor="signup-latitude"
-                          className="block text-sm font-medium text-gray-700"
-                        >
-                          {t('signup.latitudeLabel')}
-                        </label>
-                        <input
-                          id="signup-latitude"
-                          required
-                          type="number"
-                          min="-90"
-                          max="90"
-                          step="any"
-                          value={latitude}
-                          onChange={(e) => setLatitude(e.target.value)}
-                          placeholder="49.2652047"
-                          className={INPUT_CLASS + ' tabular-nums'}
-                        />
+                      <summary className="min-h-[44px] cursor-pointer py-2 text-sm font-semibold text-gray-800">
+                        {t('signup.locationDetailsTitle')}
+                      </summary>
+                      <div className="mt-3 space-y-4">
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                          <div>
+                            <label
+                              htmlFor="signup-latitude"
+                              className="block text-sm font-medium text-gray-700"
+                            >
+                              {t('signup.latitudeLabel')}
+                            </label>
+                            <input
+                              id="signup-latitude"
+                              required
+                              type="number"
+                              min="-90"
+                              max="90"
+                              step="any"
+                              value={latitude}
+                              onChange={(e) => setLatitude(e.target.value)}
+                              placeholder="49.2652047"
+                              className={INPUT_CLASS + ' tabular-nums'}
+                            />
+                          </div>
+                          <div>
+                            <label
+                              htmlFor="signup-longitude"
+                              className="block text-sm font-medium text-gray-700"
+                            >
+                              {t('signup.longitudeLabel')}
+                            </label>
+                            <input
+                              id="signup-longitude"
+                              required
+                              type="number"
+                              min="-180"
+                              max="180"
+                              step="any"
+                              value={longitude}
+                              onChange={(e) => setLongitude(e.target.value)}
+                              placeholder="-122.7789"
+                              className={INPUT_CLASS + ' tabular-nums'}
+                            />
+                          </div>
+                        </div>
                       </div>
-                      <div>
-                        <label
-                          htmlFor="signup-longitude"
-                          className="block text-sm font-medium text-gray-700"
-                        >
-                          {t('signup.longitudeLabel')}
-                        </label>
+                    </details>
+                    <div>
+                      <label
+                        htmlFor="signup-website"
+                        className="block text-sm font-medium text-gray-700"
+                      >
+                        {t('signup.websiteLabel')}
+                      </label>
+                      <input
+                        id="signup-website"
+                        type="url"
+                        value={websiteUrl}
+                        onChange={(e) => setWebsiteUrl(e.target.value)}
+                        placeholder={t('signup.websitePlaceholder')}
+                        className={INPUT_CLASS}
+                      />
+                      <p className="mt-1.5 text-xs text-gray-500">{t('signup.websiteHint')}</p>
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="signup-theme-color"
+                        className="block text-sm font-medium text-gray-700"
+                      >
+                        {t('signup.themeColorLabel')}
+                      </label>
+                      <div className="mt-1.5 flex min-h-[44px] items-center gap-3 rounded-lg border border-gray-300 bg-white px-3 py-1.5">
                         <input
-                          id="signup-longitude"
-                          required
-                          type="number"
-                          min="-180"
-                          max="180"
-                          step="any"
-                          value={longitude}
-                          onChange={(e) => setLongitude(e.target.value)}
-                          placeholder="-122.7789"
-                          className={INPUT_CLASS + ' tabular-nums'}
+                          id="signup-theme-color"
+                          type="color"
+                          value={themeColor}
+                          onChange={(e) => {
+                            setThemeColor(normalizeThemeColor(e.target.value));
+                            setColorAutoExtracted(false);
+                          }}
+                          className="h-7 w-7 cursor-pointer rounded border-0 bg-transparent p-0"
                         />
+                        <span className="font-mono text-sm text-gray-800">{themeColor}</span>
+                        {colorAutoExtracted && (
+                          <span className="ms-auto text-xs text-gray-500">
+                            {t('signup.autoFromLogo')}
+                          </span>
+                        )}
                       </div>
                     </div>
-                  </div>
-                </details>
-                <div>
-                  <label
-                    htmlFor="signup-website"
-                    className="block text-sm font-medium text-gray-700"
-                  >
-                    {t('signup.websiteLabel')}
-                  </label>
-                  <input
-                    id="signup-website"
-                    type="url"
-                    value={websiteUrl}
-                    onChange={(e) => setWebsiteUrl(e.target.value)}
-                    placeholder={t('signup.websitePlaceholder')}
-                    className={INPUT_CLASS}
-                  />
-                  <p className="mt-1.5 text-xs text-gray-500">{t('signup.websiteHint')}</p>
-                </div>
-                <div>
-                  <label
-                    htmlFor="signup-theme-color"
-                    className="block text-sm font-medium text-gray-700"
-                  >
-                    {t('signup.themeColorLabel')}
-                  </label>
-                  <div className="mt-1.5 flex min-h-[44px] items-center gap-3 rounded-lg border border-gray-300 bg-white px-3 py-1.5">
-                    <input
-                      id="signup-theme-color"
-                      type="color"
-                      value={themeColor}
-                      onChange={(e) => {
-                        setThemeColor(normalizeThemeColor(e.target.value));
-                        setColorAutoExtracted(false);
-                      }}
-                      className="h-7 w-7 cursor-pointer rounded border-0 bg-transparent p-0"
-                    />
-                    <span className="font-mono text-sm text-gray-800">{themeColor}</span>
-                    {colorAutoExtracted && (
-                      <span className="ms-auto text-xs text-gray-500">
-                        {t('signup.autoFromLogo')}
-                      </span>
-                    )}
-                  </div>
-                </div>
 
-                <button
-                  type="submit"
-                  disabled={
-                    submittingMasjid ||
-                    !masjidName.trim() ||
-                    !slug.trim() ||
-                    !latitude ||
-                    !longitude
-                  }
-                  className="min-h-[44px] w-full rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white shadow-theme-xs transition-colors hover:bg-brand-600 disabled:opacity-50"
-                >
-                  {submittingMasjid ? t('signup.submittingMasjid') : t('signup.submitMasjidButton')}
-                </button>
+                    <button
+                      type="submit"
+                      disabled={
+                        submittingMasjid ||
+                        !masjidName.trim() ||
+                        !slug.trim() ||
+                        !latitude ||
+                        !longitude
+                      }
+                      className="min-h-[44px] w-full rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white shadow-theme-xs transition-colors hover:bg-brand-600 disabled:opacity-50"
+                    >
+                      {submittingMasjid
+                        ? t('signup.submittingMasjid')
+                        : t('signup.submitMasjidButton')}
+                    </button>
+                  </>
+                )}
               </form>
             )}
           </section>
