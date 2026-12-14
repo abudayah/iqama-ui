@@ -13,6 +13,7 @@ interface MasjidPlaceSearchProps {
   label?: string;
   placeholder?: string;
   hint?: string;
+  inlineResults?: boolean;
   onSelect: (details: PlaceDetails) => void;
 }
 
@@ -28,6 +29,7 @@ export function MasjidPlaceSearch({
   label,
   placeholder,
   hint,
+  inlineResults = false,
   onSelect,
 }: MasjidPlaceSearchProps) {
   const { t } = useTranslation();
@@ -220,7 +222,11 @@ export function MasjidPlaceSearch({
             id={listboxId}
             role="listbox"
             aria-label={t('placeSearch.listboxAria')}
-            className="absolute z-30 mt-1.5 max-h-64 w-full overflow-y-auto rounded-xl border border-gray-200 bg-white p-1 shadow-lg"
+            className={
+              inlineResults
+                ? 'mt-2 max-h-64 w-full overflow-y-auto rounded-xl border border-gray-200 bg-white p-1 shadow-sm'
+                : 'absolute z-30 mt-1.5 max-h-64 w-full overflow-y-auto rounded-xl border border-gray-200 bg-white p-1 shadow-lg'
+            }
           >
             {predictions.map((prediction, index) => {
               const isActive = index === activeIndex;

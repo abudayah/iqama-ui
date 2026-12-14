@@ -378,6 +378,18 @@ export function PlatformPage() {
       return;
     }
 
+    const trimmedAdminEmail = form.adminEmail.trim();
+    const hasEmail = Boolean(trimmedAdminEmail);
+    const hasPassword = Boolean(form.adminPassword);
+    if (hasEmail !== hasPassword) {
+      setError('Enter both admin email and password, or leave both blank.');
+      return;
+    }
+    if (hasPassword && form.adminPassword.length < 11) {
+      setError('Admin password must be at least 11 characters.');
+      return;
+    }
+
     try {
       const result = await provisionMasjid({
         name: form.name,
@@ -387,8 +399,9 @@ export function PlatformPage() {
         latitude: Number(form.latitude),
         longitude: Number(form.longitude),
         timezone: form.timezone,
-        adminEmail: form.adminEmail,
-        adminPassword: form.adminPassword,
+        ...(hasEmail && hasPassword
+          ? { adminEmail: trimmedAdminEmail, adminPassword: form.adminPassword }
+          : {}),
       });
       setOneTimeKey(result.apiCredential?.key ?? '');
       setCopiedKey(false);
@@ -565,7 +578,7 @@ export function PlatformPage() {
           >
             <path d="M12 5v14M5 12h14" />
           </svg>
-          <span>Provision masjid</span>
+          <span>Add a masjid</span>
         </button>
       </div>
 
@@ -1680,11 +1693,9 @@ export function PlatformPage() {
             <div className="mb-5 flex items-start justify-between gap-3">
               <div>
                 <h2 id="provision-title" className="text-lg font-semibold text-gray-900">
-                  Provision masjid
+                  Add a masjid
                 </h2>
-                <p className="mt-0.5 text-sm text-gray-500">
-                  Create a new masjid tenant with an initial administrator.
-                </p>
+                <p className="mt-0.5 text-sm text-gray-500">Add a new masjid to the platform.</p>
               </div>
               <button
                 type="button"
@@ -1709,6 +1720,7 @@ export function PlatformPage() {
               <div className={provisionExpanded ? 'border-b border-gray-100 pb-4' : ''}>
                 <MasjidPlaceSearch
                   id="provision-place-search"
+                  inlineResults
                   onSelect={handleProvisionPlaceSelect}
                 />
               </div>
@@ -1874,12 +1886,14 @@ export function PlatformPage() {
                   </details>
 
                   <div className="border-t border-gray-100 pt-4">
-                    <h3 className="text-sm font-semibold text-gray-900">Initial administrator</h3>
+                    <h3 className="text-sm font-semibold text-gray-900">
+                      Initial administrator (optional)
+                    </h3>
                     <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
                       <label className="block text-sm font-medium text-gray-700">
                         Admin email
                         <input
-                          required
+                          required={Boolean(form.adminPassword)}
                           type="email"
                           value={form.adminEmail}
                           onChange={(e) => setForm({ ...form, adminEmail: e.target.value })}
@@ -1889,7 +1903,7 @@ export function PlatformPage() {
                       <label className="block text-sm font-medium text-gray-700">
                         Admin password (11+ chars)
                         <input
-                          required
+                          required={Boolean(form.adminEmail.trim())}
                           minLength={11}
                           type="password"
                           value={form.adminPassword}
