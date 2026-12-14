@@ -685,6 +685,7 @@ export interface I18nKeys {
     approve: string;
     suspend: string;
     activate: string;
+    unpublish: string;
     filterLabel: string;
     filterAll: string;
   };
@@ -1978,10 +1979,11 @@ const en: I18nKeys = {
       'This workspace is read-only while it is suspended. Contact the platform administrator if you believe this is a mistake.',
     active: 'Active',
     pending: 'Pending approval',
-    suspended: 'Suspended',
+    suspended: 'Deactivated',
     approve: 'Approve',
-    suspend: 'Suspend',
+    suspend: 'Deactivate',
     activate: 'Activate',
+    unpublish: 'Unpublish',
     filterLabel: 'Filter by status',
     filterAll: 'All statuses',
   },
