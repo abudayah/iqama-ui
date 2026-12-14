@@ -1,1 +1,0 @@
-import{q as e}from"./index-7Y3UCvMH.js";function t(t){return t.join(e.language===`ar`?`، `:`, `)}export{t};
