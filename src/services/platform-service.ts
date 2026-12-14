@@ -1,5 +1,4 @@
 import { apiFetch } from '../api/api-client';
-import { ApiError } from '../api/errors';
 
 export interface PlatformMasjid {
   id: number;
@@ -106,18 +105,10 @@ export const saveMasjidProfile = (payload: Partial<MasjidProfile>) =>
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
   });
-export const publishMasjid = async (): Promise<MasjidProfile> => {
-  try {
-    return await apiFetch<MasjidProfile>('/api/v1/partner/admin/masjid/publish', {
-      method: 'POST',
-    });
-  } catch (err) {
-    if (err instanceof ApiError && err.status === 404) {
-      return saveMasjidProfile({ status: 'ACTIVE' });
-    }
-    throw err;
-  }
-};
+export const publishMasjid = (): Promise<MasjidProfile> =>
+  apiFetch<MasjidProfile>('/api/v1/partner/admin/masjid/publish', {
+    method: 'POST',
+  });
 export const listMasjidAdmins = (id: number) =>
   apiFetch<PlatformAdminRecord[]>(`/api/v1/platform/masjids/${id}/admins`);
 export const createMasjidAdmin = (
