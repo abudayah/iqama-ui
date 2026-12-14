@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAdminAuth } from '../components/AdminAuthGate';
 import { MasjidOnboardingRequestsPanel } from '../components/MasjidOnboardingRequestsPanel';
@@ -91,9 +91,19 @@ type PlatformTab = 'overview' | 'onboarding' | 'access-requests' | 'masjids' | '
 
 export function PlatformPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { t } = useTranslation();
   const { principal, setActiveMasjidId } = useAdminAuth();
-  const [activeTab, setActiveTab] = useState<PlatformTab>('overview');
+  const initialTabParam = searchParams.get('tab');
+  const [activeTab, setActiveTab] = useState<PlatformTab>(() =>
+    initialTabParam === 'overview' ||
+    initialTabParam === 'onboarding' ||
+    initialTabParam === 'access-requests' ||
+    initialTabParam === 'masjids' ||
+    initialTabParam === 'users'
+      ? initialTabParam
+      : 'overview',
+  );
   const [masjids, setMasjids] = useState<PlatformMasjid[]>([]);
   const [accessRequests, setAccessRequests] = useState<PlatformAccessRequest[]>([]);
   const [requestChoices, setRequestChoices] = useState<
@@ -101,9 +111,38 @@ export function PlatformPage() {
   >({});
   const [processingRequestId, setProcessingRequestId] = useState<number | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const initialStatusParam = searchParams.get('status');
   const [statusFilter, setStatusFilter] = useState<
     'ALL' | 'ACTIVE' | 'PENDING_APPROVAL' | 'SUSPENDED'
-  >('ALL');
+  >(() =>
+    initialStatusParam === 'ACTIVE' ||
+    initialStatusParam === 'PENDING_APPROVAL' ||
+    initialStatusParam === 'SUSPENDED'
+      ? initialStatusParam
+      : 'ALL',
+  );
+
+  useEffect(() => {
+    const tabParam = searchParams.get('tab');
+    if (
+      tabParam === 'overview' ||
+      tabParam === 'onboarding' ||
+      tabParam === 'access-requests' ||
+      tabParam === 'masjids' ||
+      tabParam === 'users'
+    ) {
+      setActiveTab(tabParam);
+    }
+    const statusParam = searchParams.get('status');
+    if (
+      statusParam === 'ALL' ||
+      statusParam === 'ACTIVE' ||
+      statusParam === 'PENDING_APPROVAL' ||
+      statusParam === 'SUSPENDED'
+    ) {
+      setStatusFilter(statusParam);
+    }
+  }, [searchParams]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [allUsers, setAllUsers] = useState<PlatformUserRecord[]>([]);
@@ -447,11 +486,22 @@ export function PlatformPage() {
     }
   }
 
-  async function handleSetMasjidStatus(m: PlatformMasjid, status: 'ACTIVE' | 'SUSPENDED') {
+  async function handleSetMasjidStatus(
+    m: PlatformMasjid,
+    status: 'ACTIVE' | 'PENDING_APPROVAL' | 'SUSPENDED',
+  ) {
     if (
       status === 'SUSPENDED' &&
       !window.confirm(
-        `Suspend ${m.name}? Public schedules, API keys, and active admin sessions will be blocked immediately.`,
+        `Deactivate ${m.name}? Public schedules, API keys, and active admin sessions will be blocked immediately.`,
+      )
+    ) {
+      return;
+    }
+    if (
+      status === 'PENDING_APPROVAL' &&
+      !window.confirm(
+        `Unpublish ${m.name}? It will be hidden from the public Select Masjid dropdown until published again.`,
       )
     ) {
       return;
@@ -460,7 +510,14 @@ export function PlatformPage() {
     setStatusMessage('');
     try {
       await updateMasjid(m.id, { status });
-      setStatusMessage(m.name + (status === 'ACTIVE' ? ' approved / activated.' : ' suspended.'));
+      setStatusMessage(
+        m.name +
+          (status === 'ACTIVE'
+            ? ' approved and published.'
+            : status === 'PENDING_APPROVAL'
+              ? ' unpublished.'
+              : ' deactivated.'),
+      );
       await refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Unable to update masjid status.');
@@ -531,6 +588,9 @@ export function PlatformPage() {
     );
   }
 
+  const pendingMasjids = masjids.filter(
+    (m) => (m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'PENDING_APPROVAL',
+  );
   const activeMasjidCount = masjids.filter(
     (m) => (m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE',
   ).length;
@@ -539,15 +599,24 @@ export function PlatformPage() {
   const selectedMasjid = masjids.find((m) => m.id === selected) ?? null;
 
   const trimmedSearch = searchQuery.trim().toLowerCase();
-  const filteredMasjids = masjids.filter((m) => {
-    const matchesSearch =
-      !trimmedSearch ||
-      m.name.toLowerCase().includes(trimmedSearch) ||
-      m.slug.toLowerCase().includes(trimmedSearch) ||
-      m.timezone.toLowerCase().includes(trimmedSearch);
-    const status = m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED');
-    return matchesSearch && (statusFilter === 'ALL' || status === statusFilter);
-  });
+  const statusRank = { PENDING_APPROVAL: 0, ACTIVE: 1, SUSPENDED: 2 } as const;
+  const filteredMasjids = masjids
+    .filter((m) => {
+      const matchesSearch =
+        !trimmedSearch ||
+        m.name.toLowerCase().includes(trimmedSearch) ||
+        m.slug.toLowerCase().includes(trimmedSearch) ||
+        m.timezone.toLowerCase().includes(trimmedSearch);
+      const status = m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED');
+      return matchesSearch && (statusFilter === 'ALL' || status === statusFilter);
+    })
+    .sort((a, b) => {
+      const sa = a.status ?? (a.isActive ? 'ACTIVE' : 'SUSPENDED');
+      const sb = b.status ?? (b.isActive ? 'ACTIVE' : 'SUSPENDED');
+      const rankDiff = (statusRank[sa] ?? 1) - (statusRank[sb] ?? 1);
+      if (rankDiff !== 0) return rankDiff;
+      return a.name.localeCompare(b.name);
+    });
 
   return (
     <section className="space-y-6">
@@ -619,74 +688,136 @@ export function PlatformPage() {
 
       {/* Summary Metric Cards */}
       {activeTab === 'overview' && (
-        <div id="platform-overview" className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="rounded-2xl border border-gray-200 bg-white p-5">
-            <div className="flex items-center justify-between">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gray-100 text-gray-700">
-                <svg
-                  className="h-5 w-5"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
+        <div id="platform-overview" className="space-y-6">
+          {pendingMasjids.length > 0 && (
+            <div className="rounded-2xl border border-amber-200 bg-amber-50/40 p-5">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h2 className="text-base font-semibold text-gray-900">
+                    Pending masjid approvals ({pendingMasjids.length})
+                  </h2>
+                  <p className="mt-0.5 text-sm text-gray-600">
+                    Review and approve new masjids before they appear in the public directory.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStatusFilter('PENDING_APPROVAL');
+                    setActiveTab('masjids');
+                  }}
+                  className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-lg border border-amber-300 bg-white px-3.5 text-xs font-medium text-amber-900 transition-colors hover:bg-amber-50"
                 >
-                  <path d="M3 21h18M5 21V11l7-5 7 5v10M9 21v-5a3 3 0 0 1 6 0v5" />
-                </svg>
-              </span>
-              <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
-                {activeMasjidCount} active
-              </span>
+                  View all in Masjids
+                </button>
+              </div>
+              <ul className="mt-4 divide-y divide-amber-200/70 rounded-xl border border-amber-200/80 bg-white">
+                {pendingMasjids.map((m) => (
+                  <li
+                    key={m.id}
+                    className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-gray-900">{m.name}</p>
+                      <p className="truncate text-xs text-gray-500">
+                        <span className="font-mono">{m.slug}</span>
+                        {m.address ? ` · ${m.address}` : ''}
+                      </p>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveMasjidId(m.id);
+                          navigate('/admin');
+                        }}
+                        className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-brand-50 px-3.5 text-xs font-medium text-brand-600 transition-colors hover:bg-brand-100"
+                      >
+                        Select
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleSetMasjidStatus(m, 'ACTIVE')}
+                        className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-emerald-600 px-4 text-xs font-semibold text-white shadow-theme-xs transition-colors hover:bg-emerald-700"
+                      >
+                        {t('masjidStatus.approve')}
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <p className="mt-4 text-sm text-gray-500">Partner masjids</p>
-            <p className="mt-1 text-2xl font-bold text-gray-900">{masjids.length}</p>
-          </div>
+          )}
 
-          <div className="rounded-2xl border border-gray-200 bg-white p-5">
-            <div className="flex items-center justify-between">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gray-100 text-gray-700">
-                <svg
-                  className="h-5 w-5"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                  <circle cx="9" cy="7" r="4" />
-                  <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
-                </svg>
-              </span>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="rounded-2xl border border-gray-200 bg-white p-5">
+              <div className="flex items-center justify-between">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gray-100 text-gray-700">
+                  <svg
+                    className="h-5 w-5"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M3 21h18M5 21V11l7-5 7 5v10M9 21v-5a3 3 0 0 1 6 0v5" />
+                  </svg>
+                </span>
+                <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
+                  {activeMasjidCount} active
+                </span>
+              </div>
+              <p className="mt-4 text-sm text-gray-500">Partner masjids</p>
+              <p className="mt-1 text-2xl font-bold text-gray-900">{masjids.length}</p>
             </div>
-            <p className="mt-4 text-sm text-gray-500">Masjid administrators</p>
-            <p className="mt-1 text-2xl font-bold text-gray-900">{totalAdmins}</p>
-          </div>
 
-          <div className="rounded-2xl border border-gray-200 bg-white p-5">
-            <div className="flex items-center justify-between">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gray-100 text-gray-700">
-                <svg
-                  className="h-5 w-5"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <circle cx="7.5" cy="15.5" r="5.5" />
-                  <path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3" />
-                </svg>
-              </span>
+            <div className="rounded-2xl border border-gray-200 bg-white p-5">
+              <div className="flex items-center justify-between">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gray-100 text-gray-700">
+                  <svg
+                    className="h-5 w-5"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+                  </svg>
+                </span>
+              </div>
+              <p className="mt-4 text-sm text-gray-500">Masjid administrators</p>
+              <p className="mt-1 text-2xl font-bold text-gray-900">{totalAdmins}</p>
             </div>
-            <p className="mt-4 text-sm text-gray-500">Display API keys</p>
-            <p className="mt-1 text-2xl font-bold text-gray-900">{totalApiKeys}</p>
+
+            <div className="rounded-2xl border border-gray-200 bg-white p-5">
+              <div className="flex items-center justify-between">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gray-100 text-gray-700">
+                  <svg
+                    className="h-5 w-5"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="7.5" cy="15.5" r="5.5" />
+                    <path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3" />
+                  </svg>
+                </span>
+              </div>
+              <p className="mt-4 text-sm text-gray-500">Display API keys</p>
+              <p className="mt-1 text-2xl font-bold text-gray-900">{totalApiKeys}</p>
+            </div>
           </div>
         </div>
       )}
@@ -968,40 +1099,59 @@ export function PlatformPage() {
                           setActiveMasjidId(m.id);
                           navigate('/admin');
                         }}
-                        className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-brand-50 px-2.5 text-xs font-medium text-brand-600 transition hover:bg-brand-100"
+                        className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-brand-50 px-2.5 text-xs font-medium text-brand-600 transition-colors hover:bg-brand-100"
                       >
-                        Manage
+                        Select
                       </button>
                       <button
                         type="button"
                         onClick={() => void manage(m.id)}
-                        className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-gray-200 bg-white px-2.5 text-xs font-medium text-gray-700 shadow-theme-xs transition hover:bg-gray-50"
+                        className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-gray-200 bg-white px-2.5 text-xs font-medium text-gray-700 shadow-theme-xs transition-colors hover:bg-gray-50"
                       >
                         Details
                       </button>
+                      {(m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE' && (
+                        <button
+                          type="button"
+                          onClick={() => void handleSetMasjidStatus(m, 'PENDING_APPROVAL')}
+                          className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-amber-200 bg-amber-50 px-2.5 text-xs font-medium text-amber-800 transition-colors hover:bg-amber-100"
+                        >
+                          {t('masjidStatus.unpublish')}
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() =>
                           void handleSetMasjidStatus(
                             m,
-                            (m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE'
+                            (m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE' ||
+                              m.status === 'PENDING_APPROVAL'
                               ? 'SUSPENDED'
                               : 'ACTIVE',
                           )
                         }
                         className={[
-                          'inline-flex min-h-[44px] items-center justify-center rounded-lg border px-2.5 text-xs font-medium transition',
-                          (m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE'
+                          'inline-flex min-h-[44px] items-center justify-center rounded-lg border px-2.5 text-xs font-medium transition-colors',
+                          (m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE' ||
+                          m.status === 'PENDING_APPROVAL'
                             ? 'border-gray-200 bg-white text-gray-700 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700'
                             : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100',
                         ].join(' ')}
                       >
-                        {(m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE'
+                        {(m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE' ||
+                        m.status === 'PENDING_APPROVAL'
                           ? t('masjidStatus.suspend')
-                          : m.status === 'PENDING_APPROVAL'
-                            ? t('masjidStatus.approve')
-                            : t('masjidStatus.activate')}
+                          : t('masjidStatus.activate')}
                       </button>
+                      {m.status === 'PENDING_APPROVAL' && (
+                        <button
+                          type="button"
+                          onClick={() => void handleSetMasjidStatus(m, 'ACTIVE')}
+                          className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-emerald-600 px-2.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-700"
+                        >
+                          {t('masjidStatus.approve')}
+                        </button>
+                      )}
                       {confirmDeleteMasjidId === m.id ? (
                         <div className="flex items-center gap-1.5">
                           <button
@@ -1096,39 +1246,58 @@ export function PlatformPage() {
                                 setActiveMasjidId(m.id);
                                 navigate('/admin');
                               }}
-                              className="inline-flex min-h-[36px] items-center rounded-lg bg-brand-50 px-3 text-xs font-medium text-brand-600 transition hover:bg-brand-100"
+                              className="inline-flex min-h-[36px] items-center rounded-lg bg-brand-50 px-3 text-xs font-medium text-brand-600 transition-colors hover:bg-brand-100"
                             >
-                              Manage
+                              Select
                             </button>
                             <button
                               type="button"
                               onClick={() => void manage(m.id)}
-                              className="inline-flex min-h-[36px] items-center rounded-lg border border-gray-200 bg-white px-3 text-xs font-medium text-gray-700 shadow-theme-xs transition hover:bg-gray-50"
+                              className="inline-flex min-h-[36px] items-center rounded-lg border border-gray-200 bg-white px-3 text-xs font-medium text-gray-700 shadow-theme-xs transition-colors hover:bg-gray-50"
                             >
                               Details
                             </button>
+                            {m.status === 'PENDING_APPROVAL' && (
+                              <button
+                                type="button"
+                                onClick={() => void handleSetMasjidStatus(m, 'ACTIVE')}
+                                className="inline-flex min-h-[36px] items-center rounded-lg bg-emerald-600 px-3 text-xs font-semibold text-white transition-colors hover:bg-emerald-700"
+                              >
+                                {t('masjidStatus.approve')}
+                              </button>
+                            )}
+                            {(m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE' && (
+                              <button
+                                type="button"
+                                onClick={() => void handleSetMasjidStatus(m, 'PENDING_APPROVAL')}
+                                className="inline-flex min-h-[36px] items-center rounded-lg border border-amber-200 bg-amber-50 px-3 text-xs font-medium text-amber-800 transition-colors hover:bg-amber-100"
+                              >
+                                {t('masjidStatus.unpublish')}
+                              </button>
+                            )}
                             <button
                               type="button"
                               onClick={() =>
                                 void handleSetMasjidStatus(
                                   m,
-                                  (m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE'
+                                  (m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) ===
+                                    'ACTIVE' || m.status === 'PENDING_APPROVAL'
                                     ? 'SUSPENDED'
                                     : 'ACTIVE',
                                 )
                               }
                               className={[
-                                'inline-flex min-h-[36px] items-center rounded-lg border px-3 text-xs font-medium transition',
-                                (m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE'
+                                'inline-flex min-h-[36px] items-center rounded-lg border px-3 text-xs font-medium transition-colors',
+                                (m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE' ||
+                                m.status === 'PENDING_APPROVAL'
                                   ? 'border-gray-200 bg-white text-gray-600 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700'
                                   : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100',
                               ].join(' ')}
                             >
-                              {(m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE'
+                              {(m.status ?? (m.isActive ? 'ACTIVE' : 'SUSPENDED')) === 'ACTIVE' ||
+                              m.status === 'PENDING_APPROVAL'
                                 ? t('masjidStatus.suspend')
-                                : m.status === 'PENDING_APPROVAL'
-                                  ? t('masjidStatus.approve')
-                                  : t('masjidStatus.activate')}
+                                : t('masjidStatus.activate')}
                             </button>
                             {confirmDeleteMasjidId === m.id ? (
                               <div className="flex items-center gap-1.5">
