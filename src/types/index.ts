@@ -56,6 +56,7 @@ export interface PublicMasjid {
   name: string;
   slug: string;
   address?: string | null;
+  websiteUrl?: string | null;
   latitude: number;
   longitude: number;
   timezone: string;

@@ -93,9 +93,7 @@ describe('SignupPage', () => {
     expect(screen.getByLabelText('Custom page URL')).toHaveValue('masjid-al-hidayah');
     await user.type(screen.getByLabelText('Address'), '2626 Kingsway Ave, Port Coquitlam, BC');
     await user.click(screen.getByText('Location details (auto-detected)'));
-    expect(screen.getByLabelText('Timezone')).toHaveValue(
-      Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Vancouver',
-    );
+    expect(screen.queryByLabelText('Timezone')).not.toBeInTheDocument();
     await user.type(screen.getByLabelText('Latitude'), '49.2652047');
     await user.type(screen.getByLabelText('Longitude'), '-122.7789');
     await user.click(screen.getByRole('button', { name: 'Submit masjid for approval' }));
@@ -186,5 +184,103 @@ describe('SignupPage', () => {
     await user.click(screen.getByRole('button', { name: 'Verify email' }));
 
     await screen.findByRole('heading', { name: 'Associate your masjid' });
+  });
+
+  it('auto-fills masjid name, address, coordinates, and website from Google Maps search', async () => {
+    const user = userEvent.setup();
+    let onboardPayload: unknown = null;
+
+    server.use(
+      http.get(`${BASE_URL}/api/v1/auth/me`, () =>
+        HttpResponse.json({
+          actorId: 101,
+          email: 'admin@masjid.ca',
+          displayName: 'Amina',
+          role: 'PENDING_USER',
+          masjidId: null,
+          emailVerified: true,
+          authType: 'session',
+          scopes: [],
+        }),
+      ),
+      http.get(`${BASE_URL}/api/v1/onboarding/masjids`, () => HttpResponse.json([])),
+      http.get(`${BASE_URL}/api/v1/onboarding/access-request`, () =>
+        HttpResponse.json({ request: null }),
+      ),
+      http.post(`${BASE_URL}/api/v1/places/autocomplete`, () =>
+        HttpResponse.json({
+          predictions: [
+            {
+              placeId: 'ChIJ-al-noor',
+              name: 'Masjid Al-Noor',
+              secondaryText: '123 Main St, Vancouver, BC',
+              description: 'Masjid Al-Noor, 123 Main St, Vancouver, BC',
+            },
+          ],
+        }),
+      ),
+      http.get(`${BASE_URL}/api/v1/places/ChIJ-al-noor`, () =>
+        HttpResponse.json({
+          placeId: 'ChIJ-al-noor',
+          name: 'Masjid Al-Noor',
+          address: '123 Main St, Vancouver, BC V6A 2S5',
+          latitude: 49.282729,
+          longitude: -123.120738,
+          websiteUrl: 'https://masjidalnoor.ca',
+          timezone: 'America/Vancouver',
+        }),
+      ),
+      http.post(`${BASE_URL}/api/v1/onboarding/masjid`, async ({ request }) => {
+        onboardPayload = await request.json();
+        return HttpResponse.json({
+          masjid: {
+            id: 6,
+            name: 'Masjid Al-Noor',
+            slug: 'masjid-al-noor',
+            status: 'PENDING_APPROVAL',
+          },
+          status: 'PENDING_APPROVAL',
+          approvalRequired: true,
+        });
+      }),
+    );
+
+    render(
+      <MemoryRouter>
+        <SignupPage />
+      </MemoryRouter>,
+    );
+
+    await screen.findByRole('heading', { name: 'Associate your masjid' });
+
+    const searchInput = await screen.findByRole('combobox');
+    await user.type(searchInput, 'Masjid Al-Noor');
+    const option = await screen.findByRole('option', { name: /Masjid Al-Noor/i });
+    await user.click(option);
+
+    await waitFor(() => {
+      expect(screen.getByLabelText('Name')).toHaveValue('Masjid Al-Noor');
+      expect(screen.getByLabelText('Address')).toHaveValue('123 Main St, Vancouver, BC V6A 2S5');
+      expect(screen.getByLabelText('Masjid website (optional)')).toHaveValue(
+        'https://masjidalnoor.ca',
+      );
+      expect(screen.getByLabelText('Latitude')).toHaveValue(49.282729);
+      expect(screen.getByLabelText('Longitude')).toHaveValue(-123.120738);
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Submit masjid for approval' }));
+
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { name: 'Request pending approval' })).toBeInTheDocument(),
+    );
+    expect(onboardPayload).toMatchObject({
+      name: 'Masjid Al-Noor',
+      slug: 'masjid-al-noor',
+      address: '123 Main St, Vancouver, BC V6A 2S5',
+      websiteUrl: 'https://masjidalnoor.ca/',
+      latitude: 49.282729,
+      longitude: -123.120738,
+      timezone: 'America/Vancouver',
+    });
   });
 });

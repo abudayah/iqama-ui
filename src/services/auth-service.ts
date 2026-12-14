@@ -26,6 +26,7 @@ export interface OnboardingMasjidPayload {
   name: string;
   slug: string;
   address?: string;
+  websiteUrl?: string;
   latitude: number;
   longitude: number;
   timezone: string;

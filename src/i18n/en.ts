@@ -1057,6 +1057,22 @@ export interface I18nKeys {
     pendingTitle: string;
     pendingBody: string;
     yourMasjidFallback: string;
+    websiteLabel: string;
+    websitePlaceholder: string;
+    websiteHint: string;
+    websiteInvalid: string;
+  };
+  placeSearch: {
+    label: string;
+    placeholder: string;
+    hint: string;
+    searching: string;
+    loadingDetails: string;
+    noResults: string;
+    lookupFailed: string;
+    filledFromGoogle: string;
+    filledFromMap: string;
+    listboxAria: string;
   };
   setupWizard: {
     pageTitle: string;
@@ -1155,6 +1171,9 @@ export interface I18nKeys {
     latitudeLabel: string;
     longitudeLabel: string;
     timezoneLabel: string;
+    websiteLabel: string;
+    websitePlaceholder: string;
+    websiteInvalid: string;
     themeColorLabel: string;
     themeColorHint: string;
     customColor: string;
@@ -2394,6 +2413,22 @@ const en: I18nKeys = {
     pendingBody:
       'Your request for {{masjid}} has been submitted. Once a platform manager approves it, you will receive an email from {{email}} with a link to sign in.',
     yourMasjidFallback: 'your masjid',
+    websiteLabel: 'Masjid website (optional)',
+    websitePlaceholder: 'https://yourmasjid.org',
+    websiteHint: 'Auto-filled from Google Maps when available.',
+    websiteInvalid: 'Enter a valid website URL (for example, https://yourmasjid.org).',
+  },
+  placeSearch: {
+    label: 'Find your masjid on Google Maps',
+    placeholder: 'Search by masjid name or street address…',
+    hint: 'Selecting your masjid auto-fills its name, address, coordinates, and website.',
+    searching: 'Searching…',
+    loadingDetails: 'Loading masjid details…',
+    noResults: 'No matching masjids or addresses found. You can enter details manually below.',
+    lookupFailed: 'Unable to search right now. You can enter details manually below.',
+    filledFromGoogle: 'Filled from Google Maps: {{name}}',
+    filledFromMap: 'Filled from map search: {{name}}',
+    listboxAria: 'Matching masjids and addresses',
   },
   setupWizard: {
     pageTitle: 'Set up {{masjid}}',
@@ -2484,10 +2519,9 @@ const en: I18nKeys = {
   },
   masjidSettings: {
     title: 'Masjid settings',
-    subtitle: 'Manage your masjid profile, coordinates, and IANA timezone.',
+    subtitle: 'Manage your masjid profile, website, and location coordinates.',
     profileHeading: 'Profile & location',
-    profileSubtitle:
-      'Coordinates and timezone are used by the engine to compute daily prayer schedules.',
+    profileSubtitle: 'Coordinates are used by the engine to compute daily prayer schedules.',
     nameLabel: 'Name',
     slugLabel: 'Slug',
     addressLabel: 'Address',
@@ -2499,6 +2533,9 @@ const en: I18nKeys = {
     latitudeLabel: 'Latitude',
     longitudeLabel: 'Longitude',
     timezoneLabel: 'Timezone',
+    websiteLabel: 'Website (optional)',
+    websitePlaceholder: 'https://yourmasjid.org',
+    websiteInvalid: 'Enter a valid website URL (for example, https://yourmasjid.org).',
     themeColorLabel: 'Theme color',
     themeColorHint: "Accent color used across this masjid's admin interface.",
     customColor: 'Custom',
