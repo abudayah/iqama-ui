@@ -8,7 +8,7 @@ SetEnv TZ UTC
 
 <IfModule mod_headers.c>
   # Never cache HTML entry point or service worker so deploys take effect immediately.
-  <FilesMatch "^(index\\.html|sw\\.js|workbox-.+\\.js)$">
+  <FilesMatch "^(index\.html|sw\.js|workbox-.+\.js)$">
     Header set Cache-Control "no-store, no-cache, must-revalidate"
     Header set Pragma "no-cache"
     Header set Expires "0"
@@ -19,7 +19,7 @@ SetEnv TZ UTC
   Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
   Header always set Permissions-Policy "geolocation=(self), microphone=(), camera=()"
   Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://photon.komoot.io https://nominatim.openstreetmap.org https://accounts.google.com https://challenges.cloudflare.com; frame-src 'self' https://accounts.google.com https://challenges.cloudflare.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self';"
-  <If "%{THE_REQUEST} =~ m#^[A-Z]+\\s+/widget#">
+  <If "%{THE_REQUEST} =~ m#^[A-Z]+\s+/widget#">
     # CSP headers are cumulative in browsers. Replace the site-wide policy so
     # the widget's embedding policy is not combined with frame-ancestors 'self'.
     Header always unset Content-Security-Policy
@@ -27,7 +27,7 @@ SetEnv TZ UTC
   </If>
 </IfModule>
 
-<FilesMatch "^oauth-(protected-resource|authorization-server)\\.json$">
+<FilesMatch "^oauth-(protected-resource|authorization-server)\.json$">
   ForceType application/json
   <IfModule mod_headers.c>
     Header always set Access-Control-Allow-Origin "*"
@@ -37,15 +37,15 @@ SetEnv TZ UTC
 
 Options -MultiViews
 RewriteEngine On
-RewriteRule ^\\.well-known/oauth-protected-resource(/.*)?$ /.well-known/oauth-protected-resource.json [L]
-RewriteRule ^\\.well-known/oauth-authorization-server(/.*)?$ /.well-known/oauth-authorization-server.json [L]
-RewriteRule ^\\.well-known/openid-configuration(/.*)?$ /.well-known/oauth-authorization-server.json [L]
+RewriteRule ^\.well-known/oauth-protected-resource(/.*)?$ /.well-known/oauth-protected-resource.json [L]
+RewriteRule ^\.well-known/oauth-authorization-server(/.*)?$ /.well-known/oauth-authorization-server.json [L]
+RewriteRule ^\.well-known/openid-configuration(/.*)?$ /.well-known/oauth-authorization-server.json [L]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_URI} !^/api/
 RewriteRule ^ /index.html [L]
 
-RewriteRule ^\\.well-known/ - [L]
+RewriteRule ^\.well-known/ - [L]
 
 # php -- BEGIN cPanel-generated handler, do not edit
 # Set the “ea-php81” package as the default “PHP” programming language.
